@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вопросы и замеры по дому</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #0D0E10;
+  --surface: #15171A;
+  --surface-2: #1D2024;
+  --ink: #F2F3F5;
+  --muted: #8E949E;
+  --line: #282C32;
+  --accent: #22C55E;
+  --accent-text: #4ADE80;
+  --accent-soft: rgba(34, 197, 94, 0.14);
+  --accent-ink: #07130B;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+button, textarea {
+  font: inherit;
+  color: inherit;
+}
+[hidden] { display: none !important; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Шапка */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+}
+.topbar-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  height: 54px;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.top-left {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+}
+.top-center {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.top-right {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.btn:hover { background: #FFFFFF; }
+.btn[disabled] { opacity: 0.35; cursor: not-allowed; }
+.btn.accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn.accent:hover { background: var(--accent-text); }
+.btn.ghost {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.btn.ghost:hover { background: #262A30; }
+.btn.small {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.progress-track {
+  height: 2px;
+  width: 100%;
+  background: var(--line);
+}
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+/* Основной контейнер */
+.stage {
+  flex: 1;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.card {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.group-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.badge.urgent {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.badge.done {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.q-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.q-desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.sketch {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 14px;
+}
+.sketch svg {
+  width: 100%;
+  max-height: 280px;
+  height: auto;
+  display: block;
+}
+.sketch-cap {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.answer-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.answer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.answer-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.saved-hint {
+  font-size: 12px;
+  color: var(--accent-text);
+  min-height: 18px;
+}
+textarea.answer-input {
+  width: 100%;
+  min-height: 112px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+  resize: vertical;
+}
+textarea.answer-input::placeholder {
+  color: #6B727D;
+}
+textarea.answer-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Нижняя навигация */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+}
+.nav-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Экран итогов */
+.summary-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.summary-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.summary-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.copy-status {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+  min-height: 20px;
+}
+textarea.summary-out {
+  width: 100%;
+  min-height: 280px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.missed-box {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.missed-box strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+.missed-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.missed-chip {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.missed-chip:hover { background: #22262C; }
+
+/* Боковое меню слева */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  justify-content: flex-start;
+}
+.drawer-panel {
+  width: min(360px, 88vw);
+  height: 100%;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+}
+.drawer-head {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface-2);
+}
+.drawer-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 12px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.drawer-sec-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  padding: 0 8px 6px;
+}
+.drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.drawer-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.drawer-item:hover { background: var(--surface-2); }
+.drawer-item.is-active {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.drawer-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.drawer-item.is-done .drawer-num {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.drawer-item.is-active .drawer-num {
+  background: var(--ink);
+  color: var(--bg);
+}
+.drawer-mark {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+/* SVG классы (строго монохром + зелёный фокус) */
+svg .s-wall { fill: #2A2E36; stroke: #8E949E; stroke-width: 1.2; }
+svg .s-room { fill: #15171A; stroke: #B8BEC8; stroke-width: 1.3; }
+svg .s-hall { fill: #1B1E23; stroke: #9DA4B0; stroke-width: 1.2; }
+svg .s-slab { fill: #23272E; stroke: #8E949E; stroke-width: 1.2; }
+svg .s-win { fill: #1A1D22; stroke: #E5E7EB; stroke-width: 1.4; }
+svg .s-box { fill: #1D2024; stroke: #8E949E; stroke-width: 1.2; }
+svg .s-ok { stroke: #7D8490; stroke-width: 2.2; }
+svg .s-ok-fill { fill: #1D2024; stroke: #7D8490; stroke-width: 1.3; }
+svg .s-meas { stroke: #4ADE80; stroke-width: 2; fill: none; }
+svg .s-dash { stroke: #7D8490; stroke-width: 1.1; stroke-dasharray: 4 3; fill: none; }
+svg .s-mono { stroke: #C8CDD6; stroke-width: 2; fill: none; }
+svg .s-mono-dim { stroke: #7D8490; stroke-width: 1.8; fill: none; }
+svg .s-txt { fill: #F2F3F5; font-family: var(--font); font-size: 11px; }
+svg .s-bold { fill: #F2F3F5; font-family: var(--font); font-size: 11px; font-weight: 700; }
+svg .s-mut { fill: #8E949E; font-family: var(--font); font-size: 10px; }
+svg .s-ok-tx { fill: #8E949E; font-family: var(--font); font-size: 10px; font-weight: 600; }
+svg .s-tag-bg { fill: #22C55E; }
+svg .s-tag-tx { fill: #07130B; font-family: var(--mono); font-size: 10px; font-weight: 700; }
+svg .s-acc-tx { fill: #4ADE80; font-family: var(--font); font-size: 10.5px; font-weight: 700; }
+svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1.8; }
+
+@media (max-width: 560px) {
+  .topbar-inner { padding: 0 12px; }
+  .stage { padding: 12px 12px 24px; }
+  .card { padding: 18px 16px; gap: 14px; }
+  .q-title { font-size: 19px; }
+  .nav-hint { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-left">
+      <button type="button" class="btn ghost small" id="btnList" aria-label="Открыть список вопросов">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span id="listBtnText">Список (0 из 17)</span>
+      </button>
+    </div>
+    <div class="top-center" id="hdrCounter">1 из 17</div>
+    <div class="top-right">
+      <button type="button" class="btn ghost small" id="btnGoSummary">Итоги</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+
+<div class="drawer-backdrop" id="drawer" hidden>
+  <aside class="drawer-panel" aria-label="Список вопросов">
+    <div class="drawer-head">
+      <span class="drawer-title">Список вопросов</span>
+      <button type="button" class="btn ghost small" id="btnCloseDrawer">Закрыть</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+</div>
+
+<main class="stage">
+  <section class="card" id="cardView"></section>
+  <nav class="nav-bar" aria-label="Переход между вопросами">
+    <button type="button" class="btn ghost" id="btnPrev">Назад</button>
+    <span class="nav-hint" id="navHint">Стрелки влево и вправо переключают экран</span>
+    <button type="button" class="btn" id="btnNext">Далее</button>
+  </nav>
+</main>
+
+<script>
+(function () {
+  var STORE_KEY = "house_qa_v1";
+
+  var QUESTIONS = [
+    {
+      id: "m_win2",
+      group: "Замеры на объекте",
+      badge: "Срочно для лестницы",
+      urgent: true,
+      title: "Высота под рамой окон в пол на 2 этаже",
+      desc: "На 1 этаже от верха ленты до рамы вышло ровно 11 см. Нужно замерить расстояние от голого бетона плиты 2 этажа до нижней кромки рамы у окна в пол в главной спальне 2.3 и для контроля в детской 2.1, чтобы выбрать 18 или 19 ступеней лестницы.",
+      placeholder: "Например: в спальне 2.3 вышло 11 см, в детской 2.1 тоже 11 см",
+      cap: "Мерять строго вертикально от голого бетона плиты до низа пластиковой рамы без учёта пены.",
+      svg: `<svg viewBox="0 0 360 200" aria-label="Схема замера под оконной рамой 2 этажа">
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="20" y="142" width="320" height="40" class="s-slab"/>
+        <text x="180" y="166" text-anchor="middle" class="s-txt">Голая ж/б плита 2 этажа</text>
+        <rect x="20" y="20" width="88" height="122" class="s-wall"/>
+        <rect x="36" y="26" width="56" height="78" class="s-win"/>
+        <rect x="32" y="104" width="64" height="14" fill="#0D0E10" stroke="#8E949E"/>
+        <rect x="38" y="118" width="52" height="24" fill="#15171A" stroke="#7D8490" stroke-dasharray="3 2"/>
+        <text x="116" y="64" class="s-txt">Окно в пол</text>
+        <text x="116" y="102" class="s-txt">Низ рамы</text>
+        <line x1="96" y1="118" x2="236" y2="118" class="s-dash"/>
+        <line x1="90" y1="142" x2="236" y2="142" class="s-dash"/>
+        <line x1="216" y1="120" x2="216" y2="140" class="s-meas" marker-start="url(#a1)" marker-end="url(#a1)"/>
+        <rect x="226" y="121" width="22" height="18" rx="4" class="s-tag-bg"/>
+        <text x="237" y="134" text-anchor="middle" class="s-tag-tx">H</text>
+        <text x="256" y="134" class="s-bold">Сколько см</text>
+        <line x1="116" y1="118" x2="340" y2="118" class="s-ok" stroke-dasharray="6 4"/>
+        <text x="340" y="108" text-anchor="end" class="s-ok-tx">Уровень чистого пола 2 эт.</text>
+      </svg>`
+    },
+    {
+      id: "m_doors2",
+      group: "Замеры на объекте",
+      badge: "Для выключателей",
+      urgent: false,
+      title: "Отступы пяти дверей 2 этажа от углов",
+      desc: "Ширины и высоты всех 7 дверей уже сняты, отступ двери 2.3 в главную спальню тоже есть (417 см). Осталось измерить отступ от ближайшего угла стены до края проёма у 5 дверей и уточнить, куда открываются полотна.",
+      placeholder: "Например: 1) 60 см, 2) 39 см, 3) 98 см, 4) 10 см, 5) 10 см. Все внутрь комнат",
+      cap: "Замерять внутри указанной комнаты от угла стены до края проёма. Двери 2.3 и 2.8 уже сняты.",
+      svg: `<svg viewBox="0 0 380 310" aria-label="План 2 этажа с отступами 5 дверей">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="20" y="14" width="115" height="116" class="s-room"/>
+        <text x="77" y="68" text-anchor="middle" class="s-txt">2.1 Детская СЗ</text>
+        <rect x="135" y="14" width="110" height="100" class="s-room"/>
+        <text x="190" y="62" text-anchor="middle" class="s-txt">2.8 Центр</text>
+        <rect x="245" y="14" width="115" height="116" class="s-room"/>
+        <text x="302" y="68" text-anchor="middle" class="s-txt">2.2 Детская СВ</text>
+        <polygon points="20,130 135,130 135,114 245,114 245,130 220,130 220,196 20,196" class="s-hall"/>
+        <text x="90" y="164" text-anchor="middle" class="s-txt">2.7 Холл</text>
+        <text x="60" y="179" text-anchor="middle" class="s-mut">Лестница</text>
+        <rect x="20" y="196" width="200" height="100" class="s-room"/>
+        <text x="115" y="250" text-anchor="middle" class="s-txt">2.3 Спальня</text>
+        <rect x="220" y="246" width="140" height="50" class="s-room"/>
+        <text x="292" y="275" text-anchor="middle" class="s-txt">2.4 Гардероб</text>
+        <rect x="220" y="196" width="140" height="50" class="s-room"/>
+        <text x="292" y="225" text-anchor="middle" class="s-txt">2.5 С/у 1</text>
+        <rect x="220" y="130" width="140" height="66" class="s-room"/>
+        <text x="292" y="167" text-anchor="middle" class="s-txt">2.6 С/у 2</text>
+
+        <line x1="154" y1="196" x2="188" y2="196" class="s-ok"/>
+        <text x="171" y="210" text-anchor="middle" class="s-ok-tx">2.3 снята</text>
+        <line x1="170" y1="114" x2="208" y2="114" class="s-ok"/>
+        <text x="189" y="108" text-anchor="middle" class="s-ok-tx">2.8 снята</text>
+
+        <line x1="220" y1="264" x2="220" y2="282" stroke="#F2F3F5" stroke-width="3"/>
+        <line x1="210" y1="282" x2="210" y2="294" class="s-meas" marker-start="url(#a2)" marker-end="url(#a2)"/>
+        <rect x="188" y="275" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="197" y="286" text-anchor="middle" class="s-tag-tx">1</text>
+
+        <line x1="220" y1="208" x2="220" y2="228" stroke="#F2F3F5" stroke-width="3"/>
+        <line x1="229" y1="198" x2="229" y2="208" class="s-meas" marker-start="url(#a2)" marker-end="url(#a2)"/>
+        <rect x="234" y="197" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="243" y="208" text-anchor="middle" class="s-tag-tx">2</text>
+
+        <line x1="220" y1="152" x2="220" y2="174" stroke="#F2F3F5" stroke-width="3"/>
+        <line x1="210" y1="174" x2="210" y2="194" class="s-meas" marker-start="url(#a2)" marker-end="url(#a2)"/>
+        <rect x="188" y="177" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="197" y="188" text-anchor="middle" class="s-tag-tx">3</text>
+
+        <line x1="135" y1="90" x2="135" y2="114" stroke="#F2F3F5" stroke-width="3"/>
+        <line x1="144" y1="114" x2="144" y2="128" class="s-meas" marker-start="url(#a2)" marker-end="url(#a2)"/>
+        <rect x="148" y="115" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="157" y="126" text-anchor="middle" class="s-tag-tx">4</text>
+
+        <line x1="245" y1="90" x2="245" y2="114" stroke="#F2F3F5" stroke-width="3"/>
+        <line x1="236" y1="114" x2="236" y2="128" class="s-meas" marker-start="url(#a2)" marker-end="url(#a2)"/>
+        <rect x="214" y="115" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="223" y="126" text-anchor="middle" class="s-tag-tx">5</text>
+      </svg>`
+    },
+    {
+      id: "m_porch",
+      group: "Замеры на объекте",
+      badge: "До отделки входа",
+      urgent: false,
+      title: "Крыльцо и порог входной двери",
+      desc: "Пол внутри дома поднимается на 11 см от бетонной ленты. Нужно замерить высоту нижней кромки открытой створки двери от ленты (чтобы не цепляла плитку), а также высоту, ширину, вылет площадки и число ступеней крыльца.",
+      placeholder: "Например: 1) створка 14 см, 2) высота от земли 48 см, 3) 240 x 150 см, 3 ступени",
+      cap: "1 — от бетонной ленты внутри до низа створки двери; 2 — от земли до площадки; 3 — размер площадки.",
+      svg: `<svg viewBox="0 0 360 205" aria-label="Разрез крыльца и порога входной двери">
+        <defs>
+          <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="52" y="22" width="38" height="114" class="s-wall"/>
+        <rect x="58" y="32" width="16" height="84" class="s-win"/>
+        <rect x="54" y="116" width="34" height="8" fill="#0D0E10" stroke="#8E949E"/>
+        <text x="70" y="16" text-anchor="middle" class="s-txt">Дверь</text>
+        <rect x="14" y="124" width="76" height="40" class="s-slab"/>
+        <line x1="14" y1="104" x2="54" y2="104" class="s-ok"/>
+        <text x="16" y="98" class="s-ok-tx">Пол +11 см</text>
+        <polygon points="90,126 226,126 226,146 260,146 260,166 294,166 294,184 90,184" class="s-slab"/>
+        <line x1="20" y1="184" x2="342" y2="184" stroke="#7D8490" stroke-width="1.4"/>
+        <text x="340" y="179" text-anchor="end" class="s-mut">Уровень земли</text>
+        <line x1="94" y1="116" x2="140" y2="116" class="s-dash"/>
+        <line x1="94" y1="126" x2="140" y2="126" class="s-dash"/>
+        <line x1="122" y1="108" x2="122" y2="134" class="s-meas" marker-start="url(#a3)" marker-end="url(#a3)"/>
+        <rect x="130" y="104" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="139" y="115" text-anchor="middle" class="s-tag-tx">1</text>
+        <line x1="180" y1="128" x2="180" y2="182" class="s-meas" marker-start="url(#a3)" marker-end="url(#a3)"/>
+        <rect x="156" y="148" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="165" y="159" text-anchor="middle" class="s-tag-tx">2</text>
+        <line x1="92" y1="84" x2="224" y2="84" class="s-meas" marker-start="url(#a3)" marker-end="url(#a3)"/>
+        <rect x="149" y="76" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="158" y="87" text-anchor="middle" class="s-tag-tx">3</text>
+      </svg>`
+    },
+    {
+      id: "m_plot",
+      group: "Замеры на объекте",
+      badge: "Для навеса и участка",
+      urgent: false,
+      title: "Отступы дома от заборов и точки двора",
+      desc: "Чтобы точно поставить навес для машин, дорожки и септик, нужны расстояния по прямой от четырёх наружных стен дома до заборов, а также где сейчас стоят ворота, столб электричества и септик.",
+      placeholder: "Например: 1) север 6,5 м, 2) восток 8 м, 3) юг 11 м, 4) запад 12 м; ворота в 3 м от правого угла",
+      cap: "Мерять от оштукатуренной стены до забора или границы. Дорога сверху — реальный север.",
+      svg: `<svg viewBox="0 0 380 250" aria-label="Схема участка с отступами до заборов">
+        <defs>
+          <marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="20" y="8" width="340" height="22" rx="4" class="s-wall"/>
+        <text x="190" y="23" text-anchor="middle" class="s-txt">Дорога и заезд (реальный север)</text>
+        <rect x="26" y="38" width="328" height="194" class="s-room"/>
+        <rect x="156" y="86" width="96" height="78" class="s-hall"/>
+        <text x="204" y="124" text-anchor="middle" class="s-bold">Дом</text>
+        <text x="204" y="138" text-anchor="middle" class="s-mut">10 x 11,9 м</text>
+        <rect x="252" y="110" width="14" height="30" class="s-wall"/>
+        <text x="270" y="104" class="s-mut">Вход</text>
+        <line x1="246" y1="38" x2="292" y2="38" stroke="#F2F3F5" stroke-width="4"/>
+        <text x="269" y="52" text-anchor="middle" class="s-mut">Ворота</text>
+        <line x1="204" y1="40" x2="204" y2="84" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
+        <rect x="195" y="54" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="204" y="65" text-anchor="middle" class="s-tag-tx">1</text>
+        <line x1="268" y1="125" x2="352" y2="125" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
+        <rect x="301" y="117" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="310" y="128" text-anchor="middle" class="s-tag-tx">2</text>
+        <line x1="204" y1="166" x2="204" y2="230" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
+        <rect x="195" y="191" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="204" y="202" text-anchor="middle" class="s-tag-tx">3</text>
+        <line x1="28" y1="125" x2="154" y2="125" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
+        <rect x="82" y="117" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="91" y="128" text-anchor="middle" class="s-tag-tx">4</text>
+        <text x="190" y="245" text-anchor="middle" class="s-mut">Задний двор и юг</text>
+      </svg>`
+    },
+    {
+      id: "m_slab",
+      group: "Замеры на объекте",
+      badge: "По возможности",
+      urgent: false,
+      title: "Толщина фундаментной плиты",
+      desc: "Специально сверлить плиту ради замера не нужно. Если рабочие будут делать отверстие в корыте пола под трубу или закладную, запиши фактическую толщину бетона (сейчас в проекте принято 25 см) и что лежит под ней.",
+      placeholder: "Например: бетон 25 см, под ним плотный песок и плёнка",
+      cap: "Замер нужен только если попадётся готовое отверстие при работах.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема замера толщины фундаментной плиты">
+        <defs>
+          <marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="24" y="22" width="48" height="56" class="s-wall"/>
+        <text x="48" y="48" text-anchor="middle" class="s-txt">Лента</text>
+        <text x="48" y="61" text-anchor="middle" class="s-mut">26 см</text>
+        <rect x="24" y="78" width="312" height="44" class="s-slab"/>
+        <text x="150" y="104" text-anchor="middle" class="s-bold">Фундаментная плита</text>
+        <rect x="24" y="122" width="312" height="32" fill="#15171A" stroke="#7D8490" stroke-dasharray="3 2"/>
+        <text x="150" y="142" text-anchor="middle" class="s-mut">Песок, щебень, плёнка</text>
+        <line x1="256" y1="80" x2="256" y2="120" class="s-meas" marker-start="url(#a5)" marker-end="url(#a5)"/>
+        <rect x="266" y="92" width="54" height="16" rx="4" class="s-tag-bg"/>
+        <text x="293" y="103" text-anchor="middle" class="s-tag-tx">Толщина</text>
+      </svg>`
+    },
+    {
+      id: "q_ev",
+      group: "Вопросы по стройке",
+      badge: "Срочно до стяжки",
+      urgent: true,
+      title: "Зарядка электромобиля под будущим навесом",
+      desc: "Ввод в дом сейчас 15 кВт, 3 фазы. Какую закладную трубу ПНД и кабель вести от щита в холле к стене крыльца до заливки стяжки (например, 5 на 4 или 5 на 6 мм2 с балансировкой нагрузки), и планирует ли заказчик позже докупать мощность?",
+      placeholder: "Например: закладываем ПНД 32 и кабель 5x6 с запасом, мощность докупать пока не планируют",
+      cap: "Закладную нужно вывести до заливки пола в прихожей и устройства отмостки.",
+      svg: `<svg viewBox="0 0 360 165" aria-label="Схема закладной зарядки электромобиля">
+        <rect x="24" y="28" width="120" height="108" class="s-room"/>
+        <text x="84" y="48" text-anchor="middle" class="s-txt">Холл 1.4</text>
+        <rect x="44" y="64" width="36" height="44" class="s-box"/>
+        <text x="62" y="90" text-anchor="middle" class="s-txt">Щит</text>
+        <rect x="144" y="28" width="16" height="108" class="s-wall"/>
+        <rect x="160" y="28" width="176" height="108" fill="#15171A" stroke="#7D8490" stroke-dasharray="4 3"/>
+        <text x="248" y="48" text-anchor="middle" class="s-txt">Навес и парковка</text>
+        <path d="M 80 94 L 174 94" class="s-meas" stroke-width="2.6"/>
+        <rect x="174" y="68" width="34" height="44" rx="4" class="s-acc-box"/>
+        <text x="191" y="94" text-anchor="middle" class="s-acc-tx">EV</text>
+        <text x="122" y="114" class="s-acc-tx">ПНД + кабель</text>
+        <rect x="234" y="70" width="76" height="40" rx="8" class="s-box"/>
+        <text x="272" y="94" text-anchor="middle" class="s-mut">Авто</text>
+      </svg>`
+    },
+    {
+      id: "q_robot",
+      group: "Вопросы по стройке",
+      badge: "Срочно до стяжки",
+      urgent: true,
+      title: "Станция робота-пылесоса под лестницей",
+      desc: "Если на брифе выберут нишу под верхним маршем лестницы в холле 1.4, реально ли дотянуть туда слив 32 или 40 мм и холодную воду от санузла 1.6 или котельной 1.5 под полом, не ослабляя бетонные ленты?",
+      placeholder: "Например: да, под полом через гильзу в ленте к с/у 1.6 реально заложить до стяжки",
+      cap: "Маршрут трассы из-под лестницы 1.4 в с/у 1.6 или котельную 1.5 через бетонную ленту.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема трассы робота-пылесоса под лестницей">
+        <rect x="24" y="24" width="136" height="126" class="s-hall"/>
+        <text x="92" y="44" text-anchor="middle" class="s-txt">Холл 1.4 и лестница</text>
+        <rect x="38" y="66" width="64" height="52" class="s-acc-box"/>
+        <text x="70" y="90" text-anchor="middle" class="s-acc-tx">Шкаф</text>
+        <text x="70" y="104" text-anchor="middle" class="s-mut">робот</text>
+        <rect x="160" y="24" width="22" height="126" class="s-wall"/>
+        <text x="171" y="142" text-anchor="middle" class="s-mut">Лента</text>
+        <rect x="182" y="24" width="154" height="126" class="s-room"/>
+        <text x="259" y="44" text-anchor="middle" class="s-txt">Санузел 1.6 или 1.5</text>
+        <circle cx="290" cy="92" r="18" class="s-box"/>
+        <text x="290" y="96" text-anchor="middle" class="s-txt">D110</text>
+        <path d="M 102 86 L 272 86" class="s-meas"/>
+        <path d="M 102 98 L 272 98" class="s-mono"/>
+        <text x="226" y="76" text-anchor="middle" class="s-mut">Вода и слив 32-40</text>
+      </svg>`
+    },
+    {
+      id: "q_tp_sensors",
+      group: "Вопросы по стройке",
+      badge: "Срочно до стяжки",
+      urgent: true,
+      title: "Датчики тёплого пола: число зон и точки вывода",
+      desc: "Куратор подтвердил, что датчики тёплого пола будут. Нужно решить, сколько отдельных зон регулирования делаем на 1 и 2 этажах, и в каких точках электрик выводит гофры 16 мм в стяжку и подрозетники термостатов.",
+      placeholder: "Например: 5 зон на 1 этаже, 4 зоны на 2 этаже, подрозетники у входов в комнаты на 150 см",
+      cap: "От гофры зависит укладка труб тёплого пола и штробление под термостаты.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема датчика тёплого пола в стяжке">
+        <rect x="28" y="24" width="24" height="106" class="s-wall"/>
+        <rect x="52" y="114" width="284" height="36" class="s-slab"/>
+        <rect x="52" y="90" width="284" height="24" class="s-room"/>
+        <text x="210" y="106" text-anchor="middle" class="s-txt">Стяжка с тёплым полом</text>
+        <circle cx="130" cy="102" r="4" fill="#8E949E"/>
+        <circle cx="170" cy="102" r="4" fill="#8E949E"/>
+        <circle cx="250" cy="102" r="4" fill="#8E949E"/>
+        <rect x="32" y="42" width="16" height="24" rx="3" class="s-acc-box"/>
+        <text x="62" y="58" class="s-bold">Термостат</text>
+        <path d="M 40 66 L 40 102 L 150 102" class="s-meas" stroke-width="2.2"/>
+        <text x="150" y="80" text-anchor="middle" class="s-acc-tx">Гофра 16 мм с датчиком</text>
+      </svg>`
+    },
+    {
+      id: "q_kzto",
+      group: "Вопросы по стройке",
+      badge: "Срочно до электрики",
+      urgent: true,
+      title: "Питание конвекторов 24 В на 1 этаже",
+      desc: "На 1 этаже 10 внутрипольных конвекторов с вентиляторами 24 В. В чертежи электрику уже добавили отдельную группу с блоком питания в щите, проводами в полу и тремя термостатами. Нужно подтвердить, что электрик взял это в работу и согласовал места термостатов.",
+      placeholder: "Например: электрик принял в работу, места 3 термостатов подходят",
+      cap: "Термостаты заложены в гостевой 1.1, общей зоне кухни-гостиной и котельной 1.5.",
+      svg: `<svg viewBox="0 0 360 165" aria-label="Схема питания 10 конвекторов 24 В">
+        <rect x="24" y="46" width="84" height="72" rx="8" class="s-acc-box"/>
+        <text x="66" y="78" text-anchor="middle" class="s-bold">Щит 1.4</text>
+        <text x="66" y="94" text-anchor="middle" class="s-acc-tx">БП 24 В</text>
+        <path d="M 108 68 L 210 44" class="s-meas"/>
+        <path d="M 108 82 L 210 82" class="s-meas"/>
+        <path d="M 108 96 L 210 120" class="s-meas"/>
+        <rect x="210" y="26" width="126" height="32" rx="6" class="s-room"/>
+        <text x="273" y="46" text-anchor="middle" class="s-txt">3 термостата</text>
+        <rect x="210" y="66" width="126" height="32" rx="6" class="s-room"/>
+        <text x="273" y="86" text-anchor="middle" class="s-txt">Линия 24 В + PE</text>
+        <rect x="210" y="106" width="126" height="32" rx="6" class="s-room"/>
+        <text x="273" y="126" text-anchor="middle" class="s-txt">Шина к 10 приборам</text>
+      </svg>`
+    },
+    {
+      id: "q_stair_zone",
+      group: "Вопросы по стройке",
+      badge: "Срочно до укладки ТП",
+      urgent: true,
+      title: "Чистая зона без тёплого пола под опору лестницы",
+      desc: "Чтобы при креплении косоуров лестницы к плите 1 этажа анкеры не пробили трубы тёплого пола, на старте первого марша нужно оставить пустой прямоугольник 48 на 105 см без труб. Подтвердить, что монтажники учтут это.",
+      placeholder: "Например: да, монтажникам передали, зону под старт лестницы обойдём",
+      cap: "Выделенная зона в холле 1.4 на старте первого марша остаётся без труб и кабелей.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Зона без тёплого пола под опору лестницы">
+        <rect x="30" y="20" width="300" height="135" class="s-hall"/>
+        <text x="180" y="40" text-anchor="middle" class="s-txt">Холл 1.4 (вид сверху)</text>
+        <path d="M 55 56 H 130 V 135 H 55" class="s-mono-dim" stroke-dasharray="5 3"/>
+        <path d="M 225 56 H 305 V 135 H 225" class="s-mono-dim" stroke-dasharray="5 3"/>
+        <text x="92" y="100" text-anchor="middle" class="s-mut">Тёплый пол</text>
+        <text x="268" y="100" text-anchor="middle" class="s-mut">Тёплый пол</text>
+        <rect x="140" y="64" width="80" height="68" class="s-acc-box" stroke-dasharray="4 3"/>
+        <text x="180" y="94" text-anchor="middle" class="s-acc-tx">Без труб</text>
+        <text x="180" y="110" text-anchor="middle" class="s-txt">48 x 105 см</text>
+      </svg>`
+    },
+    {
+      id: "q_sill_sockets",
+      group: "Вопросы по стройке",
+      badge: "Электрика",
+      urgent: false,
+      title: "Розетки в оконных откосах",
+      desc: "Ранее договорились уточнить прямо по месту на объекте, на каких окнах кроме окна над входом в спальне 2.3 нужны розетки в откосах (под гирлянды, роутер или шторы). Какие окна берём?",
+      placeholder: "Например: гостиная окно 1 и спальня 2.3 над входом, в остальных не ставим",
+      cap: "Для гирлянд, моторизованных штор или декоративной подсветки на подоконнике.",
+      svg: `<svg viewBox="0 0 360 165" aria-label="Схема розетки в откосе окна">
+        <rect x="52" y="20" width="264" height="125" class="s-wall"/>
+        <rect x="84" y="34" width="200" height="96" class="s-win"/>
+        <rect x="84" y="122" width="200" height="12" class="s-slab"/>
+        <line x1="184" y1="34" x2="184" y2="122" stroke="#8E949E" stroke-width="2"/>
+        <rect x="60" y="88" width="20" height="28" rx="4" class="s-acc-box"/>
+        <circle cx="70" cy="102" r="4" fill="#4ADE80"/>
+        <text x="184" y="80" text-anchor="middle" class="s-txt">Окно</text>
+        <text x="44" y="106" text-anchor="end" class="s-acc-tx">В откосе</text>
+      </svg>`
+    },
+    {
+      id: "q_elec_base",
+      group: "Вопросы по стройке",
+      badge: "Электрика и слаботочка",
+      urgent: false,
+      title: "Базовые закладки электрики и слаботочки",
+      desc: "В чертежи электрику уже заложены 5 пунктов без лишнего опроса жильцов: связанные датчики дыма на потолках, 2 потолочные точки Wi-Fi, 4 уличные камеры по углам кровли, труба ПНД к калитке и воротам, мастер-выключатель света и воды у входа. Подходит ли такая трассировка?",
+      placeholder: "Например: всё подходит, но вместо 4 камер оставляем 3, остальное без правок",
+      cap: "Все 5 групп уже вынесены в комплект схем для электрика.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема пяти базовых закладок электрики">
+        <rect x="64" y="26" width="232" height="118" class="s-room"/>
+        <circle cx="64" cy="26" r="6" fill="#4ADE80"/>
+        <circle cx="296" cy="26" r="6" fill="#4ADE80"/>
+        <circle cx="64" cy="144" r="6" fill="#4ADE80"/>
+        <circle cx="296" cy="144" r="6" fill="#4ADE80"/>
+        <text x="180" y="18" text-anchor="middle" class="s-mut">4 камеры по углам свесов</text>
+        <rect x="122" y="48" width="116" height="24" rx="6" class="s-box"/>
+        <text x="180" y="64" text-anchor="middle" class="s-txt">Датчики дыма + Wi-Fi</text>
+        <rect x="104" y="88" width="152" height="26" rx="6" class="s-acc-box"/>
+        <text x="180" y="105" text-anchor="middle" class="s-acc-tx">Мастер-свет и кнопка воды</text>
+        <path d="M 296 86 L 348 86" class="s-meas"/>
+        <text x="324" y="76" text-anchor="middle" class="s-mut">К воротам</text>
+      </svg>`
+    },
+    {
+      id: "q_gas",
+      group: "Вопросы по стройке",
+      badge: "Котельная и газ",
+      urgent: false,
+      title: "Технические условия на газ и сроки врезки",
+      desc: "Пока в проекте заложен настенный газовый котёл 24 кВт с закрытой камерой и бойлер на 150 л. Есть ли новости от заказчика: когда появятся ТУ на газ, сроки подключения и особые требования по узлу учёта или дымоходу?",
+      placeholder: "Например: ТУ подали, обещают в январе, котёл оставляем 24 кВт",
+      cap: "Сам монтаж газа ведёт профильная организация по выданным ТУ.",
+      svg: `<svg viewBox="0 0 360 155" aria-label="Схема ввода газа в котельную">
+        <rect x="24" y="54" width="84" height="48" rx="8" class="s-box"/>
+        <text x="66" y="82" text-anchor="middle" class="s-txt">Газ с улицы</text>
+        <path d="M 108 78 L 194 78" class="s-meas" stroke-width="2.6"/>
+        <rect x="194" y="24" width="142" height="106" class="s-room"/>
+        <text x="265" y="44" text-anchor="middle" class="s-bold">Котельная 1.5</text>
+        <rect x="212" y="58" width="50" height="52" rx="4" class="s-acc-box"/>
+        <text x="237" y="88" text-anchor="middle" class="s-acc-tx">Котёл</text>
+        <rect x="274" y="64" width="44" height="40" rx="4" class="s-box"/>
+        <text x="296" y="88" text-anchor="middle" class="s-mut">Учёт</text>
+      </svg>`
+    },
+    {
+      id: "q_boiler",
+      group: "Вопросы по стройке",
+      badge: "Котельная 1.5",
+      urgent: false,
+      title: "Источник воды и расстановка в котельной 1.5",
+      desc: "По видео замерам в котельной ввод воды находится в юго-восточном углу, а канализация D110 — в северо-восточном (26 на 23 см от стен). Нужно уточнить: вода будет из скважины или центральная (нужен ли бак и фильтры вдоль северной стены) и подходит ли сдвиг бойлера от стояка D110?",
+      placeholder: "Например: центральный водопровод, бак не нужен, сдвиг бойлера подходит",
+      cap: "План котельной 369 на 150 см: фильтры по верхней стене, бойлер сдвинут от выпуска D110.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="План котельной 1.5 со смещением бойлера">
+        <rect x="30" y="24" width="300" height="122" class="s-room"/>
+        <text x="90" y="44" class="s-bold">Котельная 1.5</text>
+        <rect x="44" y="56" width="156" height="24" rx="4" class="s-box"/>
+        <text x="122" y="72" text-anchor="middle" class="s-txt">Фильтры и коллектор</text>
+        <rect x="216" y="38" width="44" height="44" rx="22" class="s-acc-box"/>
+        <text x="238" y="64" text-anchor="middle" class="s-acc-tx">Бойлер</text>
+        <circle cx="304" cy="48" r="14" class="s-box" stroke="#F2F3F5"/>
+        <text x="304" y="52" text-anchor="middle" class="s-bold">D110</text>
+        <circle cx="306" cy="126" r="12" class="s-box" stroke="#F2F3F5"/>
+        <text x="284" y="130" text-anchor="end" class="s-txt">Ввод воды 32</text>
+        <text x="180" y="164" text-anchor="middle" class="s-mut">369 x 150 см</text>
+      </svg>`
+    },
+    {
+      id: "q_vent",
+      group: "Вопросы по стройке",
+      badge: "Вентиляция и потолки",
+      urgent: false,
+      title: "Отметки вентиляции и высота натяжных потолков",
+      desc: "Вентиляцию и кондиционирование делает отдельный подрядчик. Когда появятся его трассы и контакт, чтобы проверить пересечения воздуховодов с монолитными ригелями (низ ригеля 240 см от чистого пола) и утвердить высоту натяжных потолков?",
+      placeholder: "Например: контакт пришлю в пятницу, воздуховоды 125 мм, потолки опускаем до 272 см",
+      cap: "Воздуховоды не должны конфликтовать с ригелями и точками света в проекте.",
+      svg: `<svg viewBox="0 0 360 165" aria-label="Разрез перекрытия, ригеля и натяжного потолка">
+        <rect x="20" y="16" width="320" height="22" class="s-slab"/>
+        <text x="180" y="31" text-anchor="middle" class="s-txt">Плита перекрытия</text>
+        <rect x="135" y="38" width="90" height="52" class="s-wall"/>
+        <text x="180" y="68" text-anchor="middle" class="s-bold">Ригель</text>
+        <rect x="46" y="44" width="66" height="28" rx="6" class="s-box"/>
+        <text x="79" y="62" text-anchor="middle" class="s-txt">Короб</text>
+        <line x1="20" y1="98" x2="340" y2="98" class="s-meas" stroke-dasharray="6 4"/>
+        <text x="286" y="116" text-anchor="middle" class="s-acc-tx">Натяжной потолок</text>
+        <text x="180" y="146" text-anchor="middle" class="s-mut">Низ ригеля 240 см от чистого пола 1 этажа</text>
+      </svg>`
+    },
+    {
+      id: "q_pilon",
+      group: "Вопросы по стройке",
+      badge: "Планировка 1 этажа",
+      urgent: false,
+      title: "Простенок 60 на 15 см между кухней и гостиной",
+      desc: "Ранее обсуждалось, что этого простенка на границе кухни 1.3 и гостиной 1.2 скорее всего не будет. Нужно окончательное решение: оставляем проход полностью открытым или выкладываем пилон 60 на 15 см?",
+      placeholder: "Например: простенок не возводим, оставляем единый открытый проход",
+      cap: "От этого зависит раскладка плитки, примыкание кухни и трасса электрики.",
+      svg: `<svg viewBox="0 0 360 165" aria-label="Фрагмент плана между кухней и гостиной">
+        <rect x="24" y="24" width="160" height="116" class="s-room"/>
+        <text x="104" y="86" text-anchor="middle" class="s-txt">1.2 Гостиная</text>
+        <rect x="184" y="24" width="152" height="116" class="s-room"/>
+        <text x="260" y="86" text-anchor="middle" class="s-txt">1.3 Кухня</text>
+        <rect x="176" y="44" width="16" height="48" class="s-acc-box" stroke-dasharray="3 2"/>
+        <text x="184" y="16" text-anchor="middle" class="s-acc-tx">Пилон 60 x 15 см?</text>
+      </svg>`
+    },
+    {
+      id: "q_kids_brief",
+      group: "Вопросы по стройке",
+      badge: "Запуск брифа",
+      urgent: false,
+      title: "Детали по детским 2.1, 2.2 и контакт для брифа",
+      desc: "В прошлый раз пункт про детские (экраны 43 дюйма, шторы блэкаут и контурный свет) обрезался при пересылке. Также нужно понять, когда можно получить прямой контакт заказчицы для отправки уже готового сайта-брифа.",
+      placeholder: "Например: по детским всё по плану брифа, контакт передадим завтра",
+      cap: "Сайт-бриф уже полностью готов и ждёт только отправки.",
+      svg: `<svg viewBox="0 0 360 165" aria-label="Детские 2.1, 2.2 и сайт-бриф">
+        <rect x="24" y="28" width="96" height="106" class="s-room"/>
+        <text x="72" y="80" text-anchor="middle" class="s-txt">2.1 Детская</text>
+        <text x="72" y="96" text-anchor="middle" class="s-mut">девочка</text>
+        <rect x="128" y="28" width="96" height="106" class="s-room"/>
+        <text x="176" y="80" text-anchor="middle" class="s-txt">2.2 Детская</text>
+        <text x="176" y="96" text-anchor="middle" class="s-mut">мальчик</text>
+        <rect x="242" y="38" width="94" height="86" rx="8" class="s-acc-box"/>
+        <text x="289" y="76" text-anchor="middle" class="s-acc-tx">Сайт-бриф</text>
+        <text x="289" y="94" text-anchor="middle" class="s-txt">готов</text>
+      </svg>`
+    }
+  ];
+
+  var TOTAL = QUESTIONS.length;
+  var state = { index: 0, answers: {} };
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      if (typeof saved.index === "number" && saved.index >= 0 && saved.index <= TOTAL) {
+        state.index = saved.index;
+      }
+      if (saved.answers && typeof saved.answers === "object") {
+        state.answers = saved.answers;
+      }
+    }
+  } catch (e) {}
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function answeredCount() {
+    var count = 0;
+    for (var i = 0; i < TOTAL; i++) {
+      var val = (state.answers[QUESTIONS[i].id] || "").trim();
+      if (val) count++;
+    }
+    return count;
+  }
+
+  function buildReport() {
+    var done = answeredCount();
+    var lines = ["Ответы по вопросам и замерам (" + done + " из " + TOTAL + ")"];
+    var groups = ["Замеры на объекте", "Вопросы по стройке"];
+    groups.forEach(function (grp) {
+      var block = [];
+      QUESTIONS.forEach(function (q, idx) {
+        if (q.group !== grp) return;
+        var val = (state.answers[q.id] || "").trim();
+        if (val) {
+          block.push((idx + 1) + ". " + q.title + ": " + val);
+        }
+      });
+      if (block.length) {
+        lines.push("");
+        lines.push(grp + ":");
+        Array.prototype.push.apply(lines, block);
+      }
+    });
+    var missed = [];
+    QUESTIONS.forEach(function (q, idx) {
+      if (!(state.answers[q.id] || "").trim()) {
+        missed.push((idx + 1) + ". " + q.title);
+      }
+    });
+    if (missed.length && done > 0) {
+      lines.push("");
+      lines.push("Без ответа (" + missed.length + "):");
+      Array.prototype.push.apply(lines, missed);
+    }
+    if (done === 0) {
+      lines.push("", "Пока ни один ответ не заполнен.");
+    }
+    return lines.join("\n");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function updateHeader() {
+    var done = answeredCount();
+    document.getElementById("listBtnText").textContent = "Список (" + done + " из " + TOTAL + ")";
+    var isSummary = state.index === TOTAL;
+    document.getElementById("hdrCounter").textContent = isSummary ? "Итоги" : ((state.index + 1) + " из " + TOTAL);
+    var pct = isSummary ? 100 : Math.round(((state.index + 1) / TOTAL) * 100);
+    document.getElementById("progressFill").style.width = pct + "%";
+  }
+
+  function renderDrawer() {
+    var body = document.getElementById("drawerBody");
+    var groups = ["Замеры на объекте", "Вопросы по стройке"];
+    var html = "";
+    groups.forEach(function (grp) {
+      html += '<div><div class="drawer-sec-title">' + escapeHtml(grp) + '</div><div class="drawer-list">';
+      QUESTIONS.forEach(function (q, idx) {
+        if (q.group !== grp) return;
+        var val = (state.answers[q.id] || "").trim();
+        var active = state.index === idx;
+        var cls = "drawer-item" + (active ? " is-active" : "") + (val ? " is-done" : "");
+        html += '<button type="button" class="' + cls + '" data-jump="' + idx + '">' +
+          '<span class="drawer-num">' + (idx + 1) + '</span>' +
+          '<span>' + escapeHtml(q.title) + '</span>' +
+          '<span class="drawer-mark">' + (val ? "Готово" : "") + '</span>' +
+          '</button>';
+      });
+      html += '</div></div>';
+    });
+    var sumActive = state.index === TOTAL ? " is-active" : "";
+    html += '<div><div class="drawer-sec-title">Завершение</div><div class="drawer-list">' +
+      '<button type="button" class="drawer-item' + sumActive + '" data-jump="' + TOTAL + '">' +
+      '<span class="drawer-num">И</span>' +
+      '<span>Итоги и копирование ответов</span>' +
+      '<span class="drawer-mark"></span>' +
+      '</button></div></div>';
+    body.innerHTML = html;
+
+    body.querySelectorAll("[data-jump]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.index = Number(btn.getAttribute("data-jump"));
+        saveState();
+        closeDrawer();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+  }
+
+  function renderCard() {
+    var container = document.getElementById("cardView");
+    var btnPrev = document.getElementById("btnPrev");
+    var btnNext = document.getElementById("btnNext");
+
+    if (state.index === TOTAL) {
+      var done = answeredCount();
+      var missedHtml = "";
+      var missedItems = [];
+      QUESTIONS.forEach(function (q, idx) {
+        if (!(state.answers[q.id] || "").trim()) {
+          missedItems.push('<button type="button" class="missed-chip" data-goto="' + idx + '">' + (idx + 1) + '. ' + escapeHtml(q.title) + '</button>');
+        }
+      });
+      if (missedItems.length) {
+        missedHtml = '<div class="missed-box"><strong>Осталось без ответа (' + missedItems.length + '):</strong><div class="missed-links">' + missedItems.join("") + '</div></div>';
+      }
+
+      container.innerHTML =
+        '<div class="summary-head">' +
+          '<h1 class="q-title">Итоги</h1>' +
+          '<span class="summary-count">Заполнено ' + done + ' из ' + TOTAL + '</span>' +
+        '</div>' +
+        '<p class="q-desc">Нажми «Скопировать ответы» и отправь текст в чат. Все ответы сохранены в памяти браузера на этом устройстве.</p>' +
+        '<div class="summary-actions">' +
+          '<button type="button" class="btn accent" id="btnCopy">Скопировать ответы</button>' +
+          '<button type="button" class="btn ghost" id="btnClear">Очистить всё</button>' +
+        '</div>' +
+        '<div class="copy-status" id="copyStatus" aria-live="polite"></div>' +
+        '<textarea class="summary-out" id="summaryOut" readonly aria-label="Собранные ответы">' + escapeHtml(buildReport()) + '</textarea>' +
+        missedHtml;
+
+      btnPrev.disabled = false;
+      btnPrev.textContent = "Назад к вопросу " + TOTAL;
+      btnNext.disabled = true;
+      btnNext.textContent = "Готово";
+
+      container.querySelectorAll("[data-goto]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          state.index = Number(chip.getAttribute("data-goto"));
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      document.getElementById("btnCopy").addEventListener("click", function () {
+        var text = buildReport();
+        var out = document.getElementById("summaryOut");
+        var st = document.getElementById("copyStatus");
+        out.value = text;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            st.textContent = "Ответы скопированы в буфер обмена.";
+          }, function () {
+            out.focus();
+            out.select();
+            try { document.execCommand("copy"); st.textContent = "Ответы скопированы."; }
+            catch (e) { st.textContent = "Текст выделен — скопируйте вручную."; }
+          });
+        } else {
+          out.focus();
+          out.select();
+          try { document.execCommand("copy"); st.textContent = "Ответы скопированы."; }
+          catch (e) { st.textContent = "Текст выделен — скопируйте вручную."; }
+        }
+      });
+
+      document.getElementById("btnClear").addEventListener("click", function () {
+        if (!window.confirm("Очистить все введённые ответы?")) return;
+        state.answers = {};
+        saveState();
+        render();
+      });
+      return;
+    }
+
+    var q = QUESTIONS[state.index];
+    var val = state.answers[q.id] || "";
+    var isFilled = Boolean(val.trim());
+    var badgeClass = isFilled ? "badge done" : (q.urgent ? "badge urgent" : "badge");
+    var badgeText = isFilled ? "Ответ записан" : q.badge;
+
+    container.innerHTML =
+      '<div class="meta-row">' +
+        '<span class="group-label">' + escapeHtml(q.group) + '</span>' +
+        '<span class="' + badgeClass + '" id="cardBadge">' + escapeHtml(badgeText) + '</span>' +
+      '</div>' +
+      '<h1 class="q-title">' + (state.index + 1) + '. ' + escapeHtml(q.title) + '</h1>' +
+      '<p class="q-desc">' + escapeHtml(q.desc) + '</p>' +
+      '<div class="sketch">' + q.svg + '<p class="sketch-cap">' + escapeHtml(q.cap) + '</p></div>' +
+      '<div class="answer-wrap">' +
+        '<div class="answer-head">' +
+          '<label class="answer-label" for="answerField">Твой ответ</label>' +
+          '<span class="saved-hint" id="savedHint">' + (isFilled ? "Сохранено" : "") + '</span>' +
+        '</div>' +
+        '<textarea class="answer-input" id="answerField" placeholder="' + escapeHtml(q.placeholder) + '">' + escapeHtml(val) + '</textarea>' +
+      '</div>';
+
+    var field = document.getElementById("answerField");
+    field.addEventListener("input", function () {
+      state.answers[q.id] = field.value;
+      saveState();
+      updateHeader();
+      var filledNow = Boolean(field.value.trim());
+      var badge = document.getElementById("cardBadge");
+      badge.className = filledNow ? "badge done" : (q.urgent ? "badge urgent" : "badge");
+      badge.textContent = filledNow ? "Ответ записан" : q.badge;
+      document.getElementById("savedHint").textContent = filledNow ? "Сохранено" : "";
+    });
+
+    btnPrev.disabled = state.index === 0;
+    btnPrev.textContent = "Назад";
+    btnNext.disabled = false;
+    btnNext.textContent = state.index === TOTAL - 1 ? "К итогам" : "Далее";
+  }
+
+  function render() {
+    updateHeader();
+    renderCard();
+  }
+
+  function openDrawer() {
+    renderDrawer();
+    document.getElementById("drawer").hidden = false;
+  }
+
+  function closeDrawer() {
+    document.getElementById("drawer").hidden = true;
+  }
+
+  document.getElementById("btnList").addEventListener("click", openDrawer);
+  document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
+  document.getElementById("drawer").addEventListener("click", function (e) {
+    if (e.target.id === "drawer") closeDrawer();
+  });
+
+  document.getElementById("btnGoSummary").addEventListener("click", function () {
+    state.index = TOTAL;
+    saveState();
+    closeDrawer();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.getElementById("btnPrev").addEventListener("click", function () {
+    if (state.index > 0) {
+      state.index--;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  document.getElementById("btnNext").addEventListener("click", function () {
+    if (state.index < TOTAL) {
+      state.index++;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (tag === "TEXTAREA" || tag === "INPUT") return;
+    if (!document.getElementById("drawer").hidden) {
+      if (e.key === "Escape") closeDrawer();
+      return;
+    }
+    if (e.key === "ArrowLeft" && state.index > 0) {
+      state.index--;
+      saveState();
+      render();
+    } else if (e.key === "ArrowRight" && state.index < TOTAL) {
+      state.index++;
+      saveState();
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
