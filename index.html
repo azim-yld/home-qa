@@ -471,10 +471,10 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
         </svg>
-        <span id="listBtnText">Список (0 из 17)</span>
+        <span id="listBtnText">Список (0 из 24)</span>
       </button>
     </div>
-    <div class="top-center" id="hdrCounter">1 из 17</div>
+    <div class="top-center" id="hdrCounter">1 из 24</div>
     <div class="top-right">
       <button type="button" class="btn ghost small" id="btnGoSummary">Итоги</button>
     </div>
@@ -973,6 +973,219 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <rect x="242" y="38" width="94" height="86" rx="8" class="s-acc-box"/>
         <text x="289" y="76" text-anchor="middle" class="s-acc-tx">Сайт-бриф</text>
         <text x="289" y="94" text-anchor="middle" class="s-txt">готов</text>
+      </svg>`
+    },
+    {
+      id: "q_boiler_server",
+      group: "Вопросы по стройке",
+      badge: "Котельная 1.5",
+      urgent: false,
+      title: "Серверный щиток и оборудование под ним в котельной 1.5",
+      desc: "Справа после окна в 30 см от потолка заложен настенный серверный шкаф глубиной 40–50 см (от газового котла не ближе 50 см). Что именно ставим под ним (щит, ИБП, стабилизатор или часть водоподготовки) и нужна ли отдельная неотключаемая линия питания с ИБП?",
+      placeholder: "Например: под шкафом ставим ИБП и стабилизатор, ведём отдельную неотключаемую линию",
+      cap: "Вид на стену котельной справа после окна: отступ 30 см от потолка и место под шкафом.",
+      svg: `<svg viewBox="0 0 360 185" aria-label="Схема стены котельной с серверным щитком">
+        <defs>
+          <marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="24" y="16" width="312" height="18" class="s-slab"/>
+        <text x="180" y="29" text-anchor="middle" class="s-mut">Потолок котельной 1.5</text>
+        <rect x="24" y="34" width="312" height="126" class="s-room"/>
+        <rect x="38" y="54" width="68" height="62" class="s-win"/>
+        <text x="72" y="89" text-anchor="middle" class="s-txt">Окно</text>
+        <line x1="184" y1="36" x2="184" y2="56" class="s-meas" marker-start="url(#a6)" marker-end="url(#a6)"/>
+        <text x="176" y="49" text-anchor="end" class="s-acc-tx">30 см</text>
+        <rect x="138" y="58" width="136" height="44" rx="4" class="s-box"/>
+        <text x="206" y="77" text-anchor="middle" class="s-bold">Серверный шкаф</text>
+        <text x="206" y="92" text-anchor="middle" class="s-mut">глубина 40–50 см</text>
+        <rect x="138" y="110" width="136" height="42" rx="4" class="s-acc-box" stroke-dasharray="4 3"/>
+        <text x="206" y="129" text-anchor="middle" class="s-acc-tx">Что ставим под ним?</text>
+        <text x="206" y="143" text-anchor="middle" class="s-mut">щит, ИБП, фильтры</text>
+        <path d="M 326 80 L 278 80" class="s-meas"/>
+        <text x="303" y="71" text-anchor="middle" class="s-mut">Питание</text>
+        <text x="180" y="176" text-anchor="middle" class="s-mut">От газового котла не ближе 50 см</text>
+      </svg>`
+    },
+    {
+      id: "q_boiler_ufh_wm",
+      group: "Вопросы по стройке",
+      badge: "Срочно до электрики",
+      urgent: true,
+      title: "Коллектор тёплого пола и перенос стиральной машины в 1.5",
+      desc: "Стиральную машину и корзину для белья переносим из санузла 1.6 в котельную 1.5 слева от входа (с запасом под колонну с сушильной машиной). Коллекторный шкаф тёплого пола предварительно перенесён на правую стену до окна. Подходит ли это место, и передаём ли электрику перенос розетки стиральной машины и датчика протечки из 1.6 в 1.5?",
+      placeholder: "Например: место коллектора подходит, перенос розетки и датчика передаём электрику",
+      cap: "План котельной 1.5: слева стиральная машина и корзина, по стене до окна коллектор тёплого пола.",
+      svg: `<svg viewBox="0 0 360 185" aria-label="План котельной 1.5 с коллектором и стиральной машиной">
+        <text x="180" y="16" text-anchor="middle" class="s-bold">Котельная 1.5 (вид сверху)</text>
+        <rect x="24" y="26" width="312" height="126" class="s-room"/>
+        <line x1="24" y1="84" x2="24" y2="124" stroke="#0D0E10" stroke-width="5"/>
+        <line x1="24" y1="84" x2="50" y2="84" class="s-mono-dim"/>
+        <text x="34" y="108" class="s-mut">Вход</text>
+        <rect x="38" y="34" width="66" height="42" rx="4" class="s-box"/>
+        <text x="71" y="52" text-anchor="middle" class="s-txt">Стиралка</text>
+        <text x="71" y="66" text-anchor="middle" class="s-mut">и корзина</text>
+        <rect x="114" y="34" width="84" height="28" rx="4" class="s-box"/>
+        <text x="156" y="52" text-anchor="middle" class="s-mut">Водоподг.</text>
+        <rect x="268" y="34" width="56" height="36" rx="4" class="s-box"/>
+        <text x="296" y="56" text-anchor="middle" class="s-txt">Котёл</text>
+        <rect x="66" y="126" width="102" height="20" rx="4" class="s-acc-box"/>
+        <text x="117" y="140" text-anchor="middle" class="s-acc-tx">Коллектор ТП</text>
+        <line x1="184" y1="152" x2="244" y2="152" stroke="#E5E7EB" stroke-width="4"/>
+        <text x="214" y="170" text-anchor="middle" class="s-mut">Окно</text>
+        <rect x="256" y="118" width="68" height="28" rx="4" class="s-box"/>
+        <text x="290" y="131" text-anchor="middle" class="s-txt">Сервер</text>
+        <text x="290" y="142" text-anchor="middle" class="s-mut">шкаф</text>
+      </svg>`
+    },
+    {
+      id: "q_boiler_window",
+      group: "Вопросы по стройке",
+      badge: "Котельная и газ",
+      urgent: false,
+      title: "Окно в котельной 1.5 и требования газовой службы",
+      desc: "В котельной уже установлен обычный двухкамерный стеклопакет. По нормам для газовых котельных иногда требуют легкосбрасываемую конструкцию или одинарное остекление. Как газовая служба обычно принимает такие окна в этом районе — подойдёт текущий стеклопакет или потребуется замена?",
+      placeholder: "Например: местная газовая служба принимает обычные окна, либо придётся менять пакет",
+      cap: "В котельной сейчас стоит стандартный двухкамерный стеклопакет с аргоном.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема окна в котельной 1.5">
+        <rect x="24" y="20" width="312" height="122" class="s-wall"/>
+        <rect x="86" y="36" width="108" height="90" class="s-win"/>
+        <line x1="100" y1="44" x2="100" y2="118" class="s-dash"/>
+        <line x1="140" y1="44" x2="140" y2="118" class="s-dash"/>
+        <line x1="180" y1="44" x2="180" y2="118" class="s-dash"/>
+        <text x="140" y="76" text-anchor="middle" class="s-bold">Окно</text>
+        <text x="140" y="92" text-anchor="middle" class="s-mut">2 камеры</text>
+        <text x="140" y="106" text-anchor="middle" class="s-mut">аргон</text>
+        <rect x="210" y="54" width="110" height="54" rx="6" class="s-acc-box"/>
+        <text x="265" y="77" text-anchor="middle" class="s-acc-tx">Примут без</text>
+        <text x="265" y="93" text-anchor="middle" class="s-acc-tx">замены?</text>
+        <text x="180" y="162" text-anchor="middle" class="s-mut">Проверка требований газовой службы для котельной 1.5</text>
+      </svg>`
+    },
+    {
+      id: "q_bath2_towel",
+      group: "Вопросы по стройке",
+      badge: "До разводки 2 этажа",
+      urgent: true,
+      title: "Межосевое расстояние под полотенцесушители в 2.5 и 2.6",
+      desc: "Подобранные водяные полотенцесушители шириной 500 мм имеют нижнее подключение на 500 мм, а в текущих чертежах заложено 400 мм. Раздвигаем выводы в стенах санузлов 2.5 и 2.6 на 500 мм до заделки труб или берём узкую модель шириной 400 мм?",
+      placeholder: "Например: раздвигаем выводы на 500 мм в обоих санузлах до отделки",
+      cap: "Выводы на стене под нижнее подключение полотенцесушителей в санузлах 2.5 и 2.6.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема подключения полотенцесушителя">
+        <defs>
+          <marker id="a7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="44" y="18" width="272" height="140" rx="6" class="s-room"/>
+        <line x1="128" y1="34" x2="128" y2="112" stroke="#F2F3F5" stroke-width="4" stroke-linecap="round"/>
+        <line x1="232" y1="34" x2="232" y2="112" stroke="#F2F3F5" stroke-width="4" stroke-linecap="round"/>
+        <line x1="128" y1="42" x2="232" y2="42" class="s-mono"/>
+        <line x1="128" y1="58" x2="232" y2="58" class="s-mono"/>
+        <line x1="128" y1="74" x2="232" y2="74" class="s-mono"/>
+        <line x1="128" y1="90" x2="232" y2="90" class="s-mono"/>
+        <line x1="128" y1="106" x2="232" y2="106" class="s-mono"/>
+        <circle cx="128" cy="116" r="5" class="s-acc-box"/>
+        <circle cx="232" cy="116" r="5" class="s-acc-box"/>
+        <line x1="128" y1="124" x2="128" y2="146" class="s-dash"/>
+        <line x1="232" y1="124" x2="232" y2="146" class="s-dash"/>
+        <line x1="130" y1="138" x2="230" y2="138" class="s-meas" marker-start="url(#a7)" marker-end="url(#a7)"/>
+        <rect x="136" y="128" width="88" height="18" rx="4" class="s-tag-bg"/>
+        <text x="180" y="141" text-anchor="middle" class="s-tag-tx">400 или 500?</text>
+      </svg>`
+    },
+    {
+      id: "q_bath2_floor_mixer",
+      group: "Вопросы по стройке",
+      badge: "Срочно до стяжки 2 эт.",
+      urgent: true,
+      title: "Скрытый бокс напольного смесителя ванны-чаши в 2.6",
+      desc: "На 2 этаже пирог пола состоит из утеплителя XPS 30 мм и стяжки 70 мм (итого 100 мм до плитки). Глубина посадки скрытой коробки напольного смесителя 50–80 мм. Делаем локальный вырез в утеплителе XPS в точке смесителя, чтобы поставить бокс прямо на бетонную плиту без долбления перекрытия?",
+      placeholder: "Например: да, вырезаем окно в XPS и ставим бокс на плиту перекрытия",
+      cap: "Разрез пола 2 этажа: скрытый бокс встаёт на ж/б плиту в локальном вырезе утеплителя.",
+      svg: `<svg viewBox="0 0 360 185" aria-label="Разрез пола 2 этажа под бокс напольного смесителя">
+        <rect x="20" y="138" width="320" height="32" class="s-slab"/>
+        <text x="180" y="158" text-anchor="middle" class="s-txt">Ж/б плита перекрытия</text>
+        <rect x="20" y="114" width="128" height="24" class="s-wall"/>
+        <rect x="208" y="114" width="132" height="24" class="s-wall"/>
+        <text x="84" y="130" text-anchor="middle" class="s-txt">XPS 30 мм</text>
+        <text x="274" y="130" text-anchor="middle" class="s-txt">XPS 30 мм</text>
+        <rect x="20" y="80" width="128" height="34" class="s-room"/>
+        <rect x="208" y="80" width="132" height="34" class="s-room"/>
+        <text x="84" y="101" text-anchor="middle" class="s-mut">Стяжка 70 мм</text>
+        <text x="274" y="101" text-anchor="middle" class="s-mut">Стяжка 70 мм</text>
+        <rect x="148" y="82" width="60" height="56" rx="4" class="s-acc-box"/>
+        <text x="178" y="106" text-anchor="middle" class="s-acc-tx">Бокс</text>
+        <text x="178" y="121" text-anchor="middle" class="s-mut">50–80 мм</text>
+        <rect x="173" y="28" width="10" height="54" rx="3" class="s-box"/>
+        <path d="M 178 32 H 196 V 40" class="s-mono"/>
+        <text x="150" y="42" text-anchor="end" class="s-txt">Стойка</text>
+        <path d="M 226 78 V 44 H 322 V 78" class="s-mono"/>
+        <text x="274" y="64" text-anchor="middle" class="s-txt">Ванна-чаша</text>
+        <text x="84" y="68" text-anchor="middle" class="s-ok-tx">Итого 100 мм</text>
+      </svg>`
+    },
+    {
+      id: "q_bath2_installations",
+      group: "Вопросы по стройке",
+      badge: "До монтажа 2 этажа",
+      urgent: true,
+      title: "Толщина фальшстены за инсталляциями у стояка в 2.5 и 2.6",
+      desc: "Унитазы в санузлах 2.5 и 2.6 стоят спиной друг к другу через общую перегородку со стояком. Нужно подтвердить фактическую толщину фальшстены с рамами инсталляций (цель 150–180 мм), чтобы чаша не выдвинулась больше 600 мм и сохранился проход 400 мм к ванне-чаше в 2.6.",
+      placeholder: "Например: фальшстена выйдет 170 мм, проход к ванне 400 мм сохраняется",
+      cap: "Вид сверху на общую стену санузлов 2.5 и 2.6 со стояком D110 и рамами инсталляций.",
+      svg: `<svg viewBox="0 0 360 185" aria-label="Схема фальшстены за инсталляциями в 2.5 и 2.6">
+        <defs>
+          <marker id="a8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="20" y="18" width="320" height="142" class="s-room"/>
+        <text x="64" y="38" class="s-bold">С/у 2.5</text>
+        <text x="64" y="148" class="s-bold">С/у 2.6</text>
+        <rect x="20" y="72" width="320" height="36" class="s-wall"/>
+        <circle cx="96" cy="90" r="15" class="s-box"/>
+        <text x="96" y="93" text-anchor="middle" class="s-mut">D110</text>
+        <text x="226" y="94" text-anchor="middle" class="s-txt">Фальшстена 150–180 мм</text>
+        <rect x="136" y="38" width="36" height="34" rx="10" class="s-box"/>
+        <text x="154" y="59" text-anchor="middle" class="s-mut">WC</text>
+        <rect x="136" y="108" width="36" height="34" rx="10" class="s-box"/>
+        <text x="154" y="129" text-anchor="middle" class="s-mut">WC</text>
+        <rect x="244" y="116" width="84" height="36" rx="14" class="s-box"/>
+        <text x="286" y="138" text-anchor="middle" class="s-txt">Ванна-чаша</text>
+        <line x1="175" y1="134" x2="241" y2="134" class="s-meas" marker-start="url(#a8)" marker-end="url(#a8)"/>
+        <rect x="180" y="114" width="56" height="15" rx="4" class="s-tag-bg"/>
+        <text x="208" y="125" text-anchor="middle" class="s-tag-tx">400 мм</text>
+        <text x="180" y="176" text-anchor="middle" class="s-mut">Вылет чаши до 600 мм, чтобы не сузить проход к ванне</text>
+      </svg>`
+    },
+    {
+      id: "q_visuals_feedback",
+      group: "Вопросы по стройке",
+      badge: "Обратная связь",
+      urgent: false,
+      title: "Отзыв по картинкам 1 и 2 этажей и замечания по брифу",
+      desc: "Какие комментарии дала заказчица по уже отправленным визуализациям 1 и 2 этажей, и какие правки нужно внести в сайт-бриф перед его отправкой ей?",
+      placeholder: "Например: по 1 этажу всё нравится, в спальне убрать столик, в брифе поправить подпись",
+      cap: "Все замечания собираем вместе и обновляем чертежи, картинки и бриф одним пакетом.",
+      svg: `<svg viewBox="0 0 360 155" aria-label="Схема сбора правок по картинкам и брифу">
+        <defs>
+          <marker id="a9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="20" y="24" width="132" height="44" rx="8" class="s-box"/>
+        <text x="86" y="44" text-anchor="middle" class="s-txt">Картинки</text>
+        <text x="86" y="59" text-anchor="middle" class="s-mut">1 и 2 этажи</text>
+        <rect x="20" y="88" width="132" height="44" rx="8" class="s-box"/>
+        <text x="86" y="108" text-anchor="middle" class="s-txt">Проверка брифа</text>
+        <text x="86" y="123" text-anchor="middle" class="s-mut">до отправки</text>
+        <path d="M 152 46 L 198 68" class="s-meas" marker-end="url(#a9)"/>
+        <path d="M 152 110 L 198 88" class="s-meas" marker-end="url(#a9)"/>
+        <rect x="204" y="42" width="136" height="72" rx="10" class="s-acc-box"/>
+        <text x="272" y="74" text-anchor="middle" class="s-acc-tx">Единый пакет</text>
+        <text x="272" y="92" text-anchor="middle" class="s-txt">правок</text>
       </svg>`
     }
   ];
