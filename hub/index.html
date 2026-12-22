@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes">
+<meta name="theme-color" content="#09090B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FH-177">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090B'/%3E%3Crect x='14' y='18' width='36' height='28' rx='4' fill='none' stroke='%23F4F4F6' stroke-width='3.5'/%3E%3Ccircle cx='46' cy='18' r='5' fill='%2322C55E'/%3E%3C/svg%3E">
+<title>Пульт проекта</title>
+<style>
+:root {
+  --bg: #09090B;
+  --surface: #131316;
+  --surface-2: #1C1C21;
+  --surface-3: #27272D;
+  --ink: #F4F4F6;
+  --muted: #8A8A94;
+  --accent: #22C55E;
+  --glass: rgba(19, 19, 22, 0.92);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Consolas, monospace;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.4 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  outline: none;
+}
+
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+.no-scroll { overflow: hidden; }
+
+/* Единая верхняя панель для телефона и ПК */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding-top: var(--safe-t);
+  background: rgba(9, 9, 11, 0.88);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+}
+
+.topbar-inner {
+  max-width: 1560px;
+  margin: 0 auto;
+  height: 54px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.main-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface);
+  padding: 3px;
+  border-radius: 13px;
+  flex: 1;
+  min-width: 0;
+  max-width: 440px;
+}
+
+.main-nav button {
+  flex: 1;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.main-nav button:hover { color: var(--ink); }
+.main-nav button.active {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.icon-circle {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.icon-circle:hover { background: var(--surface-3); }
+.icon-circle:active { transform: scale(0.94); }
+.icon-circle svg { width: 17px; height: 17px; }
+.icon-circle.search-btn {
+  background: var(--ink);
+  color: var(--bg);
+}
+.icon-circle.search-btn:hover { background: #FFFFFF; }
+
+.filter-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Основной контейнер */
+.app-main {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 4px 10px calc(24px + var(--safe-b));
+}
+
+/* Подпанель разделов + кнопка фильтра справа под лупой */
+.subbar {
+  position: sticky;
+  top: calc(54px + var(--safe-t));
+  z-index: 40;
+  margin: 0 -10px 8px;
+  padding: 6px 10px 8px;
+  background: rgba(9, 9, 11, 0.9);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.subbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.seg-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+}
+.seg-row::-webkit-scrollbar { display: none; }
+
+.seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--surface);
+  padding: 3px;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+
+.seg button {
+  height: 30px;
+  padding: 0 8.5px;
+  border-radius: 8px;
+  font-size: 11.8px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.seg button.active {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.active-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.active-pill strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.jump-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+  border-radius: 11px;
+  padding: 0 4px 0 12px;
+  height: 36px;
+  width: 100%;
+}
+
+.jump-form label {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.jump-form input {
+  flex: 1;
+  min-width: 52px;
+  height: 28px;
+  padding: 0 10px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 7px;
+}
+
+.jump-form button {
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Выпадающее меню фильтра, вида и сортировки */
+.filter-anchor {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.filter-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(286px, calc(100vw - 20px));
+  max-height: min(72vh, 520px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px;
+  border-radius: 16px;
+  background: #17171B;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fm-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0 4px;
+}
+
+.fm-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 3px;
+  background: rgba(9, 9, 11, 0.6);
+  padding: 3px;
+  border-radius: 10px;
+}
+
+.fm-seg button {
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.fm-seg button.active {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.fm-rooms {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fm-rooms button {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: #E8E8ED;
+  text-align: left;
+  transition: background 0.12s ease;
+}
+.fm-rooms button:hover { background: var(--surface-2); }
+.fm-rooms button.active {
+  background: var(--surface-3);
+  color: var(--ink);
+  font-weight: 600;
+}
+.fm-rooms .fm-check {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Сетка рендеров */
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  text-align: left;
+}
+
+.tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tile-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  max-width: calc(100% - 12px);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(9, 9, 11, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Режим списка (рендеры и чертежи) */
+.item-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.item-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  text-align: left;
+  transition: background 0.12s ease;
+}
+.item-row:first-child { border-top: 0; }
+.item-row:hover { background: var(--surface-2); }
+
+.item-row-thumb {
+  width: 72px;
+  height: 48px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: var(--surface-2);
+  flex-shrink: 0;
+  display: block;
+}
+.item-row-thumb.doc {
+  object-fit: contain;
+  background: #FFFFFF;
+}
+
+.item-row-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.item-row-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-row-sub {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-row-date {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Сетка страниц чертежей */
+.page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.page-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+
+.page-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 297 / 210;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.page-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #FFFFFF;
+}
+
+.page-num {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: rgba(9, 9, 11, 0.86);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 2px;
+  min-width: 0;
+}
+
+.page-title {
+  font-size: 12px;
+  color: #D4D4DA;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.page-date {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Комнаты со сворачиваемыми этажами */
+.floor-block {
+  margin-bottom: 10px;
+}
+
+.floor-toggle {
+  width: 100%;
+  height: 44px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+  text-align: left;
+}
+
+.floor-toggle-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.floor-toggle-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.floor-toggle-count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.floor-chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+
+.floor-block.collapsed .floor-chevron {
+  transform: rotate(-90deg);
+}
+
+.floor-block.collapsed .rooms-grid {
+  display: none;
+}
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-bottom: 6px;
+}
+
+.room-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+  text-align: left;
+}
+
+.room-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.room-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0) 40%, rgba(9, 9, 11, 0.86) 100%);
+}
+
+.room-tile-text {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 9px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.room-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.room-code-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(244, 244, 246, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Деталь комнаты */
+.room-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 10px;
+}
+
+.back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.back-btn svg { width: 18px; height: 18px; }
+
+.room-heading {
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+/* Файлы */
+.section-label {
+  margin: 14px 4px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.section-label:first-child { margin-top: 4px; }
+
+.files-wrap {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.pinned-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.link-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 15px;
+  border-radius: 14px;
+  background: var(--surface);
+  transition: background 0.15s ease;
+}
+.link-tile:hover { background: var(--surface-2); }
+
+.link-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.link-label { font-size: 15px; font-weight: 600; color: var(--ink); }
+.link-sub {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.link-arrow { width: 15px; height: 15px; color: var(--muted); flex-shrink: 0; }
+
+.list-group {
+  background: var(--surface);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.list-row {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.12s ease;
+}
+.list-row:first-child { border-top: 0; }
+.list-row:hover { background: var(--surface-2); }
+
+.list-row-title { font-size: 14px; font-weight: 500; color: var(--ink); min-width: 0; }
+.list-row-meta {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Точки */
+.inline-search {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 14.5px;
+  margin-bottom: 10px;
+}
+.inline-search::placeholder { color: var(--muted); }
+
+.points-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.pt-row {
+  padding: 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+  align-items: start;
+  gap: 10px;
+}
+.pt-row:first-child { border-top: 0; }
+.pt-id { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pt-body { min-width: 0; }
+.pt-main { font-size: 13px; color: #E2E2E7; }
+.pt-note { margin-top: 2px; font-size: 12px; color: var(--muted); line-height: 1.35; }
+.pt-h { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.facts-group {
+  background: var(--surface);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.fact-row {
+  padding: 11px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.fact-row:first-child { border-top: 0; }
+.fact-lbl { font-size: 13.5px; color: var(--muted); }
+.fact-val { font-family: var(--mono); font-size: 13.5px; font-weight: 600; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+
+.table-scroll {
+  overflow-x: auto;
+  background: var(--surface);
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+.calc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.calc-table td { padding: 7px 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); white-space: nowrap; }
+.calc-table tr:first-child td { border-top: 0; color: var(--muted); font-weight: 600; }
+
+/* Документ */
+.doc-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+.doc-top {
+  padding-top: var(--safe-t);
+  background: rgba(19, 19, 22, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.doc-top-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  height: 54px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.doc-top-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(32px + var(--safe-b)); }
+.doc-inner { max-width: 820px; margin: 0 auto; font-size: 14px; line-height: 1.6; color: #D9D9DF; }
+.doc-inner h1, .doc-inner h2, .doc-inner h3 { color: var(--ink); font-weight: 600; margin: 18px 0 8px; line-height: 1.3; }
+.doc-inner h1 { font-size: 20px; margin-top: 0; }
+.doc-inner h2 { font-size: 16px; }
+.doc-inner h3 { font-size: 14.5px; }
+.doc-inner p { margin: 0 0 10px; }
+.doc-inner ul { margin: 0 0 10px; padding-left: 18px; }
+.doc-inner li { margin-bottom: 4px; }
+.doc-inner pre { background: var(--surface); padding: 10px 12px; border-radius: 10px; overflow-x: auto; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+.doc-inner code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
+
+/* Меню поиска */
+.search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(9, 9, 11, 0.95);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-t);
+}
+.search-head {
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.search-input-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.search-input-wrap svg { width: 17px; height: 17px; color: var(--muted); flex-shrink: 0; }
+.search-input-wrap input { width: 100%; height: 100%; font-size: 16px; color: var(--ink); }
+.search-input-wrap input::placeholder { color: var(--muted); }
+.search-cancel { height: 44px; padding: 0 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
+
+.search-results {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 4px 12px calc(32px + var(--safe-b));
+}
+
+.sr-group { margin-bottom: 16px; }
+.sr-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 6px 4px 6px;
+}
+.sr-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.sr-clear {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 2px 6px;
+}
+.sr-clear:hover { color: var(--ink); }
+
+.recent-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.recent-chip {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+  transition: background 0.12s ease;
+}
+.recent-chip:hover { background: var(--surface-3); }
+
+.sr-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: var(--surface);
+  margin-bottom: 5px;
+  text-align: left;
+  transition: background 0.12s ease;
+}
+.sr-row:hover { background: var(--surface-2); }
+.sr-thumb { width: 56px; height: 38px; border-radius: 6px; object-fit: cover; background: #FFFFFF; flex-shrink: 0; }
+.sr-thumb.contain { object-fit: contain; }
+.sr-text { min-width: 0; flex: 1; }
+.sr-main { font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Полноэкранный просмотрщик */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000000;
+  display: flex;
+  flex-direction: column;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lb-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+.lb-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transform-origin: center center;
+  will-change: transform;
+  pointer-events: none;
+  display: block;
+}
+.lb-hud { position: absolute; z-index: 10; transition: opacity 0.18s ease; }
+.lightbox.hud-hidden .lb-hud { opacity: 0; pointer-events: none; }
+
+.lb-top {
+  left: 0;
+  right: 0;
+  top: 0;
+  padding: calc(10px + var(--safe-t)) 14px 16px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.45) 70%, rgba(0, 0, 0, 0) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lb-info { min-width: 0; flex: 1; }
+.lb-counter { font-family: var(--mono); font-size: 12px; color: rgba(244, 244, 246, 0.78); font-variant-numeric: tabular-nums; }
+.lb-title { font-size: 14px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.lb-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(28, 28, 33, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.lb-btn svg { width: 19px; height: 19px; }
+
+.lb-bottom {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 18px 12px calc(12px + var(--safe-b));
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lb-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(28, 28, 33, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.lb-bar button { height: 34px; min-width: 34px; padding: 0 10px; border-radius: 999px; color: #FFFFFF; font-family: var(--mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lb-bar button:hover { background: rgba(255, 255, 255, 0.12); }
+.lb-page-jump { display: inline-flex; align-items: center; padding: 0 6px; }
+.lb-page-jump input { width: 46px; height: 30px; text-align: center; border-radius: 8px; background: rgba(255, 255, 255, 0.14); color: #FFFFFF; font-family: var(--mono); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.lb-side-nav { display: none; position: absolute; top: 50%; transform: translateY(-50%); z-index: 15; }
+.lb-prev { left: 16px; right: auto; }
+.lb-next { right: 16px; left: auto; }
+
+/* Экран пароля "86" без кнопки подтверждения */
+.pin-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.pin-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 220px;
+}
+
+.pin-dots {
+  display: flex;
+  gap: 14px;
+}
+.pin-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+.pin-dot.filled {
+  background: var(--ink);
+  transform: scale(1.1);
+}
+
+.pin-input {
+  width: 140px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.35em;
+  padding-left: 0.35em;
+  caret-color: transparent;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+.shake { animation: shake 0.22s ease; }
+
+.empty-state {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Десктоп */
+@media (min-width: 820px) {
+  .topbar-inner { padding: 0 24px; height: 58px; }
+  .main-nav { max-width: 480px; }
+  .main-nav button { height: 34px; padding: 0 14px; font-size: 13.5px; }
+  .seg button { padding: 0 12px; font-size: 12.5px; }
+  .app-main { padding: 8px 24px 36px; }
+  .subbar {
+    top: 58px;
+    margin: 0 -24px 12px;
+    padding: 8px 24px 10px;
+  }
+  .draw-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .jump-form { width: auto; flex-shrink: 0; }
+  .jump-form input { width: 84px; flex: none; text-align: center; }
+  .lb-stage { padding: 56px 68px 66px; }
+  .media-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .page-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .rooms-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .lb-side-nav { display: inline-flex; }
+}
+
+@media (min-width: 1240px) {
+  .media-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .page-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+
+<div id="pinScreen" class="pin-screen" hidden>
+  <div id="pinBox" class="pin-box">
+    <div class="pin-dots" aria-hidden="true">
+      <span class="pin-dot" id="dot0"></span>
+      <span class="pin-dot" id="dot1"></span>
+    </div>
+    <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Код доступа" autofocus>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <nav class="main-nav" aria-label="Разделы">
+      <button type="button" data-tab="renders" class="active">Рендеры</button>
+      <button type="button" data-tab="drawings">Чертежи</button>
+      <button type="button" data-tab="rooms">Комнаты</button>
+      <button type="button" data-tab="files">Файлы</button>
+    </nav>
+    <button type="button" id="openSearchTop" class="icon-circle search-btn" aria-label="Поиск">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="appMain" class="app-main"></main>
+
+<div id="searchOverlay" class="search-overlay" hidden>
+  <div class="search-head">
+    <div class="search-input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Комната, страница, точка">
+    </div>
+    <button type="button" id="closeSearchBtn" class="search-cancel">Закрыть</button>
+  </div>
+  <div id="searchResults" class="search-results"></div>
+</div>
+
+<div id="docSheet" class="doc-sheet" hidden>
+  <div class="doc-top">
+    <div class="doc-top-inner">
+      <button type="button" id="closeDocBtn" class="back-btn" aria-label="Назад">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div id="docTitle" class="doc-top-title"></div>
+    </div>
+  </div>
+  <div id="docBody" class="doc-body"></div>
+</div>
+
+<div id="lightbox" class="lightbox" hidden>
+  <div class="lb-hud lb-top">
+    <div class="lb-info">
+      <div id="lbCounter" class="lb-counter"></div>
+      <div id="lbTitle" class="lb-title"></div>
+    </div>
+    <button type="button" id="lbClose" class="lb-btn" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div id="lbStage" class="lb-stage">
+    <img id="lbImg" class="lb-img" alt="">
+  </div>
+
+  <button type="button" id="lbPrev" class="lb-btn lb-hud lb-side-nav lb-prev" aria-label="Предыдущий">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
+  <button type="button" id="lbNext" class="lb-btn lb-hud lb-side-nav lb-next" aria-label="Следующий">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
+
+  <div class="lb-hud lb-bottom">
+    <div class="lb-bar">
+      <button type="button" id="lbZoomOut" aria-label="Уменьшить">-</button>
+      <button type="button" id="lbZoomReset" aria-label="Сбросить масштаб">1x</button>
+      <button type="button" id="lbZoomIn" aria-label="Увеличить">+</button>
+      <form id="lbJumpForm" class="lb-page-jump" hidden>
+        <input id="lbJumpInput" type="number" inputmode="numeric" min="1" placeholder="№">
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="./data/index.js"></script>
+<script>
+(() => {
+  "use strict";
+
+  const ACCESS_CODE = "86";
+  const AUTH_KEY = "fh177_auth_v2";
+  const RECENT_KEY = "fh177_recent_q";
+  const DATA = window.HUB_DATA || {
+    links: [], rooms: [], renders: [], packs: [], points: [], tables: [], docs: [], facts: []
+  };
+
+  const state = {
+    tab: "renders",
+    renderGroup: "choice",
+    roomFilter: "all",
+    packId: (DATA.packs[0] && DATA.packs[0].id) || "el_full",
+    viewMode: "grid",   // "grid" | "list"
+    sortMode: "order",  // "order" | "newest" | "oldest"
+    filterMenuOpen: false,
+    activeRoom: null,
+    roomSubtab: "renders",
+    collapsedFloors: { 1: false, 2: false },
+    lbItems: [],
+    lbIndex: 0,
+    lbIsPack: false,
+    scale: 1,
+    tx: 0,
+    ty: 0,
+  };
+
+  const RENDER_GROUPS = [
+    { id: "choice", label: "Выбор" },
+    { id: "umar", label: "Умар" },
+    { id: "brief", label: "Бриф" },
+    { id: "site", label: "Объект" },
+  ];
+
+  const mainEl = document.getElementById("appMain");
+  const searchOverlay = document.getElementById("searchOverlay");
+  const searchInput = document.getElementById("globalSearchInput");
+  const searchResults = document.getElementById("searchResults");
+  const docSheet = document.getElementById("docSheet");
+  const docTitle = document.getElementById("docTitle");
+  const docBody = document.getElementById("docBody");
+  const lightbox = document.getElementById("lightbox");
+  const lbStage = document.getElementById("lbStage");
+  const lbImg = document.getElementById("lbImg");
+  const lbCounter = document.getElementById("lbCounter");
+  const lbTitle = document.getElementById("lbTitle");
+  const lbZoomReset = document.getElementById("lbZoomReset");
+  const lbJumpForm = document.getElementById("lbJumpForm");
+  const lbJumpInput = document.getElementById("lbJumpInput");
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getPack(id) {
+    return DATA.packs.find((p) => p.id === id) || null;
+  }
+
+  function getRoom(id) {
+    return DATA.rooms.find((r) => r.id === id) || null;
+  }
+
+  function roomName(id) {
+    const r = getRoom(id);
+    return r ? r.name : id;
+  }
+
+  function sortItems(arr) {
+    const copy = arr.slice();
+    if (state.sortMode === "newest") {
+      copy.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    } else if (state.sortMode === "oldest") {
+      copy.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    }
+    return copy;
+  }
+
+  function stripRoomPrefix(title, roomCode) {
+    if (roomCode && title && title.startsWith(roomCode + " ")) {
+      return title.slice(roomCode.length + 1);
+    }
+    return title || "";
+  }
+
+  function hasActiveFilter(includeRooms) {
+    if (state.sortMode !== "order") return true;
+    if (includeRooms && state.roomFilter !== "all") return true;
+    return false;
+  }
+
+  function filterButtonHtml(includeRooms) {
+    const dot = hasActiveFilter(includeRooms) ? `<span class="filter-dot"></span>` : "";
+    return `
+      <div class="filter-anchor">
+        <button type="button" id="filterToggleBtn" class="icon-circle" aria-label="Меню вида и фильтров">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+          ${dot}
+        </button>
+        <div id="filterMenu" class="filter-menu" ${state.filterMenuOpen ? "" : "hidden"}>
+          ${buildFilterMenuInner(includeRooms)}
+        </div>
+      </div>
+    `;
+  }
+
+  function buildFilterMenuInner(includeRooms) {
+    const viewHtml = (state.tab === "files") ? "" : `
+      <div class="fm-section">
+        <div class="fm-label">Вид</div>
+        <div class="fm-seg">
+          <button type="button" data-view="grid" class="${state.viewMode === "grid" ? "active" : ""}">Сетка</button>
+          <button type="button" data-view="list" class="${state.viewMode === "list" ? "active" : ""}">Список</button>
+        </div>
+      </div>
+    `;
+
+    const sortHtml = `
+      <div class="fm-section">
+        <div class="fm-label">Сортировка</div>
+        <div class="fm-seg">
+          <button type="button" data-sort="order" class="${state.sortMode === "order" ? "active" : ""}">По порядку</button>
+          <button type="button" data-sort="newest" class="${state.sortMode === "newest" ? "active" : ""}">Новые</button>
+          <button type="button" data-sort="oldest" class="${state.sortMode === "oldest" ? "active" : ""}">Старые</button>
+        </div>
+      </div>
+    `;
+
+    let roomsHtml = "";
+    if (includeRooms) {
+      const items = [
+        { id: "all", name: "Все комнаты" },
+        ...DATA.rooms.map((r) => ({ id: r.id, name: r.name })),
+      ];
+      roomsHtml = `
+        <div class="fm-section">
+          <div class="fm-label">Комната</div>
+          <div class="fm-rooms">
+            ${items.map((it) => `
+              <button type="button" data-froom="${esc(it.id)}" class="${state.roomFilter === it.id ? "active" : ""}">
+                <span>${esc(it.name)}</span>
+                ${state.roomFilter === it.id ? `<span class="fm-check"></span>` : ""}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    return viewHtml + sortHtml + roomsHtml;
+  }
+
+  function bindFilterMenu(rerender) {
+    const toggle = document.getElementById("filterToggleBtn");
+    const menu = document.getElementById("filterMenu");
+    if (!toggle || !menu) return;
+    toggle.onclick = (e) => {
+      e.stopPropagation();
+      state.filterMenuOpen = !state.filterMenuOpen;
+      menu.hidden = !state.filterMenuOpen;
+    };
+    menu.onclick = (e) => e.stopPropagation();
+    menu.querySelectorAll("[data-view]").forEach((b) => {
+      b.onclick = () => {
+        state.viewMode = b.dataset.view;
+        state.filterMenuOpen = false;
+        rerender();
+      };
+    });
+    menu.querySelectorAll("[data-sort]").forEach((b) => {
+      b.onclick = () => {
+        state.sortMode = b.dataset.sort;
+        state.filterMenuOpen = false;
+        rerender();
+      };
+    });
+    menu.querySelectorAll("[data-froom]").forEach((b) => {
+      b.onclick = () => {
+        state.roomFilter = b.dataset.froom;
+        state.filterMenuOpen = false;
+        rerender();
+      };
+    });
+  }
+
+  document.addEventListener("click", () => {
+    if (state.filterMenuOpen) {
+      state.filterMenuOpen = false;
+      const menu = document.getElementById("filterMenu");
+      if (menu) menu.hidden = true;
+    }
+  });
+
+  function syncNavButtons() {
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === state.tab);
+    });
+  }
+
+  function setTab(tab) {
+    state.tab = tab;
+    state.filterMenuOpen = false;
+    if (tab !== "rooms") state.activeRoom = null;
+    syncNavButtons();
+    render();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function render() {
+    if (state.tab === "renders") renderRendersView();
+    else if (state.tab === "drawings") renderDrawingsView();
+    else if (state.tab === "rooms") renderRoomsView();
+    else if (state.tab === "files") renderFilesView();
+  }
+
+  /* ---- 1. РЕНДЕРЫ ---- */
+  function renderRendersView() {
+    const baseFiltered = DATA.renders.filter((r) => {
+      if (r.group !== state.renderGroup) return false;
+      if (state.roomFilter !== "all" && !(r.rooms && r.rooms.includes(state.roomFilter))) return false;
+      return true;
+    });
+    const filtered = sortItems(baseFiltered);
+
+    const segHtml = RENDER_GROUPS.map((g) =>
+      `<button type="button" data-rgroup="${g.id}" class="${g.id === state.renderGroup ? "active" : ""}">${g.label}</button>`
+    ).join("");
+
+    let contentHtml = "";
+    if (!filtered.length) {
+      contentHtml = `<div class="empty-state">Нет изображений</div>`;
+    } else if (state.viewMode === "list") {
+      contentHtml = `<div class="item-list">${filtered.map((item, idx) => {
+        const rlabel = item.rooms && item.rooms[0] ? roomName(item.rooms[0]) : "";
+        return `
+          <button type="button" class="item-row" data-open-render="${idx}">
+            <img class="item-row-thumb" src="./${esc(item.thumb)}" alt="" loading="lazy" decoding="async">
+            <div class="item-row-text">
+              <div class="item-row-title">${esc(item.title)}</div>
+              <div class="item-row-sub">${esc(rlabel)}</div>
+            </div>
+            <span class="item-row-date">${esc(item.date || "")}</span>
+          </button>
+        `;
+      }).join("")}</div>`;
+    } else {
+      contentHtml = `<div class="media-grid">${filtered.map((item, idx) => {
+        const rlabel = item.rooms && item.rooms[0] ? roomName(item.rooms[0]) : "";
+        return `
+          <button type="button" class="tile" data-open-render="${idx}" aria-label="${esc(item.title)}">
+            <img src="./${esc(item.thumb)}" alt="${esc(item.title)}" loading="lazy" decoding="async">
+            ${rlabel ? `<span class="tile-badge">${esc(rlabel)}</span>` : ""}
+          </button>
+        `;
+      }).join("")}</div>`;
+    }
+
+    mainEl.innerHTML = `
+      <div class="subbar">
+        <div class="subbar-top">
+          <div class="seg-row"><div class="seg">${segHtml}</div></div>
+          ${filterButtonHtml(true)}
+        </div>
+      </div>
+      ${contentHtml}
+    `;
+
+    bindFilterMenu(renderRendersView);
+    mainEl.querySelectorAll("[data-rgroup]").forEach((b) => {
+      b.onclick = () => {
+        state.renderGroup = b.dataset.rgroup;
+        state.filterMenuOpen = false;
+        renderRendersView();
+      };
+    });
+    mainEl.querySelectorAll("[data-open-render]").forEach((b) => {
+      b.onclick = () => {
+        const items = filtered.map((r) => ({
+          full: r.full,
+          thumb: r.thumb,
+          title: r.title,
+          date: r.date || "",
+          badge: r.rooms && r.rooms[0] ? roomName(r.rooms[0]) : "",
+        }));
+        openLightbox(items, Number(b.dataset.openRender), false);
+      };
+    });
+  }
+
+  /* ---- 2. ЧЕРТЕЖИ ---- */
+  function renderDrawingsView() {
+    const pack = getPack(state.packId) || DATA.packs[0];
+    if (!pack) {
+      mainEl.innerHTML = `<div class="empty-state">Нет чертежей</div>`;
+      return;
+    }
+
+    const segHtml = DATA.packs.map((p) =>
+      `<button type="button" data-pack="${p.id}" class="${p.id === pack.id ? "active" : ""}">${esc(p.label)}</button>`
+    ).join("");
+
+    const total = pack.pages.length;
+    const filteredPages = sortItems(
+      pack.pages.filter((pg) => state.roomFilter === "all" || (pg.rooms && pg.rooms.includes(state.roomFilter)))
+    );
+
+    let contentHtml = "";
+    if (!filteredPages.length) {
+      contentHtml = `<div class="empty-state">Нет листов для выбранной комнаты</div>`;
+    } else if (state.viewMode === "list") {
+      contentHtml = `<div class="item-list">${filteredPages.map((pg, idx) => {
+        const rm = pg.rooms && pg.rooms[0] ? pg.rooms[0] : "";
+        const ttl = stripRoomPrefix(pg.title, rm);
+        return `
+          <button type="button" class="item-row" data-open-page="${idx}">
+            <img class="item-row-thumb doc" src="./${esc(pg.thumb)}" alt="" loading="lazy" decoding="async">
+            <div class="item-row-text">
+              <div class="item-row-title">${esc(ttl)}</div>
+              <div class="item-row-sub">Стр. ${pg.page}${rm ? " " + esc(roomName(rm)) : ""}</div>
+            </div>
+            <span class="item-row-date">${esc(pg.date || "")}</span>
+          </button>
+        `;
+      }).join("")}</div>`;
+    } else {
+      contentHtml = `<div class="page-grid">${filteredPages.map((pg, idx) => {
+        const rm = pg.rooms && pg.rooms[0] ? pg.rooms[0] : "";
+        const ttl = stripRoomPrefix(pg.title, rm);
+        return `
+          <button type="button" class="page-card" data-open-page="${idx}">
+            <div class="page-thumb">
+              <span class="page-num">${pg.page}</span>
+              <img src="./${esc(pg.thumb)}" alt="Стр. ${pg.page}" loading="lazy" decoding="async">
+            </div>
+            <div class="page-meta">
+              <span class="page-title">${esc(ttl)}</span>
+              <span class="page-date">${esc((pg.date || "").slice(0, 5))}</span>
+            </div>
+          </button>
+        `;
+      }).join("")}</div>`;
+    }
+
+    mainEl.innerHTML = `
+      <div class="subbar">
+        <div class="subbar-top">
+          <div class="seg-row"><div class="seg">${segHtml}</div></div>
+          ${filterButtonHtml(true)}
+        </div>
+        <div class="draw-row">
+          <form id="pageJumpForm" class="jump-form">
+            <label for="pageJumpInput">Страница</label>
+            <input id="pageJumpInput" type="number" inputmode="numeric" min="1" max="${total}" placeholder="1..${total}">
+            <button type="submit">Открыть</button>
+          </form>
+        </div>
+      </div>
+      ${contentHtml}
+    `;
+
+    bindFilterMenu(renderDrawingsView);
+    mainEl.querySelectorAll("[data-pack]").forEach((b) => {
+      b.onclick = () => {
+        state.packId = b.dataset.pack;
+        state.filterMenuOpen = false;
+        renderDrawingsView();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      };
+    });
+
+    const openListAt = (list, idx) => {
+      const items = list.map((pg) => ({
+        full: pg.full,
+        thumb: pg.thumb,
+        title: pg.title,
+        page: pg.page,
+        date: pg.date || "",
+        badge: pack.label,
+      }));
+      openLightbox(items, Math.max(0, Math.min(items.length - 1, idx)), true);
+    };
+
+    mainEl.querySelectorAll("[data-open-page]").forEach((b) => {
+      b.onclick = () => openListAt(filteredPages, Number(b.dataset.openPage));
+    });
+
+    const jf = document.getElementById("pageJumpForm");
+    const ji = document.getElementById("pageJumpInput");
+    jf.onsubmit = (e) => {
+      e.preventDefault();
+      const num = parseInt(ji.value, 10);
+      if (!isNaN(num) && num >= 1 && num <= total) {
+        ji.blur();
+        openListAt(pack.pages, num - 1);
+      }
+    };
+  }
+
+  /* ---- 3. КОМНАТЫ ---- */
+  function renderRoomsView() {
+    if (state.activeRoom) {
+      renderRoomDetail(state.activeRoom);
+      return;
+    }
+
+    const floorBlock = (num) => {
+      const list = DATA.rooms.filter((r) => r.floor === num);
+      const collapsed = !!state.collapsedFloors[num];
+      return `
+        <section class="floor-block ${collapsed ? "collapsed" : ""}" data-floor="${num}">
+          <button type="button" class="floor-toggle" data-toggle-floor="${num}" aria-expanded="${!collapsed}">
+            <span class="floor-toggle-left">
+              <span class="floor-toggle-title">${num} этаж</span>
+              <span class="floor-toggle-count">${list.length}</span>
+            </span>
+            <svg class="floor-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="rooms-grid">
+            ${list.map((r) => `
+              <button type="button" class="room-tile" data-room-id="${esc(r.id)}">
+                ${r.cover ? `<img src="./${esc(r.cover)}" alt="${esc(r.name)}" loading="lazy" decoding="async">` : ""}
+                <div class="room-tile-text">
+                  <span class="room-name">${esc(r.name)}</span>
+                  <span class="room-code-sub">${esc(r.id)}</span>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    };
+
+    mainEl.innerHTML = floorBlock(1) + floorBlock(2);
+
+    mainEl.querySelectorAll("[data-toggle-floor]").forEach((b) => {
+      b.onclick = () => {
+        const f = Number(b.dataset.toggleFloor);
+        state.collapsedFloors[f] = !state.collapsedFloors[f];
+        renderRoomsView();
+      };
+    });
+    mainEl.querySelectorAll("[data-room-id]").forEach((b) => {
+      b.onclick = () => {
+        state.activeRoom = b.dataset.roomId;
+        state.roomSubtab = "renders";
+        renderRoomDetail(state.activeRoom);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      };
+    });
+  }
+
+  function renderRoomDetail(rid) {
+    const room = getRoom(rid);
+    if (!room) {
+      state.activeRoom = null;
+      renderRoomsView();
+      return;
+    }
+
+    const roomRenders = sortItems(DATA.renders.filter((r) => r.group !== "site" && (r.rooms || []).includes(rid)));
+    const roomPhotos = sortItems(DATA.renders.filter((r) => r.group === "site" && (r.rooms || []).includes(rid)));
+    const rawDrawings = [];
+    DATA.packs.forEach((p) => {
+      p.pages.forEach((pg) => {
+        if ((pg.rooms || []).includes(rid)) {
+          rawDrawings.push({ ...pg, packLabel: p.label });
+        }
+      });
+    });
+    const roomDrawings = sortItems(rawDrawings);
+    const roomPoints = DATA.points.filter((pt) => pt.room === rid);
+
+    const tabs = [
+      { id: "renders", label: `Рендеры ${roomRenders.length}` },
+      { id: "drawings", label: `Чертежи ${roomDrawings.length}` },
+      { id: "photos", label: `Фото ${roomPhotos.length}` },
+      { id: "points", label: `Точки ${roomPoints.length}` },
+    ];
+
+    let bodyHtml = "";
+    if (state.roomSubtab === "renders" || state.roomSubtab === "photos") {
+      const list = state.roomSubtab === "renders" ? roomRenders : roomPhotos;
+      if (!list.length) bodyHtml = `<div class="empty-state">Нет изображений</div>`;
+      else if (state.viewMode === "list") {
+        bodyHtml = `<div class="item-list">${list.map((it, idx) => `
+          <button type="button" class="item-row" data-rm-img="${idx}">
+            <img class="item-row-thumb" src="./${esc(it.thumb)}" alt="" loading="lazy">
+            <div class="item-row-text"><div class="item-row-title">${esc(it.title)}</div></div>
+            <span class="item-row-date">${esc(it.date || "")}</span>
+          </button>
+        `).join("")}</div>`;
+      } else {
+        bodyHtml = `<div class="media-grid">${list.map((it, idx) => `
+          <button type="button" class="tile" data-rm-img="${idx}">
+            <img src="./${esc(it.thumb)}" alt="${esc(it.title)}" loading="lazy">
+          </button>
+        `).join("")}</div>`;
+      }
+    } else if (state.roomSubtab === "drawings") {
+      if (!roomDrawings.length) bodyHtml = `<div class="empty-state">Нет чертежей</div>`;
+      else if (state.viewMode === "list") {
+        bodyHtml = `<div class="item-list">${roomDrawings.map((pg, idx) => `
+          <button type="button" class="item-row" data-rm-draw="${idx}">
+            <img class="item-row-thumb doc" src="./${esc(pg.thumb)}" alt="" loading="lazy">
+            <div class="item-row-text">
+              <div class="item-row-title">${esc(stripRoomPrefix(pg.title, rid))}</div>
+              <div class="item-row-sub">${esc(pg.packLabel)}, стр. ${pg.page}</div>
+            </div>
+            <span class="item-row-date">${esc(pg.date || "")}</span>
+          </button>
+        `).join("")}</div>`;
+      } else {
+        bodyHtml = `<div class="page-grid">${roomDrawings.map((pg, idx) => `
+          <button type="button" class="page-card" data-rm-draw="${idx}">
+            <div class="page-thumb">
+              <span class="page-num">${pg.page}</span>
+              <img src="./${esc(pg.thumb)}" alt="${esc(pg.title)}" loading="lazy">
+            </div>
+            <div class="page-meta">
+              <span class="page-title">${esc(pg.packLabel)}</span>
+              <span class="page-date">${esc((pg.date || "").slice(0, 5))}</span>
+            </div>
+          </button>
+        `).join("")}</div>`;
+      }
+    } else if (state.roomSubtab === "points") {
+      bodyHtml = roomPoints.length
+        ? `<div class="points-list">${roomPoints.map((pt) => `
+            <div class="pt-row">
+              <div class="pt-id">${esc(pt.id)}</div>
+              <div class="pt-body">
+                <div class="pt-main">${esc(pt.type)}${pt.group ? " " + esc(pt.group) : ""}</div>
+                ${pt.note ? `<div class="pt-note">${esc(pt.note)}</div>` : ""}
+              </div>
+              <div class="pt-h">${pt.z !== "" ? esc(pt.z) + " мм" : ""}</div>
+            </div>
+          `).join("")}</div>`
+        : `<div class="empty-state">Нет точек</div>`;
+    }
+
+    mainEl.innerHTML = `
+      <div class="room-header">
+        <button type="button" id="backToRooms" class="back-btn" aria-label="Назад">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="room-heading">${esc(room.name)}</div>
+        ${filterButtonHtml(false)}
+      </div>
+      <div class="seg-row" style="margin-bottom:10px;">
+        <div class="seg">
+          ${tabs.map((t) => `<button type="button" data-rsub="${t.id}" class="${t.id === state.roomSubtab ? "active" : ""}">${esc(t.label)}</button>`).join("")}
+        </div>
+      </div>
+      ${bodyHtml}
+    `;
+
+    bindFilterMenu(() => renderRoomDetail(rid));
+    document.getElementById("backToRooms").onclick = () => {
+      state.activeRoom = null;
+      state.filterMenuOpen = false;
+      renderRoomsView();
+    };
+    mainEl.querySelectorAll("[data-rsub]").forEach((b) => {
+      b.onclick = () => {
+        state.roomSubtab = b.dataset.rsub;
+        renderRoomDetail(rid);
+      };
+    });
+    mainEl.querySelectorAll("[data-rm-img]").forEach((b) => {
+      const list = state.roomSubtab === "renders" ? roomRenders : roomPhotos;
+      b.onclick = () => openLightbox(list.map((r) => ({ full: r.full, thumb: r.thumb, title: r.title, date: r.date || "", badge: room.name })), Number(b.dataset.rmImg), false);
+    });
+    mainEl.querySelectorAll("[data-rm-draw]").forEach((b) => {
+      b.onclick = () => openLightbox(roomDrawings.map((pg) => ({ full: pg.full, thumb: pg.thumb, title: pg.title, page: pg.page, date: pg.date || "", badge: pg.packLabel })), Number(b.dataset.rmDraw), false);
+    });
+  }
+
+  /* ---- 4. ФАЙЛЫ ---- */
+  function renderFilesView() {
+    const linksHtml = DATA.links.map((lk) => `
+      <a class="link-tile" href="${esc(lk.url)}" target="_blank" rel="noopener">
+        <div class="link-top">
+          <span class="link-label">${esc(lk.label === "Опросник и замеры" ? "Опросник" : lk.label)}</span>
+          <svg class="link-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </div>
+        <span class="link-sub">${esc(lk.sub)}</span>
+      </a>
+    `).join("");
+
+    const sortLbl = state.sortMode === "newest" ? "Сначала новые" : (state.sortMode === "oldest" ? "Сначала старые" : "По разделам");
+    const docsSorted = sortItems(DATA.docs);
+    const cats = ["Вопросы и правки", "ТЗ бригадам", "Дизайн и нормы"];
+
+    const docsGroupsHtml = state.sortMode === "order"
+      ? cats.map((cat) => {
+          const list = docsSorted.filter((d) => d.cat === cat);
+          if (!list.length) return "";
+          return `
+            <div class="section-label">${esc(cat)}</div>
+            <div class="list-group">
+              ${list.map((d) => `
+                <button type="button" class="list-row" data-doc-id="${esc(d.id)}">
+                  <span class="list-row-title">${esc(d.title)}</span>
+                  <span class="list-row-meta">${esc(d.date)}</span>
+                </button>
+              `).join("")}
+            </div>
+          `;
+        }).join("")
+      : `
+        <div class="section-label">Документы (${sortLbl})</div>
+        <div class="list-group">
+          ${docsSorted.map((d) => `
+            <button type="button" class="list-row" data-doc-id="${esc(d.id)}">
+              <span class="list-row-title">${esc(d.title)}</span>
+              <span class="list-row-meta">${esc(d.date)}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+    mainEl.innerHTML = `
+      <div class="subbar">
+        <div class="subbar-top">
+          <div class="active-pill">Сортировка: <strong>${sortLbl}</strong></div>
+          ${filterButtonHtml(false)}
+        </div>
+      </div>
+      <div class="files-wrap">
+        <div class="pinned-links">${linksHtml}</div>
+        <div class="section-label">Быстрый справочник</div>
+        <div class="list-group">
+          <button type="button" class="list-row" id="openFactsBtn">
+            <span class="list-row-title">Цифры дома</span>
+            <span class="list-row-meta">${DATA.facts.length}</span>
+          </button>
+          <button type="button" class="list-row" id="openPointsBtn">
+            <span class="list-row-title">Точки электрики</span>
+            <span class="list-row-meta">${DATA.points.length}</span>
+          </button>
+          <button type="button" class="list-row" id="openTablesBtn">
+            <span class="list-row-title">Расчёты и таблицы</span>
+            <span class="list-row-meta">${DATA.tables[0] ? esc(DATA.tables[0].date) : DATA.tables.length}</span>
+          </button>
+        </div>
+        ${docsGroupsHtml}
+      </div>
+    `;
+
+    bindFilterMenu(renderFilesView);
+    document.getElementById("openFactsBtn").onclick = openFactsSheet;
+    document.getElementById("openPointsBtn").onclick = openPointsSheet;
+    document.getElementById("openTablesBtn").onclick = openTablesSheet;
+    mainEl.querySelectorAll("[data-doc-id]").forEach((b) => {
+      b.onclick = () => {
+        const doc = DATA.docs.find((d) => d.id === b.dataset.docId);
+        if (doc) openMarkdownSheet(doc.title, doc.body);
+      };
+    });
+  }
+
+  function openSheet(title, html) {
+    docTitle.textContent = title;
+    docBody.innerHTML = `<div class="doc-inner">${html}</div>`;
+    docBody.scrollTop = 0;
+    docSheet.hidden = false;
+    document.body.classList.add("no-scroll");
+  }
+
+  function closeSheet() {
+    docSheet.hidden = true;
+    document.body.classList.remove("no-scroll");
+  }
+
+  function openFactsSheet() {
+    const groups = {};
+    DATA.facts.forEach((f) => { (groups[f.group] = groups[f.group] || []).push(f); });
+    const html = Object.entries(groups).map(([g, rows]) => `
+      <div class="section-label" style="margin-left:4px;">${esc(g)}</div>
+      <div class="facts-group">
+        ${rows.map((r) => `<div class="fact-row"><span class="fact-lbl">${esc(r.label)}</span><span class="fact-val">${esc(r.value)}</span></div>`).join("")}
+      </div>
+    `).join("");
+    openSheet("Цифры дома", html);
+  }
+
+  function openPointsSheet() {
+    openSheet("Точки электрики", `<input id="ptFilter" class="inline-search" type="search" placeholder="Код, комната, стена или описание"><div id="ptResult" class="points-list"></div>`);
+    const input = document.getElementById("ptFilter");
+    const box = document.getElementById("ptResult");
+    const draw = (q) => {
+      const ql = q.trim().toLowerCase();
+      const rows = ql ? DATA.points.filter((p) => `${p.id} ${p.room} ${p.roomName} ${p.type} ${p.group} ${p.wall} ${p.note}`.toLowerCase().includes(ql)) : DATA.points;
+      const shown = rows.slice(0, 120);
+      box.innerHTML = shown.length
+        ? shown.map((pt) => `
+            <div class="pt-row">
+              <div class="pt-id">${esc(pt.id)}<div style="font-size:10.5px;color:#8A8A94;font-weight:500;">${esc(pt.roomName)}</div></div>
+              <div class="pt-body">
+                <div class="pt-main">${esc(pt.type)}${pt.group ? " " + esc(pt.group) : ""}</div>
+                ${pt.note ? `<div class="pt-note">${esc(pt.note)}</div>` : ""}
+              </div>
+              <div class="pt-h">${pt.z !== "" ? esc(pt.z) + " мм" : ""}</div>
+            </div>
+          `).join("")
+        : `<div class="empty-state">Не найдено</div>`;
+    };
+    draw("");
+    input.oninput = () => draw(input.value);
+  }
+
+  function openTablesSheet() {
+    const list = sortItems(DATA.tables);
+    const html = list.map((t) => `
+      <div class="section-label" style="margin-left:4px;">${esc(t.title)} ${t.date ? "(" + esc(t.date) + ")" : ""}</div>
+      <div class="table-scroll"><table class="calc-table">${t.rows.map((row) => `<tr>${row.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>
+    `).join("");
+    openSheet("Расчёты и таблицы", html || `<div class="empty-state">Нет таблиц</div>`);
+  }
+
+  function renderSimpleMarkdown(md) {
+    const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+    const out = [];
+    let inList = false, inCode = false;
+    const closeList = () => { if (inList) { out.push("</ul>"); inList = false; } };
+    const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    for (const raw of lines) {
+      if (raw.startsWith("```")) { closeList(); out.push(inCode ? "</pre>" : "<pre>"); inCode = !inCode; continue; }
+      if (inCode) { out.push(esc(raw) + "\n"); continue; }
+      const line = raw.trim();
+      if (!line) { closeList(); continue; }
+      if (/^#{1,4}\s+/.test(line)) { closeList(); const lvl = Math.min(3, line.match(/^#+/)[0].length); out.push(`<h${lvl}>${inline(line.replace(/^#+\s+/, ""))}</h${lvl}>`); continue; }
+      if (/^[-*]\s+/.test(line)) { if (!inList) { out.push("<ul>"); inList = true; } out.push(`<li>${inline(line.replace(/^[-*]\s+/, ""))}</li>`); continue; }
+      closeList();
+      if (line === "---") continue;
+      out.push(`<p>${inline(line)}</p>`);
+    }
+    closeList();
+    if (inCode) out.push("</pre>");
+    return out.join("");
+  }
+
+  function openMarkdownSheet(title, md) {
+    openSheet(title, renderSimpleMarkdown(md));
+  }
+
+  /* ---- ПОИСК С ИСТОРИЕЙ ЗАПРОСОВ ---- */
+  function loadRecent() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+      return Array.isArray(arr) ? arr.slice(0, 8) : [];
+    } catch { return []; }
+  }
+
+  function saveRecent(q) {
+    const clean = q.trim();
+    if (!clean) return;
+    const list = [clean, ...loadRecent().filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch {}
+  }
+
+  function clearRecent() {
+    try { localStorage.removeItem(RECENT_KEY); } catch {}
+    renderSearch("");
+  }
+
+  function openSearch() {
+    state.filterMenuOpen = false;
+    searchOverlay.hidden = false;
+    document.body.classList.add("no-scroll");
+    searchInput.value = "";
+    renderSearch("");
+    setTimeout(() => searchInput.focus(), 40);
+  }
+
+  function closeSearch() {
+    searchOverlay.hidden = true;
+    document.body.classList.remove("no-scroll");
+  }
+
+  function renderSearch(raw) {
+    const q = raw.trim().toLowerCase();
+    if (!q) {
+      const recent = loadRecent();
+      const recentHtml = recent.length
+        ? `
+          <div class="sr-group">
+            <div class="sr-head-row">
+              <div class="sr-title">Недавние</div>
+              <button type="button" id="clearRecentBtn" class="sr-clear">Очистить</button>
+            </div>
+            <div class="recent-chips">
+              ${recent.map((item) => `<button type="button" class="recent-chip" data-recent="${esc(item)}">${esc(item)}</button>`).join("")}
+            </div>
+          </div>
+        `
+        : "";
+      const quick = DATA.packs.map((p) =>
+        `<button type="button" class="sr-row" data-sr-pack="${p.id}" data-sr-idx="0">
+          <div class="sr-text"><div class="sr-main">${esc(p.label)}</div><div class="sr-sub">${p.pages.length} стр. ${esc(p.date || "")}</div></div>
+        </button>`
+      ).join("");
+      searchResults.innerHTML = recentHtml + `<div class="sr-group"><div class="sr-head-row"><div class="sr-title">Комплекты</div></div>${quick}</div>`;
+      const clr = document.getElementById("clearRecentBtn");
+      if (clr) clr.onclick = clearRecent;
+      searchResults.querySelectorAll("[data-recent]").forEach((b) => {
+        b.onclick = () => {
+          searchInput.value = b.dataset.recent;
+          renderSearch(searchInput.value);
+        };
+      });
+      bindSearchRows(false);
+      return;
+    }
+
+    const parts = [];
+    if (/^\d{1,3}$/.test(q)) {
+      const num = parseInt(q, 10);
+      const jumpRows = DATA.packs
+        .filter((p) => num >= 1 && num <= p.pages.length)
+        .map((p) => {
+          const pg = p.pages[num - 1];
+          return `
+            <button type="button" class="sr-row" data-sr-pack="${p.id}" data-sr-idx="${num - 1}">
+              <img class="sr-thumb contain" src="./${esc(pg.thumb)}" alt="">
+              <div class="sr-text">
+                <div class="sr-main">${esc(p.label)}, стр. ${num}</div>
+                <div class="sr-sub">${esc(pg.title)} ${esc(pg.date || "")}</div>
+              </div>
+            </button>
+          `;
+        }).join("");
+      if (jumpRows) parts.push(`<div class="sr-group"><div class="sr-head-row"><div class="sr-title">Страница ${num}</div></div>${jumpRows}</div>`);
+    }
+
+    const matchedRooms = DATA.rooms.filter((r) => `${r.id} ${r.name}`.toLowerCase().includes(q));
+    if (matchedRooms.length) {
+      parts.push(`<div class="sr-group"><div class="sr-head-row"><div class="sr-title">Комнаты</div></div>${matchedRooms.map((r) => `
+        <button type="button" class="sr-row" data-sr-room="${esc(r.id)}">
+          ${r.cover ? `<img class="sr-thumb" src="./${esc(r.cover)}" alt="">` : ""}
+          <div class="sr-text"><div class="sr-main">${esc(r.name)}</div><div class="sr-sub">${r.floor} этаж</div></div>
+        </button>
+      `).join("")}</div>`);
+    }
+
+    const matchedRenders = DATA.renders.filter((r) =>
+      `${r.title} ${(r.rooms || []).map(roomName).join(" ")} ${(r.rooms || []).join(" ")} ${r.tags || ""}`.toLowerCase().includes(q)
+    ).slice(0, 12);
+    if (matchedRenders.length) {
+      parts.push(`<div class="sr-group"><div class="sr-head-row"><div class="sr-title">Рендеры и фото</div></div>${matchedRenders.map((r) => `
+        <button type="button" class="sr-row" data-sr-render="${esc(r.id)}">
+          <img class="sr-thumb" src="./${esc(r.thumb)}" alt="">
+          <div class="sr-text"><div class="sr-main">${esc(r.title)}</div><div class="sr-sub">${esc((r.rooms || []).map(roomName).join(", "))} ${esc(r.date || "")}</div></div>
+        </button>
+      `).join("")}</div>`);
+    }
+
+    const matchedPages = [];
+    for (const p of DATA.packs) {
+      for (let i = 0; i < p.pages.length; i++) {
+        if (p.pages[i].search.includes(q)) {
+          matchedPages.push({ pack: p, idx: i, pg: p.pages[i] });
+          if (matchedPages.length >= 16) break;
+        }
+      }
+      if (matchedPages.length >= 16) break;
+    }
+    if (matchedPages.length) {
+      parts.push(`<div class="sr-group"><div class="sr-head-row"><div class="sr-title">Чертежи</div></div>${matchedPages.map((m) => `
+        <button type="button" class="sr-row" data-sr-pack="${m.pack.id}" data-sr-idx="${m.idx}">
+          <img class="sr-thumb contain" src="./${esc(m.pg.thumb)}" alt="">
+          <div class="sr-text"><div class="sr-main">${esc(m.pg.title)}</div><div class="sr-sub">${esc(m.pack.label)}, стр. ${m.pg.page} ${esc(m.pg.date || "")}</div></div>
+        </button>
+      `).join("")}</div>`);
+    }
+
+    const matchedPoints = DATA.points.filter((pt) =>
+      `${pt.id} ${pt.room} ${pt.roomName} ${pt.type} ${pt.group} ${pt.note}`.toLowerCase().includes(q)
+    ).slice(0, 12);
+    if (matchedPoints.length) {
+      parts.push(`<div class="sr-group"><div class="sr-head-row"><div class="sr-title">Точки электрики</div></div>${matchedPoints.map((pt) => `
+        <button type="button" class="sr-row" data-sr-room="${esc(pt.room)}" data-sr-room-tab="points">
+          <div class="sr-text">
+            <div class="sr-main">${esc(pt.id)} ${esc(pt.type)} (${esc(pt.roomName)})</div>
+            <div class="sr-sub">${pt.z !== "" ? esc(pt.z) + " мм " : ""}${esc(pt.note)}</div>
+          </div>
+        </button>
+      `).join("")}</div>`);
+    }
+
+    searchResults.innerHTML = parts.length ? parts.join("") : `<div class="empty-state">Ничего не найдено</div>`;
+    bindSearchRows(true);
+  }
+
+  function bindSearchRows(recordQuery) {
+    const commit = () => { if (recordQuery) saveRecent(searchInput.value); };
+    searchResults.querySelectorAll("[data-sr-pack]").forEach((b) => {
+      b.onclick = () => {
+        const pack = getPack(b.dataset.srPack);
+        if (!pack) return;
+        commit();
+        closeSearch();
+        const items = pack.pages.map((pg) => ({
+          full: pg.full, thumb: pg.thumb, title: pg.title, page: pg.page, date: pg.date || "", badge: pack.label
+        }));
+        openLightbox(items, Number(b.dataset.srIdx), true);
+      };
+    });
+    searchResults.querySelectorAll("[data-sr-room]").forEach((b) => {
+      b.onclick = () => {
+        commit();
+        closeSearch();
+        state.tab = "rooms";
+        state.activeRoom = b.dataset.srRoom;
+        state.roomSubtab = b.dataset.srRoomTab || "renders";
+        syncNavButtons();
+        render();
+      };
+    });
+    searchResults.querySelectorAll("[data-sr-render]").forEach((b) => {
+      b.onclick = () => {
+        const r = DATA.renders.find((x) => x.id === b.dataset.srRender);
+        if (!r) return;
+        commit();
+        closeSearch();
+        openLightbox([{ full: r.full, thumb: r.thumb, title: r.title, date: r.date || "", badge: (r.rooms || [])[0] ? roomName(r.rooms[0]) : "" }], 0, false);
+      };
+    });
+  }
+
+  /* ---- LIGHTBOX ---- */
+  function applyTransform(instant) {
+    lbImg.style.transition = instant ? "none" : "transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)";
+    lbImg.style.transform = `translate3d(${state.tx}px, ${state.ty}px, 0) scale(${state.scale})`;
+    lbZoomReset.textContent = state.scale === 1 ? "1x" : `${state.scale.toFixed(1)}x`;
+  }
+
+  function clampPan() {
+    if (state.scale <= 1.01) { state.scale = 1; state.tx = 0; state.ty = 0; return; }
+    const sw = lbStage.clientWidth, sh = lbStage.clientHeight;
+    const maxX = Math.max(0, (sw * state.scale - sw) * 0.65);
+    const maxY = Math.max(0, (sh * state.scale - sh) * 0.65);
+    state.tx = Math.max(-maxX, Math.min(maxX, state.tx));
+    state.ty = Math.max(-maxY, Math.min(maxY, state.ty));
+  }
+
+  function showLightboxIndex(idx) {
+    const items = state.lbItems;
+    if (!items.length) return;
+    state.lbIndex = ((idx % items.length) + items.length) % items.length;
+    const it = items[state.lbIndex];
+    state.scale = 1; state.tx = 0; state.ty = 0;
+    applyTransform(true);
+
+    lbImg.src = "./" + it.full;
+    lbImg.alt = it.title || "";
+    const numLabel = it.page ? `${it.page} из ${items.length}` : `${state.lbIndex + 1} из ${items.length}`;
+    const meta = [it.badge, numLabel, it.date].filter(Boolean).join("  ");
+    lbCounter.textContent = meta;
+    lbTitle.textContent = it.title || "";
+    if (state.lbIsPack) {
+      lbJumpForm.hidden = false;
+      lbJumpInput.max = String(items.length);
+      lbJumpInput.value = String(it.page || state.lbIndex + 1);
+    } else {
+      lbJumpForm.hidden = true;
+    }
+
+    [-1, 1].forEach((offset) => {
+      const ni = (state.lbIndex + offset + items.length) % items.length;
+      if (ni !== state.lbIndex) { const pre = new Image(); pre.src = "./" + items[ni].full; }
+    });
+  }
+
+  function openLightbox(items, index, isPack) {
+    state.lbItems = items;
+    state.lbIsPack = !!isPack;
+    lightbox.classList.remove("hud-hidden");
+    lightbox.hidden = false;
+    document.body.classList.add("no-scroll");
+    showLightboxIndex(index);
+  }
+
+  function closeLightbox() {
+    lightbox.hidden = true;
+    lbImg.src = "";
+    document.body.classList.remove("no-scroll");
+  }
+
+  function zoomBy(factor) {
+    state.scale = Math.max(1, Math.min(5, state.scale * factor));
+    clampPan();
+    applyTransform(false);
+  }
+
+  let touchMode = "none", tStartDist = 0, tStartScale = 1, tStartX = 0, tStartY = 0, tStartTx = 0, tStartTy = 0, lastTap = 0, moved = false;
+  const dist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+  lbStage.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2) {
+      touchMode = "pinch"; tStartDist = dist(e.touches[0], e.touches[1]); tStartScale = state.scale; moved = true;
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0];
+      tStartX = t.clientX; tStartY = t.clientY; tStartTx = state.tx; tStartTy = state.ty; moved = false;
+      touchMode = state.scale > 1.02 ? "pan" : "swipe";
+    }
+  }, { passive: true });
+
+  lbStage.addEventListener("touchmove", (e) => {
+    if (touchMode === "pinch" && e.touches.length === 2) {
+      e.preventDefault();
+      state.scale = Math.max(1, Math.min(5, tStartScale * (dist(e.touches[0], e.touches[1]) / Math.max(1, tStartDist))));
+      clampPan(); applyTransform(true);
+    } else if (e.touches.length === 1) {
+      const dx = e.touches[0].clientX - tStartX, dy = e.touches[0].clientY - tStartY;
+      if (Math.hypot(dx, dy) > 8) moved = true;
+      if (touchMode === "pan") {
+        e.preventDefault(); state.tx = tStartTx + dx; state.ty = tStartTy + dy; clampPan(); applyTransform(true);
+      } else if (touchMode === "swipe") {
+        e.preventDefault();
+        if (Math.abs(dx) > Math.abs(dy)) { lbImg.style.transition = "none"; lbImg.style.transform = `translate3d(${dx * 0.45}px, 0, 0)`; }
+        else if (dy > 0) { lbImg.style.transition = "none"; lbImg.style.transform = `translate3d(0, ${dy * 0.7}px, 0) scale(${Math.max(0.86, 1 - dy / 1000)})`; }
+      }
+    }
+  }, { passive: false });
+
+  lbStage.addEventListener("touchend", (e) => {
+    if (touchMode === "pinch") { touchMode = "none"; clampPan(); applyTransform(false); return; }
+    if (!moved) {
+      const now = Date.now();
+      if (now - lastTap < 270) {
+        lastTap = 0;
+        if (state.scale > 1.2) { state.scale = 1; state.tx = 0; state.ty = 0; }
+        else { state.scale = 2.5; state.tx = 0; state.ty = 0; }
+        applyTransform(false);
+      } else {
+        lastTap = now;
+        setTimeout(() => { if (Date.now() - lastTap >= 260) lightbox.classList.toggle("hud-hidden"); }, 270);
+      }
+      touchMode = "none"; return;
+    }
+    if (touchMode === "swipe") {
+      const ct = e.changedTouches[0];
+      const dx = ct.clientX - tStartX, dy = ct.clientY - tStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy)) showLightboxIndex(state.lbIndex + (dx < 0 ? 1 : -1));
+      else if (dy > 95 && dy > Math.abs(dx)) closeLightbox();
+      else applyTransform(false);
+    }
+    touchMode = "none";
+  }, { passive: true });
+
+  let mDragging = false, mX = 0, mY = 0, mTx = 0, mTy = 0;
+  lbStage.addEventListener("wheel", (e) => {
+    if (lightbox.hidden) return;
+    e.preventDefault();
+    const prev = state.scale;
+    const next = Math.max(1, Math.min(5, prev * (e.deltaY < 0 ? 1.2 : 0.84)));
+    const rect = lbStage.getBoundingClientRect();
+    const cx = e.clientX - (rect.left + rect.width / 2), cy = e.clientY - (rect.top + rect.height / 2);
+    state.tx = cx - (cx - state.tx) * (next / prev);
+    state.ty = cy - (cy - state.ty) * (next / prev);
+    state.scale = next; clampPan(); applyTransform(true);
+  }, { passive: false });
+
+  lbStage.addEventListener("mousedown", (e) => {
+    if (state.scale <= 1.02) return;
+    mDragging = true; mX = e.clientX; mY = e.clientY; mTx = state.tx; mTy = state.ty;
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!mDragging) return;
+    state.tx = mTx + (e.clientX - mX); state.ty = mTy + (e.clientY - mY); clampPan(); applyTransform(true);
+  });
+  window.addEventListener("mouseup", () => { mDragging = false; });
+  lbStage.addEventListener("dblclick", () => {
+    if (state.scale > 1.2) { state.scale = 1; state.tx = 0; state.ty = 0; }
+    else { state.scale = 2.4; }
+    applyTransform(false);
+  });
+
+  document.getElementById("lbClose").onclick = closeLightbox;
+  document.getElementById("lbPrev").onclick = () => showLightboxIndex(state.lbIndex - 1);
+  document.getElementById("lbNext").onclick = () => showLightboxIndex(state.lbIndex + 1);
+  document.getElementById("lbZoomIn").onclick = () => zoomBy(1.4);
+  document.getElementById("lbZoomOut").onclick = () => zoomBy(0.72);
+  document.getElementById("lbZoomReset").onclick = () => { state.scale = 1; state.tx = 0; state.ty = 0; applyTransform(false); };
+  lbJumpForm.onsubmit = (e) => {
+    e.preventDefault();
+    const n = parseInt(lbJumpInput.value, 10);
+    if (!isNaN(n) && n >= 1 && n <= state.lbItems.length) { lbJumpInput.blur(); showLightboxIndex(n - 1); }
+  };
+
+  document.getElementById("openSearchTop").onclick = openSearch;
+  document.getElementById("closeSearchBtn").onclick = closeSearch;
+  searchInput.oninput = () => renderSearch(searchInput.value);
+  searchInput.onkeydown = (e) => {
+    if (e.key === "Enter" && searchInput.value.trim()) {
+      saveRecent(searchInput.value);
+      renderSearch(searchInput.value);
+    }
+  };
+  document.getElementById("closeDocBtn").onclick = closeSheet;
+
+  document.querySelectorAll("[data-tab]").forEach((b) => {
+    b.onclick = () => setTab(b.dataset.tab);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.filterMenuOpen) {
+      state.filterMenuOpen = false;
+      const menu = document.getElementById("filterMenu");
+      if (menu) menu.hidden = true;
+      return;
+    }
+    if (!lightbox.hidden) {
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") showLightboxIndex(state.lbIndex - 1);
+      else if (e.key === "ArrowRight") showLightboxIndex(state.lbIndex + 1);
+      else if (e.key === "+" || e.key === "=") zoomBy(1.3);
+      else if (e.key === "-") zoomBy(0.77);
+      return;
+    }
+    if (!searchOverlay.hidden) { if (e.key === "Escape") closeSearch(); return; }
+    if (!docSheet.hidden) { if (e.key === "Escape") closeSheet(); return; }
+    if ((e.key === "/" || (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey))) && document.activeElement.tagName !== "INPUT") {
+      e.preventDefault(); openSearch();
+    }
+  });
+
+  /* ---- ПАРОЛЬ "86" БЕЗ КНОПКИ ПОДТВЕРДИТЬ ---- */
+  function startApp() {
+    render();
+  }
+
+  let isAuthed = false;
+  try { isAuthed = localStorage.getItem(AUTH_KEY) === "86_ok"; } catch {}
+
+  if (!isAuthed) {
+    const pinScreen = document.getElementById("pinScreen");
+    const pinBox = document.getElementById("pinBox");
+    const pinInput = document.getElementById("pinInput");
+    const dot0 = document.getElementById("dot0");
+    const dot1 = document.getElementById("dot1");
+    pinScreen.hidden = false;
+    setTimeout(() => pinInput.focus(), 60);
+
+    pinInput.addEventListener("input", () => {
+      const val = pinInput.value.replace(/\D/g, "").slice(0, 2);
+      pinInput.value = val;
+      dot0.classList.toggle("filled", val.length >= 1);
+      dot1.classList.toggle("filled", val.length >= 2);
+
+      if (val === ACCESS_CODE) {
+        try { localStorage.setItem(AUTH_KEY, "86_ok"); } catch {}
+        pinInput.blur();
+        pinScreen.hidden = true;
+        startApp();
+      } else if (val.length >= 2) {
+        pinBox.classList.remove("shake");
+        void pinBox.offsetWidth;
+        pinBox.classList.add("shake");
+        setTimeout(() => {
+          pinInput.value = "";
+          dot0.classList.remove("filled");
+          dot1.classList.remove("filled");
+        }, 220);
+      }
+    });
+  } else {
+    startApp();
+  }
+})();
+</script>
+</body>
+</html>

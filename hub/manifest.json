@@ -1,0 +1,10 @@
+{
+  "name": "Пульт проекта FH-177",
+  "short_name": "FH-177",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "lang": "ru",
+  "icons": []
+}
