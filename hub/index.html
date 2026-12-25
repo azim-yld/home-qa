@@ -1400,6 +1400,58 @@ a { color: inherit; text-decoration: none; }
   pointer-events: none;
   display: block;
 }
+.lb-pdf-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+.lb-pdf-status {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(17, 17, 20, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #E4E4E9;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.lb-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.lb-pdf-btn {
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: rgba(28, 28, 33, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.lb-pdf-btn svg { width: 15px; height: 15px; }
+.lb-pdf-btn:active { transform: scale(0.96); }
+.lb-img[hidden], .lb-pdf-canvas[hidden], .lb-pdf-btn[hidden], .lb-pdf-status[hidden] { display: none !important; }
 .lb-hud { position: absolute; z-index: 10; transition: opacity 0.18s ease; }
 .lightbox.hud-hidden .lb-hud { opacity: 0; pointer-events: none; }
 
@@ -1635,13 +1687,21 @@ a { color: inherit; text-decoration: none; }
       <div id="lbCounter" class="lb-counter"></div>
       <div id="lbTitle" class="lb-title"></div>
     </div>
-    <button type="button" id="lbClose" class="lb-btn" aria-label="Закрыть">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-    </button>
+    <div class="lb-top-actions">
+      <a id="lbPdfOpen" class="lb-pdf-btn" target="_blank" rel="noopener" hidden aria-label="Открыть оригинал PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        <span>PDF</span>
+      </a>
+      <button type="button" id="lbClose" class="lb-btn" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
   </div>
 
   <div id="lbStage" class="lb-stage">
     <img id="lbImg" class="lb-img" alt="">
+    <canvas id="lbPdfCanvas" class="lb-pdf-canvas" hidden></canvas>
+    <div id="lbPdfStatus" class="lb-pdf-status" hidden>Загрузка PDF...</div>
   </div>
 
   <button type="button" id="lbPrev" class="lb-btn lb-hud lb-side-nav lb-prev" aria-label="Предыдущий">
@@ -1841,6 +1901,9 @@ a { color: inherit; text-decoration: none; }
   const lightbox = document.getElementById("lightbox");
   const lbStage = document.getElementById("lbStage");
   const lbImg = document.getElementById("lbImg");
+  const lbPdfCanvas = document.getElementById("lbPdfCanvas");
+  const lbPdfOpen = document.getElementById("lbPdfOpen");
+  const lbPdfStatus = document.getElementById("lbPdfStatus");
   const lbCounter = document.getElementById("lbCounter");
   const lbTitle = document.getElementById("lbTitle");
   const lbFooter = document.getElementById("lbFooter");
@@ -2198,7 +2261,8 @@ a { color: inherit; text-decoration: none; }
     return pages.map((pg) => {
       const realIdx = pack.pages.indexOf(pg);
       return {
-        full: pg.full,
+        full: pg.full || "",
+        pdf: pg.pdf || "",
         thumb: pg.thumb,
         title: pg.title,
         page: pg.page,
@@ -2558,7 +2622,8 @@ a { color: inherit; text-decoration: none; }
     });
     mainEl.querySelectorAll("[data-rm-drw]").forEach((b) => {
       b.onclick = () => openLightbox(roomDrawings.map((pg) => ({
-        full: pg.full,
+        full: pg.full || "",
+        pdf: pg.pdf || "",
         thumb: pg.thumb,
         title: pg.title,
         page: pg.page,
@@ -3281,13 +3346,224 @@ a { color: inherit; text-decoration: none; }
     lbCommentsListWrap.scrollTop = lbCommentsListWrap.scrollHeight;
   };
 
+  /* ---- ВЕКТОРНЫЙ ПРОСМОТР PDF (PDF.js, локальный vendor/) ---- */
+  let pdfjsPromise = null;
+  function loadPdfJs() {
+    if (!pdfjsPromise) {
+      pdfjsPromise = import("./vendor/pdf.min.mjs").then((mod) => {
+        mod.GlobalWorkerOptions.workerSrc = new URL("./vendor/pdf.worker.min.mjs", window.location.href).href;
+        return mod;
+      });
+    }
+    return pdfjsPromise;
+  }
+
+  const pdfDocCache = new Map();
+  const pdfOffscreen = document.createElement("canvas");
+  const pdfState = {
+    url: "",
+    page: null,
+    pw: 0,
+    ph: 0,
+    baseScale: 1,
+    renderedScale: 1,
+    renderedTx: 0,
+    renderedTy: 0,
+    renderTask: null,
+    timer: null,
+    token: 0,
+  };
+
+  function isPdfMode() {
+    const it = currentLbItem();
+    return !!(it && it.pdf);
+  }
+  function maxZoom() {
+    return isPdfMode() ? 10 : 5;
+  }
+  function activeStageEl() {
+    return (isPdfMode() && !lbPdfCanvas.hidden) ? lbPdfCanvas : lbImg;
+  }
+  function cancelPdfWork() {
+    if (pdfState.timer) { clearTimeout(pdfState.timer); pdfState.timer = null; }
+    if (pdfState.renderTask) {
+      try { pdfState.renderTask.cancel(); } catch {}
+      pdfState.renderTask = null;
+    }
+  }
+  function getPdfLayout() {
+    const sw = Math.max(1, lbStage.clientWidth);
+    const sh = Math.max(1, lbStage.clientHeight);
+    const desktop = window.innerWidth >= 820;
+    const padT = desktop ? 52 : 56;
+    const padB = desktop ? 16 : 8;
+    const padX = desktop ? 68 : 4;
+    const availW = Math.max(40, sw - padX * 2);
+    const availH = Math.max(40, sh - padT - padB);
+    const centerX = sw / 2;
+    const centerY = padT + availH / 2;
+    const baseScale = (pdfState.pw && pdfState.ph)
+      ? Math.min(availW / pdfState.pw, availH / pdfState.ph)
+      : 1;
+    return { sw, sh, availW, availH, centerX, centerY, baseScale };
+  }
+
+  async function renderPdfViewport() {
+    if (lightbox.hidden || !isPdfMode() || !pdfState.page) return;
+    if (pdfState.renderTask) {
+      try { pdfState.renderTask.cancel(); } catch {}
+      pdfState.renderTask = null;
+    }
+    const token = ++pdfState.token;
+    const layout = getPdfLayout();
+    pdfState.baseScale = layout.baseScale;
+    const targetScale = state.scale;
+    const targetTx = state.tx;
+    const targetTy = state.ty;
+    const curScale = layout.baseScale * targetScale;
+    const drawW = pdfState.pw * curScale;
+    const drawH = pdfState.ph * curScale;
+    const originX = layout.centerX + targetTx - drawW / 2;
+    const originY = layout.centerY + targetTy - drawH / 2;
+
+    let dpr = Math.min(window.devicePixelRatio || 1, 3);
+    if (layout.sw * layout.sh * dpr * dpr > 12000000) {
+      dpr = Math.max(1, Math.sqrt(12000000 / Math.max(1, layout.sw * layout.sh)));
+    }
+    const cw = Math.max(1, Math.round(layout.sw * dpr));
+    const ch = Math.max(1, Math.round(layout.sh * dpr));
+
+    if (pdfOffscreen.width !== cw) pdfOffscreen.width = cw;
+    if (pdfOffscreen.height !== ch) pdfOffscreen.height = ch;
+    const octx = pdfOffscreen.getContext("2d", { alpha: true });
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.clearRect(0, 0, cw, ch);
+    octx.fillStyle = "#FFFFFF";
+    octx.fillRect(originX * dpr, originY * dpr, drawW * dpr, drawH * dpr);
+
+    const viewport = pdfState.page.getViewport({ scale: curScale * dpr });
+    const renderTask = pdfState.page.render({
+      canvasContext: octx,
+      viewport,
+      transform: [1, 0, 0, 1, originX * dpr, originY * dpr],
+      background: "rgba(0,0,0,0)",
+    });
+    pdfState.renderTask = renderTask;
+
+    try {
+      await renderTask.promise;
+    } catch (err) {
+      if (err && err.name === "RenderingCancelledException") return;
+      if (token !== pdfState.token) return;
+      console.error("PDF render error:", err);
+      lbPdfStatus.textContent = "Ошибка отрисовки, нажмите PDF сверху";
+      lbPdfStatus.hidden = false;
+      return;
+    }
+    if (token !== pdfState.token || lightbox.hidden || !isPdfMode()) return;
+    pdfState.renderTask = null;
+
+    if (lbPdfCanvas.width !== cw) lbPdfCanvas.width = cw;
+    if (lbPdfCanvas.height !== ch) lbPdfCanvas.height = ch;
+    const ctx = lbPdfCanvas.getContext("2d");
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(pdfOffscreen, 0, 0);
+
+    pdfState.renderedScale = targetScale;
+    pdfState.renderedTx = targetTx;
+    pdfState.renderedTy = targetTy;
+    lbPdfCanvas.style.transition = "none";
+    lbPdfCanvas.style.transform = "none";
+    lbPdfCanvas.hidden = false;
+    lbImg.hidden = true;
+    lbPdfStatus.hidden = true;
+    if (Math.abs(state.scale - targetScale) > 0.005 || Math.abs(state.tx - targetTx) > 0.5 || Math.abs(state.ty - targetTy) > 0.5) {
+      applyTransform(true);
+    }
+  }
+
+  function schedulePdfRerender(delay) {
+    if (!isPdfMode() || !pdfState.page || lightbox.hidden) return;
+    if (pdfState.timer) clearTimeout(pdfState.timer);
+    pdfState.timer = setTimeout(() => {
+      pdfState.timer = null;
+      renderPdfViewport();
+    }, delay == null ? 140 : delay);
+  }
+
+  async function openPdfInLightbox(relPdfUrl) {
+    cancelPdfWork();
+    const myToken = ++pdfState.token;
+    pdfState.url = relPdfUrl;
+    pdfState.page = null;
+    pdfState.pw = 0;
+    pdfState.ph = 0;
+    lbPdfStatus.textContent = "Загрузка PDF...";
+    lbPdfStatus.hidden = false;
+
+    try {
+      const pdfjs = await loadPdfJs();
+      if (myToken !== pdfState.token || lightbox.hidden) return;
+      const absUrl = new URL("./" + relPdfUrl, window.location.href).href;
+      let doc = pdfDocCache.get(absUrl);
+      if (!doc) {
+        const loadingTask = pdfjs.getDocument({ url: absUrl });
+        doc = await loadingTask.promise;
+        if (myToken !== pdfState.token || lightbox.hidden) {
+          try { doc.destroy(); } catch {}
+          return;
+        }
+        pdfDocCache.set(absUrl, doc);
+        if (pdfDocCache.size > 10) {
+          const oldestKey = pdfDocCache.keys().next().value;
+          const oldDoc = pdfDocCache.get(oldestKey);
+          pdfDocCache.delete(oldestKey);
+          try { oldDoc.destroy(); } catch {}
+        }
+      }
+      const page = await doc.getPage(1);
+      if (myToken !== pdfState.token || lightbox.hidden) return;
+      const vp1 = page.getViewport({ scale: 1 });
+      pdfState.page = page;
+      pdfState.pw = vp1.width;
+      pdfState.ph = vp1.height;
+      await renderPdfViewport();
+    } catch (err) {
+      if (myToken !== pdfState.token || lightbox.hidden) return;
+      console.error("PDF load error:", err);
+      lbPdfStatus.textContent = "Не удалось открыть вектор, нажмите PDF сверху";
+      lbPdfStatus.hidden = false;
+    }
+  }
+
   function applyTransform(instant) {
+    if (isPdfMode() && !lbPdfCanvas.hidden && pdfState.page) {
+      const layout = getPdfLayout();
+      const relScale = state.scale / Math.max(0.01, pdfState.renderedScale);
+      const relTx = state.tx - pdfState.renderedTx * relScale;
+      const relTy = state.ty - pdfState.renderedTy * relScale;
+      lbPdfCanvas.style.transformOrigin = `${layout.centerX}px ${layout.centerY}px`;
+      lbPdfCanvas.style.transition = instant ? "none" : "transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1)";
+      lbPdfCanvas.style.transform = `translate3d(${relTx}px, ${relTy}px, 0) scale(${relScale})`;
+      return;
+    }
     lbImg.style.transition = instant ? "none" : "transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)";
     lbImg.style.transform = `translate3d(${state.tx}px, ${state.ty}px, 0) scale(${state.scale})`;
   }
 
   function clampPan() {
     if (state.scale <= 1.01) { state.scale = 1; state.tx = 0; state.ty = 0; return; }
+    if (isPdfMode() && pdfState.pw && pdfState.ph) {
+      const layout = getPdfLayout();
+      const drawW = pdfState.pw * layout.baseScale * state.scale;
+      const drawH = pdfState.ph * layout.baseScale * state.scale;
+      const maxX = Math.max(0, (drawW - layout.availW) / 2 + 40);
+      const maxY = Math.max(0, (drawH - layout.availH) / 2 + 40);
+      state.tx = Math.max(-maxX, Math.min(maxX, state.tx));
+      state.ty = Math.max(-maxY, Math.min(maxY, state.ty));
+      return;
+    }
     const sw = lbStage.clientWidth, sh = lbStage.clientHeight;
     const maxX = Math.max(0, (sw * state.scale - sw) * 0.65);
     const maxY = Math.max(0, (sh * state.scale - sh) * 0.65);
@@ -3298,23 +3574,47 @@ a { color: inherit; text-decoration: none; }
   function showLightboxIndex(idx) {
     const items = state.lbItems;
     if (!items.length) return;
+    cancelPdfWork();
     state.lbIndex = ((idx % items.length) + items.length) % items.length;
     const it = items[state.lbIndex];
     state.scale = 1; state.tx = 0; state.ty = 0;
-    applyTransform(true);
+    lbPdfCanvas.style.transition = "none";
+    lbPdfCanvas.style.transform = "none";
+    lbImg.style.transition = "none";
+    lbImg.style.transform = "translate3d(0, 0, 0) scale(1)";
 
-    lbImg.src = "./" + it.full;
-    lbImg.alt = it.title || "";
     const numLabel = it.page ? `${it.page} из ${items.length}` : `${state.lbIndex + 1} из ${items.length}`;
     const meta = [it.badge, numLabel, it.date].filter(Boolean).join("  ");
     lbCounter.textContent = meta;
     lbTitle.textContent = it.title || "";
-
     updateLbCommentsUI();
+
+    if (it.pdf) {
+      lbPdfOpen.hidden = false;
+      lbPdfOpen.href = "./" + it.pdf;
+      lbPdfCanvas.hidden = true;
+      lbImg.hidden = false;
+      lbImg.src = "./" + (it.thumb || it.full || "");
+      lbImg.alt = it.title || "";
+      openPdfInLightbox(it.pdf);
+      return;
+    }
+
+    pdfState.page = null;
+    pdfState.url = "";
+    lbPdfOpen.hidden = true;
+    lbPdfCanvas.hidden = true;
+    lbPdfStatus.hidden = true;
+    lbImg.hidden = false;
+    lbImg.src = "./" + it.full;
+    lbImg.alt = it.title || "";
 
     [-1, 1].forEach((offset) => {
       const ni = (state.lbIndex + offset + items.length) % items.length;
-      if (ni !== state.lbIndex) { const pre = new Image(); pre.src = "./" + items[ni].full; }
+      if (ni !== state.lbIndex && !items[ni].pdf && items[ni].full) {
+        const pre = new Image();
+        pre.src = "./" + items[ni].full;
+      }
     });
   }
 
@@ -3331,18 +3631,26 @@ a { color: inherit; text-decoration: none; }
   }
 
   function closeLightbox() {
+    cancelPdfWork();
+    pdfState.page = null;
+    pdfState.url = "";
     lightbox.hidden = true;
     state.lbListOpen = false;
     lbCommentsListWrap.hidden = true;
+    lbPdfOpen.hidden = true;
+    lbPdfCanvas.hidden = true;
+    lbPdfStatus.hidden = true;
+    lbImg.hidden = false;
     lbImg.src = "";
     document.body.classList.remove("no-scroll");
     render();
   }
 
   function zoomBy(factor) {
-    state.scale = Math.max(1, Math.min(5, state.scale * factor));
+    state.scale = Math.max(1, Math.min(maxZoom(), state.scale * factor));
     clampPan();
     applyTransform(false);
+    schedulePdfRerender(160);
   }
 
   let touchMode = "none", tStartDist = 0, tStartScale = 1, tStartX = 0, tStartY = 0, tStartTx = 0, tStartTy = 0, lastTap = 0, moved = false;
@@ -3361,7 +3669,7 @@ a { color: inherit; text-decoration: none; }
   lbStage.addEventListener("touchmove", (e) => {
     if (touchMode === "pinch" && e.touches.length === 2) {
       e.preventDefault();
-      state.scale = Math.max(1, Math.min(5, tStartScale * (dist(e.touches[0], e.touches[1]) / Math.max(1, tStartDist))));
+      state.scale = Math.max(1, Math.min(maxZoom(), tStartScale * (dist(e.touches[0], e.touches[1]) / Math.max(1, tStartDist))));
       clampPan(); applyTransform(true);
     } else if (e.touches.length === 1) {
       const dx = e.touches[0].clientX - tStartX, dy = e.touches[0].clientY - tStartY;
@@ -3370,21 +3678,24 @@ a { color: inherit; text-decoration: none; }
         e.preventDefault(); state.tx = tStartTx + dx; state.ty = tStartTy + dy; clampPan(); applyTransform(true);
       } else if (touchMode === "swipe") {
         e.preventDefault();
-        if (Math.abs(dx) > Math.abs(dy)) { lbImg.style.transition = "none"; lbImg.style.transform = `translate3d(${dx * 0.45}px, 0, 0)`; }
-        else if (dy > 0) { lbImg.style.transition = "none"; lbImg.style.transform = `translate3d(0, ${dy * 0.7}px, 0) scale(${Math.max(0.86, 1 - dy / 1000)})`; }
+        const el = activeStageEl();
+        if (Math.abs(dx) > Math.abs(dy)) { el.style.transition = "none"; el.style.transform = `translate3d(${dx * 0.45}px, 0, 0)`; }
+        else if (dy > 0) { el.style.transition = "none"; el.style.transform = `translate3d(0, ${dy * 0.7}px, 0) scale(${Math.max(0.86, 1 - dy / 1000)})`; }
       }
     }
   }, { passive: false });
 
   lbStage.addEventListener("touchend", (e) => {
-    if (touchMode === "pinch") { touchMode = "none"; clampPan(); applyTransform(false); return; }
+    if (touchMode === "pinch") { touchMode = "none"; clampPan(); applyTransform(false); schedulePdfRerender(140); return; }
+    if (touchMode === "pan") { touchMode = "none"; clampPan(); applyTransform(true); schedulePdfRerender(140); return; }
     if (!moved) {
       const now = Date.now();
       if (now - lastTap < 270) {
         lastTap = 0;
         if (state.scale > 1.2) { state.scale = 1; state.tx = 0; state.ty = 0; }
-        else { state.scale = 2.5; state.tx = 0; state.ty = 0; }
+        else { state.scale = isPdfMode() ? 3.2 : 2.5; state.tx = 0; state.ty = 0; }
         applyTransform(false);
+        schedulePdfRerender(180);
       } else {
         lastTap = now;
         setTimeout(() => {
@@ -3411,12 +3722,15 @@ a { color: inherit; text-decoration: none; }
     if (lightbox.hidden) return;
     e.preventDefault();
     const prev = state.scale;
-    const next = Math.max(1, Math.min(5, prev * (e.deltaY < 0 ? 1.2 : 0.84)));
+    const next = Math.max(1, Math.min(maxZoom(), prev * (e.deltaY < 0 ? 1.25 : 0.8)));
     const rect = lbStage.getBoundingClientRect();
-    const cx = e.clientX - (rect.left + rect.width / 2), cy = e.clientY - (rect.top + rect.height / 2);
+    const layout = isPdfMode() ? getPdfLayout() : { centerX: rect.width / 2, centerY: rect.height / 2 };
+    const cx = e.clientX - (rect.left + layout.centerX);
+    const cy = e.clientY - (rect.top + layout.centerY);
     state.tx = cx - (cx - state.tx) * (next / prev);
     state.ty = cy - (cy - state.ty) * (next / prev);
     state.scale = next; clampPan(); applyTransform(true);
+    schedulePdfRerender(140);
   }, { passive: false });
 
   lbStage.addEventListener("mousedown", (e) => {
@@ -3427,11 +3741,17 @@ a { color: inherit; text-decoration: none; }
     if (!mDragging) return;
     state.tx = mTx + (e.clientX - mX); state.ty = mTy + (e.clientY - mY); clampPan(); applyTransform(true);
   });
-  window.addEventListener("mouseup", () => { mDragging = false; });
+  window.addEventListener("mouseup", () => {
+    if (mDragging) { mDragging = false; schedulePdfRerender(140); }
+  });
   lbStage.addEventListener("dblclick", () => {
     if (state.scale > 1.2) { state.scale = 1; state.tx = 0; state.ty = 0; }
-    else { state.scale = 2.4; }
+    else { state.scale = isPdfMode() ? 3.2 : 2.4; }
     applyTransform(false);
+    schedulePdfRerender(180);
+  });
+  window.addEventListener("resize", () => {
+    if (!lightbox.hidden && isPdfMode()) schedulePdfRerender(180);
   });
 
   document.getElementById("lbClose").onclick = closeLightbox;
