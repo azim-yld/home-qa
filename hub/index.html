@@ -81,14 +81,9 @@ a { color: inherit; text-decoration: none; }
   gap: 8px;
 }
 
-.profile-anchor {
-  position: relative;
-  min-width: 0;
-}
-
-.profile-btn {
+.profile-pill {
   height: 32px;
-  padding: 0 10px 0 8px;
+  padding: 0 11px 0 9px;
   border-radius: 999px;
   background: var(--surface);
   display: inline-flex;
@@ -97,10 +92,9 @@ a { color: inherit; text-decoration: none; }
   font-size: 13px;
   font-weight: 600;
   color: var(--ink);
-  transition: background 0.14s ease;
+  min-width: 0;
+  user-select: none;
 }
-.profile-btn:hover { background: var(--surface-2); }
-.profile-btn svg { width: 14px; height: 14px; color: var(--muted); }
 
 .profile-dot {
   width: 9px;
@@ -115,59 +109,6 @@ a { color: inherit; text-decoration: none; }
   color: var(--muted);
   display: none;
 }
-
-.profile-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  width: 228px;
-  padding: 8px;
-  border-radius: 16px;
-  background: #17171B;
-  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  z-index: 75;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.pm-label {
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 4px 8px 3px;
-}
-
-.pm-item {
-  width: 100%;
-  padding: 8px 10px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  text-align: left;
-  transition: background 0.12s ease;
-}
-.pm-item:hover { background: var(--surface-2); }
-.pm-item.active { background: var(--surface-3); }
-.pm-item-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.pm-item-name { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.2; }
-.pm-item-role { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pm-sep { height: 1px; background: rgba(255, 255, 255, 0.07); margin: 4px 2px; }
-.pm-logout {
-  width: 100%;
-  height: 34px;
-  padding: 0 10px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--muted);
-  text-align: left;
-  transition: background 0.12s ease, color 0.12s ease;
-}
-.pm-logout:hover { background: var(--surface-2); color: var(--ink); }
 
 .feed-btn {
   height: 32px;
@@ -1686,14 +1627,10 @@ a { color: inherit; text-decoration: none; }
 
 <div class="context-bar">
   <div class="context-inner">
-    <div class="profile-anchor">
-      <button type="button" id="profileSwitchBtn" class="profile-btn" aria-label="Профиль">
-        <span id="profileDot" class="profile-dot"></span>
-        <span id="profileName">Азим</span>
-        <span id="profileRole" class="profile-role-pill"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <div id="profileMenu" class="profile-menu" hidden></div>
+    <div class="profile-pill" aria-label="Профиль">
+      <span id="profileDot" class="profile-dot"></span>
+      <span id="profileName">Азим</span>
+      <span id="profileRole" class="profile-role-pill"></span>
     </div>
     <button type="button" id="openCommentsFeedBtn" class="feed-btn" aria-label="Правки и комментарии">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -1914,7 +1851,6 @@ a { color: inherit; text-decoration: none; }
       packOrder: ["el_compact", "el_full", "el_3d", "layout", "plumbing", "stairs", "schemes"],
     },
   };
-  const PROFILE_LIST = [PROFILES.azim, PROFILES.umar, PROFILES.vlad];
 
   const DEFAULT_ARCHIVE = [
     {
@@ -1943,7 +1879,6 @@ a { color: inherit; text-decoration: none; }
 
   const state = {
     profileId: "azim",
-    profileMenuOpen: false,
     tab: "renders",
     renderGroup: "choice",
     roomFilter: "all",
@@ -1965,11 +1900,9 @@ a { color: inherit; text-decoration: none; }
 
   /* ---- DOM ссылки ---- */
   const mainEl = document.getElementById("appMain");
-  const profileSwitchBtn = document.getElementById("profileSwitchBtn");
   const profileDot = document.getElementById("profileDot");
   const profileNameEl = document.getElementById("profileName");
   const profileRoleEl = document.getElementById("profileRole");
-  const profileMenu = document.getElementById("profileMenu");
   const feedOpenCount = document.getElementById("feedOpenCount");
   const openSearchBottom = document.getElementById("openSearchBottom");
   const searchOverlay = document.getElementById("searchOverlay");
@@ -2123,49 +2056,6 @@ a { color: inherit; text-decoration: none; }
     profileDot.style.background = p.color;
     profileNameEl.textContent = p.name;
     profileRoleEl.textContent = p.role;
-    profileMenu.innerHTML = `
-      <div class="pm-label">Профиль просмотра</div>
-      ${PROFILE_LIST.map((pr) => `
-        <button type="button" class="pm-item ${pr.id === state.profileId ? "active" : ""}" data-switch-profile="${pr.id}">
-          <span class="profile-dot" style="background:${pr.color}"></span>
-          <span class="pm-item-text">
-            <span class="pm-item-name">${esc(pr.name)}</span>
-            <span class="pm-item-role">${esc(pr.role)}</span>
-          </span>
-        </button>
-      `).join("")}
-      <div class="pm-sep"></div>
-      <button type="button" class="pm-logout" id="pmCopyLinkBtn">Скопировать ссылку профиля</button>
-    `;
-    profileMenu.querySelectorAll("[data-switch-profile]").forEach((b) => {
-      b.onclick = (e) => {
-        e.stopPropagation();
-        state.profileMenuOpen = false;
-        profileMenu.hidden = true;
-        applyProfile(b.dataset.switchProfile, true);
-        showToast(`Профиль: ${currentProfile().name}`);
-      };
-    });
-    const copyLinkBtn = document.getElementById("pmCopyLinkBtn");
-    if (copyLinkBtn) {
-      copyLinkBtn.onclick = async (e) => {
-        e.stopPropagation();
-        const url = `${window.location.origin}${window.location.pathname}?u=${state.profileId}`;
-        try {
-          await navigator.clipboard.writeText(url);
-          showToast("Ссылка скопирована");
-        } catch {
-          const ta = document.createElement("textarea");
-          ta.value = url;
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand("copy"); showToast("Ссылка скопирована"); } catch { showToast(url); }
-          ta.remove();
-        }
-        state.profileMenuOpen = false;
-        profileMenu.hidden = true;
-      };
-    }
   }
 
   function updateFeedBadge() {
@@ -2321,8 +2211,6 @@ a { color: inherit; text-decoration: none; }
     if (!toggle || !menu) return;
     toggle.onclick = (e) => {
       e.stopPropagation();
-      state.profileMenuOpen = false;
-      profileMenu.hidden = true;
       state.filterMenuOpen = !state.filterMenuOpen;
       menu.hidden = !state.filterMenuOpen;
     };
@@ -2350,25 +2238,11 @@ a { color: inherit; text-decoration: none; }
     });
   }
 
-  profileSwitchBtn.onclick = (e) => {
-    e.stopPropagation();
-    state.filterMenuOpen = false;
-    const fmenu = document.getElementById("filterMenu");
-    if (fmenu) fmenu.hidden = true;
-    state.profileMenuOpen = !state.profileMenuOpen;
-    profileMenu.hidden = !state.profileMenuOpen;
-  };
-  profileMenu.onclick = (e) => e.stopPropagation();
-
   document.addEventListener("click", () => {
     if (state.filterMenuOpen) {
       state.filterMenuOpen = false;
       const menu = document.getElementById("filterMenu");
       if (menu) menu.hidden = true;
-    }
-    if (state.profileMenuOpen) {
-      state.profileMenuOpen = false;
-      profileMenu.hidden = true;
     }
   });
 
@@ -3241,8 +3115,6 @@ a { color: inherit; text-decoration: none; }
 
   function openSearch() {
     state.filterMenuOpen = false;
-    state.profileMenuOpen = false;
-    profileMenu.hidden = true;
     searchOverlay.hidden = false;
     document.body.classList.add("no-scroll");
     syncNavButtons();
@@ -3679,11 +3551,6 @@ a { color: inherit; text-decoration: none; }
       state.filterMenuOpen = false;
       const menu = document.getElementById("filterMenu");
       if (menu) menu.hidden = true;
-      return;
-    }
-    if (e.key === "Escape" && state.profileMenuOpen) {
-      state.profileMenuOpen = false;
-      profileMenu.hidden = true;
       return;
     }
     if (!lightbox.hidden) {
