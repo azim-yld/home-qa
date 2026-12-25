@@ -2829,7 +2829,7 @@ a { color: inherit; text-decoration: none; }
       </a>
     `).join("");
 
-    const qaDocs = DATA.docs.filter((d) => d.cat === "Вопросы и правки");
+    const qaDocs = state.profileId !== "vlad" ? DATA.docs.filter((d) => d.cat === "Вопросы и правки") : [];
     const qaDocsHtml = qaDocs.length ? `
       <div class="section-label">Вопросы и правки</div>
       <div class="list-group">
