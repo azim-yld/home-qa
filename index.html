@@ -471,10 +471,10 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
         </svg>
-        <span id="listBtnText">Список (0 из 19)</span>
+        <span id="listBtnText">Список (0 из 17)</span>
       </button>
     </div>
-    <div class="top-center" id="hdrCounter">1 из 19</div>
+    <div class="top-center" id="hdrCounter">1 из 17</div>
     <div class="top-right">
       <button type="button" class="btn ghost small" id="btnGoSummary">Итоги</button>
     </div>
@@ -503,365 +503,18 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
 
 <script>
 (function () {
-  var STORE_KEY = "house_qa_v1";
+  var STORE_KEY = "house_qa_v2";
+
+  var GROUPS = [
+    "Срочно до стяжки и коробов",
+    "Электрика и щит (Умару и Владу)",
+    "Котельная, газ, ОВиК и коробка"
+  ];
 
   var QUESTIONS = [
     {
-      id: "m_plot",
-      group: "Замеры на объекте",
-      badge: "Для навеса и участка",
-      urgent: false,
-      title: "Отступы дома от заборов и точки двора",
-      desc: "Чтобы точно поставить навес для машин, дорожки и септик, нужны расстояния по прямой от четырёх наружных стен дома до заборов, а также где сейчас стоят ворота, столб электричества и септик.",
-      placeholder: "Например: 1) север 6,5 м, 2) восток 8 м, 3) юг 11 м, 4) запад 12 м; ворота в 3 м от правого угла",
-      cap: "Мерять от оштукатуренной стены до забора или границы. Дорога сверху - реальный север.",
-      svg: `<svg viewBox="0 0 380 250" aria-label="Схема участка с отступами до заборов">
-        <defs>
-          <marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
-          </marker>
-        </defs>
-        <rect x="20" y="8" width="340" height="22" rx="4" class="s-wall"/>
-        <text x="190" y="23" text-anchor="middle" class="s-txt">Дорога и заезд (реальный север)</text>
-        <rect x="26" y="38" width="328" height="194" class="s-room"/>
-        <rect x="156" y="86" width="96" height="78" class="s-hall"/>
-        <text x="204" y="124" text-anchor="middle" class="s-bold">Дом</text>
-        <text x="204" y="138" text-anchor="middle" class="s-mut">10 x 11,9 м</text>
-        <rect x="252" y="110" width="14" height="30" class="s-wall"/>
-        <text x="270" y="104" class="s-mut">Вход</text>
-        <line x1="246" y1="38" x2="292" y2="38" stroke="#F2F3F5" stroke-width="4"/>
-        <text x="269" y="52" text-anchor="middle" class="s-mut">Ворота</text>
-        <line x1="204" y1="40" x2="204" y2="84" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
-        <rect x="195" y="54" width="18" height="15" rx="3" class="s-tag-bg"/>
-        <text x="204" y="65" text-anchor="middle" class="s-tag-tx">1</text>
-        <line x1="268" y1="125" x2="352" y2="125" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
-        <rect x="301" y="117" width="18" height="15" rx="3" class="s-tag-bg"/>
-        <text x="310" y="128" text-anchor="middle" class="s-tag-tx">2</text>
-        <line x1="204" y1="166" x2="204" y2="230" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
-        <rect x="195" y="191" width="18" height="15" rx="3" class="s-tag-bg"/>
-        <text x="204" y="202" text-anchor="middle" class="s-tag-tx">3</text>
-        <line x1="28" y1="125" x2="154" y2="125" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
-        <rect x="82" y="117" width="18" height="15" rx="3" class="s-tag-bg"/>
-        <text x="91" y="128" text-anchor="middle" class="s-tag-tx">4</text>
-        <text x="190" y="245" text-anchor="middle" class="s-mut">Задний двор и юг</text>
-      </svg>`
-    },
-    {
-      id: "q_ev",
-      group: "Вопросы по стройке",
-      badge: "Срочно до стяжки",
-      urgent: true,
-      title: "Зарядка электромобиля под будущим навесом",
-      desc: "Ввод в дом сейчас 15 кВт, 3 фазы. Какую закладную трубу ПНД и кабель вести от щита в холле к стене крыльца до заливки стяжки (например, 5 на 4 или 5 на 6 мм2 с балансировкой нагрузки), и планирует ли заказчик позже докупать мощность?",
-      placeholder: "Например: закладываем ПНД 32 и кабель 5x6 с запасом, мощность докупать пока не планируют",
-      cap: "Закладную нужно вывести до заливки пола в прихожей и устройства отмостки.",
-      svg: `<svg viewBox="0 0 360 165" aria-label="Схема закладной зарядки электромобиля">
-        <rect x="24" y="28" width="120" height="108" class="s-room"/>
-        <text x="84" y="48" text-anchor="middle" class="s-txt">Холл 1.4</text>
-        <rect x="44" y="64" width="36" height="44" class="s-box"/>
-        <text x="62" y="90" text-anchor="middle" class="s-txt">Щит</text>
-        <rect x="144" y="28" width="16" height="108" class="s-wall"/>
-        <rect x="160" y="28" width="176" height="108" fill="#15171A" stroke="#7D8490" stroke-dasharray="4 3"/>
-        <text x="248" y="48" text-anchor="middle" class="s-txt">Навес и парковка</text>
-        <path d="M 80 94 L 174 94" class="s-meas" stroke-width="2.6"/>
-        <rect x="174" y="68" width="34" height="44" rx="4" class="s-acc-box"/>
-        <text x="191" y="94" text-anchor="middle" class="s-acc-tx">EV</text>
-        <text x="122" y="114" class="s-acc-tx">ПНД + кабель</text>
-        <rect x="234" y="70" width="76" height="40" rx="8" class="s-box"/>
-        <text x="272" y="94" text-anchor="middle" class="s-mut">Авто</text>
-      </svg>`
-    },
-    {
-      id: "q_robot",
-      group: "Вопросы по стройке",
-      badge: "Срочно до стяжки",
-      urgent: true,
-      title: "Станция робота-пылесоса под лестницей",
-      desc: "Если на брифе выберут нишу под верхним маршем лестницы в холле 1.4, реально ли дотянуть туда слив 32 или 40 мм и холодную воду от санузла 1.6 или котельной 1.5 под полом, не ослабляя бетонные ленты?",
-      placeholder: "Например: да, под полом через гильзу в ленте к с/у 1.6 реально заложить до стяжки",
-      cap: "Маршрут трассы из-под лестницы 1.4 в с/у 1.6 или котельную 1.5 через бетонную ленту.",
-      svg: `<svg viewBox="0 0 360 175" aria-label="Схема трассы робота-пылесоса под лестницей">
-        <rect x="24" y="24" width="136" height="126" class="s-hall"/>
-        <text x="92" y="44" text-anchor="middle" class="s-txt">Холл 1.4 и лестница</text>
-        <rect x="38" y="66" width="64" height="52" class="s-acc-box"/>
-        <text x="70" y="90" text-anchor="middle" class="s-acc-tx">Шкаф</text>
-        <text x="70" y="104" text-anchor="middle" class="s-mut">робот</text>
-        <rect x="160" y="24" width="22" height="126" class="s-wall"/>
-        <text x="171" y="142" text-anchor="middle" class="s-mut">Лента</text>
-        <rect x="182" y="24" width="154" height="126" class="s-room"/>
-        <text x="259" y="44" text-anchor="middle" class="s-txt">Санузел 1.6 или 1.5</text>
-        <circle cx="290" cy="92" r="18" class="s-box"/>
-        <text x="290" y="96" text-anchor="middle" class="s-txt">D110</text>
-        <path d="M 102 86 L 272 86" class="s-meas"/>
-        <path d="M 102 98 L 272 98" class="s-mono"/>
-        <text x="226" y="76" text-anchor="middle" class="s-mut">Вода и слив 32-40</text>
-      </svg>`
-    },
-    {
-      id: "q_tp_sensors",
-      group: "Вопросы по стройке",
-      badge: "Срочно до стяжки",
-      urgent: true,
-      title: "Датчики тёплого пола: число зон и точки вывода",
-      desc: "На объекте подтвердили, что видимые термостаты на стенах будут (их ставит электрик). Нужно назвать точное число отдельных зон на 1 и 2 этажах, а также точки вывода гофр 16 мм в стяжку и подрозетников термостатов.",
-      placeholder: "Например: 5 зон на 1 этаже, 4 зоны на 2 этаже, подрозетники у входов в комнаты на 150 см",
-      cap: "От гофры зависит укладка труб тёплого пола и штробление под термостаты.",
-      svg: `<svg viewBox="0 0 360 175" aria-label="Схема датчика тёплого пола в стяжке">
-        <rect x="28" y="24" width="24" height="106" class="s-wall"/>
-        <rect x="52" y="114" width="284" height="36" class="s-slab"/>
-        <rect x="52" y="90" width="284" height="24" class="s-room"/>
-        <text x="210" y="106" text-anchor="middle" class="s-txt">Стяжка с тёплым полом</text>
-        <circle cx="130" cy="102" r="4" fill="#8E949E"/>
-        <circle cx="170" cy="102" r="4" fill="#8E949E"/>
-        <circle cx="250" cy="102" r="4" fill="#8E949E"/>
-        <rect x="32" y="42" width="16" height="24" rx="3" class="s-acc-box"/>
-        <text x="62" y="58" class="s-bold">Термостат</text>
-        <path d="M 40 66 L 40 102 L 150 102" class="s-meas" stroke-width="2.2"/>
-        <text x="150" y="80" text-anchor="middle" class="s-acc-tx">Гофра 16 мм с датчиком</text>
-      </svg>`
-    },
-    {
-      id: "q_kzto",
-      group: "Вопросы по стройке",
-      badge: "Срочно до электрики",
-      urgent: true,
-      title: "Питание конвекторов 24 В на 1 этаже",
-      desc: "На 1 этаже 10 внутрипольных конвекторов с вентиляторами 24 В. В чертежи электрику уже добавили отдельную группу с блоком питания в щите, проводами в полу и тремя термостатами. Нужно подтвердить, что электрик взял это в работу и согласовал места термостатов.",
-      placeholder: "Например: электрик принял в работу, места 3 термостатов подходят",
-      cap: "Термостаты заложены в гостевой 1.1, общей зоне кухни-гостиной и котельной 1.5.",
-      svg: `<svg viewBox="0 0 360 165" aria-label="Схема питания 10 конвекторов 24 В">
-        <rect x="24" y="46" width="84" height="72" rx="8" class="s-acc-box"/>
-        <text x="66" y="78" text-anchor="middle" class="s-bold">Щит 1.4</text>
-        <text x="66" y="94" text-anchor="middle" class="s-acc-tx">БП 24 В</text>
-        <path d="M 108 68 L 210 44" class="s-meas"/>
-        <path d="M 108 82 L 210 82" class="s-meas"/>
-        <path d="M 108 96 L 210 120" class="s-meas"/>
-        <rect x="210" y="26" width="126" height="32" rx="6" class="s-room"/>
-        <text x="273" y="46" text-anchor="middle" class="s-txt">3 термостата</text>
-        <rect x="210" y="66" width="126" height="32" rx="6" class="s-room"/>
-        <text x="273" y="86" text-anchor="middle" class="s-txt">Линия 24 В + PE</text>
-        <rect x="210" y="106" width="126" height="32" rx="6" class="s-room"/>
-        <text x="273" y="126" text-anchor="middle" class="s-txt">Шина к 10 приборам</text>
-      </svg>`
-    },
-    {
-      id: "q_sill_sockets",
-      group: "Вопросы по стройке",
-      badge: "Электрика",
-      urgent: false,
-      title: "Розетки в оконных откосах",
-      desc: "Ранее договорились уточнить прямо по месту на объекте, на каких окнах кроме окна над входом в спальне 2.3 нужны розетки в откосах (под гирлянды, роутер или шторы). Какие окна берём?",
-      placeholder: "Например: гостиная окно 1 и спальня 2.3 над входом, в остальных не ставим",
-      cap: "Для гирлянд, моторизованных штор или декоративной подсветки на подоконнике.",
-      svg: `<svg viewBox="0 0 360 165" aria-label="Схема розетки в откосе окна">
-        <rect x="52" y="20" width="264" height="125" class="s-wall"/>
-        <rect x="84" y="34" width="200" height="96" class="s-win"/>
-        <rect x="84" y="122" width="200" height="12" class="s-slab"/>
-        <line x1="184" y1="34" x2="184" y2="122" stroke="#8E949E" stroke-width="2"/>
-        <rect x="60" y="88" width="20" height="28" rx="4" class="s-acc-box"/>
-        <circle cx="70" cy="102" r="4" fill="#4ADE80"/>
-        <text x="184" y="80" text-anchor="middle" class="s-txt">Окно</text>
-        <text x="44" y="106" text-anchor="end" class="s-acc-tx">В откосе</text>
-      </svg>`
-    },
-    {
-      id: "q_elec_base",
-      group: "Вопросы по стройке",
-      badge: "Электрика и слаботочка",
-      urgent: false,
-      title: "Базовые закладки электрики и слаботочки",
-      desc: "Датчики дыма на потолках уже подтвердили. Осталось подтвердить остальные 4 пункта, заложенные в чертежи электрику: 2 потолочные точки Wi-Fi, 4 уличные камеры по углам кровли, трубу ПНД к калитке и воротам, мастер-выключатель света и воды у входа.",
-      placeholder: "Например: всё подходит, но вместо 4 камер оставляем 3",
-      cap: "Все 5 групп уже вынесены в комплект схем для электрика.",
-      svg: `<svg viewBox="0 0 360 175" aria-label="Схема пяти базовых закладок электрики">
-        <rect x="64" y="26" width="232" height="118" class="s-room"/>
-        <circle cx="64" cy="26" r="6" fill="#4ADE80"/>
-        <circle cx="296" cy="26" r="6" fill="#4ADE80"/>
-        <circle cx="64" cy="144" r="6" fill="#4ADE80"/>
-        <circle cx="296" cy="144" r="6" fill="#4ADE80"/>
-        <text x="180" y="18" text-anchor="middle" class="s-mut">4 камеры по углам свесов</text>
-        <rect x="122" y="48" width="116" height="24" rx="6" class="s-box"/>
-        <text x="180" y="64" text-anchor="middle" class="s-txt">Датчики дыма + Wi-Fi</text>
-        <rect x="104" y="88" width="152" height="26" rx="6" class="s-acc-box"/>
-        <text x="180" y="105" text-anchor="middle" class="s-acc-tx">Мастер-свет и кнопка воды</text>
-        <path d="M 296 86 L 348 86" class="s-meas"/>
-        <text x="324" y="76" text-anchor="middle" class="s-mut">К воротам</text>
-      </svg>`
-    },
-    {
-      id: "q_gas",
-      group: "Вопросы по стройке",
-      badge: "Котельная и газ",
-      urgent: false,
-      title: "Технические условия на газ и сроки врезки",
-      desc: "Пока в проекте заложен настенный газовый котёл 24 кВт с закрытой камерой и бойлер на 150 л. Есть ли новости от заказчика: когда появятся ТУ на газ, сроки подключения и особые требования по узлу учёта или дымоходу?",
-      placeholder: "Например: ТУ подали, обещают в январе, котёл оставляем 24 кВт",
-      cap: "Сам монтаж газа ведёт профильная организация по выданным ТУ.",
-      svg: `<svg viewBox="0 0 360 155" aria-label="Схема ввода газа в котельную">
-        <rect x="24" y="54" width="84" height="48" rx="8" class="s-box"/>
-        <text x="66" y="82" text-anchor="middle" class="s-txt">Газ с улицы</text>
-        <path d="M 108 78 L 194 78" class="s-meas" stroke-width="2.6"/>
-        <rect x="194" y="24" width="142" height="106" class="s-room"/>
-        <text x="265" y="44" text-anchor="middle" class="s-bold">Котельная 1.5</text>
-        <rect x="212" y="58" width="50" height="52" rx="4" class="s-acc-box"/>
-        <text x="237" y="88" text-anchor="middle" class="s-acc-tx">Котёл</text>
-        <rect x="274" y="64" width="44" height="40" rx="4" class="s-box"/>
-        <text x="296" y="88" text-anchor="middle" class="s-mut">Учёт</text>
-      </svg>`
-    },
-    {
-      id: "q_boiler",
-      group: "Вопросы по стройке",
-      badge: "Котельная 1.5",
-      urgent: false,
-      title: "Источник воды, фото и расстановка в котельной 1.5",
-      desc: "Нужны актуальные фото котельной сейчас и итоговый план, что и где ставится. Плюс уточнить: вода будет из скважины или центральная (нужен ли бак и фильтры вдоль северной стены) и подходит ли сдвиг бойлера от стояка D110 (26 на 23 см от стен в северо-восточном углу)?",
-      placeholder: "Например: центральный водопровод, бак не нужен, сдвиг бойлера подходит, фото пришлю в чат",
-      cap: "План котельной 369 на 150 см: фильтры по верхней стене, бойлер сдвинут от выпуска D110.",
-      svg: `<svg viewBox="0 0 360 175" aria-label="План котельной 1.5 со смещением бойлера">
-        <rect x="30" y="24" width="300" height="122" class="s-room"/>
-        <text x="90" y="44" class="s-bold">Котельная 1.5</text>
-        <rect x="44" y="56" width="156" height="24" rx="4" class="s-box"/>
-        <text x="122" y="72" text-anchor="middle" class="s-txt">Фильтры и коллектор</text>
-        <rect x="216" y="38" width="44" height="44" rx="22" class="s-acc-box"/>
-        <text x="238" y="64" text-anchor="middle" class="s-acc-tx">Бойлер</text>
-        <circle cx="304" cy="48" r="14" class="s-box" stroke="#F2F3F5"/>
-        <text x="304" y="52" text-anchor="middle" class="s-bold">D110</text>
-        <circle cx="306" cy="126" r="12" class="s-box" stroke="#F2F3F5"/>
-        <text x="284" y="130" text-anchor="end" class="s-txt">Ввод воды 32</text>
-        <text x="180" y="164" text-anchor="middle" class="s-mut">369 x 150 см</text>
-      </svg>`
-    },
-    {
-      id: "q_vent",
-      group: "Вопросы по стройке",
-      badge: "Вентиляция и потолки",
-      urgent: false,
-      title: "Отметки вентиляции и высота натяжных потолков",
-      desc: "Вентиляцию и кондиционирование делает отдельный подрядчик. Когда появятся его трассы и контакт, чтобы проверить пересечения воздуховодов с монолитными ригелями (низ ригеля 240 см от чистого пола) и утвердить высоту натяжных потолков?",
-      placeholder: "Например: контакт пришлю в пятницу, воздуховоды 125 мм, потолки опускаем до 272 см",
-      cap: "Воздуховоды не должны конфликтовать с ригелями и точками света в проекте.",
-      svg: `<svg viewBox="0 0 360 165" aria-label="Разрез перекрытия, ригеля и натяжного потолка">
-        <rect x="20" y="16" width="320" height="22" class="s-slab"/>
-        <text x="180" y="31" text-anchor="middle" class="s-txt">Плита перекрытия</text>
-        <rect x="135" y="38" width="90" height="52" class="s-wall"/>
-        <text x="180" y="68" text-anchor="middle" class="s-bold">Ригель</text>
-        <rect x="46" y="44" width="66" height="28" rx="6" class="s-box"/>
-        <text x="79" y="62" text-anchor="middle" class="s-txt">Короб</text>
-        <line x1="20" y1="98" x2="340" y2="98" class="s-meas" stroke-dasharray="6 4"/>
-        <text x="286" y="116" text-anchor="middle" class="s-acc-tx">Натяжной потолок</text>
-        <text x="180" y="146" text-anchor="middle" class="s-mut">Низ ригеля 240 см от чистого пола 1 этажа</text>
-      </svg>`
-    },
-    {
-      id: "q_pilon",
-      group: "Вопросы по стройке",
-      badge: "Планировка 1 этажа",
-      urgent: false,
-      title: "Простенок 60 на 15 см между кухней и гостиной",
-      desc: "Ранее обсуждалось, что этого простенка на границе кухни 1.3 и гостиной 1.2 скорее всего не будет. Нужно окончательное решение: оставляем проход полностью открытым или выкладываем пилон 60 на 15 см?",
-      placeholder: "Например: простенок не возводим, оставляем единый открытый проход",
-      cap: "От этого зависит раскладка плитки, примыкание кухни и трасса электрики.",
-      svg: `<svg viewBox="0 0 360 165" aria-label="Фрагмент плана между кухней и гостиной">
-        <rect x="24" y="24" width="160" height="116" class="s-room"/>
-        <text x="104" y="86" text-anchor="middle" class="s-txt">1.2 Гостиная</text>
-        <rect x="184" y="24" width="152" height="116" class="s-room"/>
-        <text x="260" y="86" text-anchor="middle" class="s-txt">1.3 Кухня</text>
-        <rect x="176" y="44" width="16" height="48" class="s-acc-box" stroke-dasharray="3 2"/>
-        <text x="184" y="16" text-anchor="middle" class="s-acc-tx">Пилон 60 x 15 см?</text>
-      </svg>`
-    },
-    {
-      id: "q_boiler_server",
-      group: "Вопросы по стройке",
-      badge: "Котельная 1.5",
-      urgent: false,
-      title: "Серверный щиток и оборудование под ним в котельной 1.5",
-      desc: "Справа после окна в 30 см от потолка заложен настенный серверный шкаф глубиной 40–50 см (от газового котла не ближе 50 см). Что именно ставим под ним (щит, ИБП, стабилизатор или часть водоподготовки) и нужна ли отдельная неотключаемая линия питания с ИБП?",
-      placeholder: "Например: под шкафом ставим ИБП и стабилизатор, ведём отдельную неотключаемую линию",
-      cap: "Вид на стену котельной справа после окна: отступ 30 см от потолка и место под шкафом.",
-      svg: `<svg viewBox="0 0 360 185" aria-label="Схема стены котельной с серверным щитком">
-        <defs>
-          <marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
-          </marker>
-        </defs>
-        <rect x="24" y="16" width="312" height="18" class="s-slab"/>
-        <text x="180" y="29" text-anchor="middle" class="s-mut">Потолок котельной 1.5</text>
-        <rect x="24" y="34" width="312" height="126" class="s-room"/>
-        <rect x="38" y="54" width="68" height="62" class="s-win"/>
-        <text x="72" y="89" text-anchor="middle" class="s-txt">Окно</text>
-        <line x1="184" y1="36" x2="184" y2="56" class="s-meas" marker-start="url(#a6)" marker-end="url(#a6)"/>
-        <text x="176" y="49" text-anchor="end" class="s-acc-tx">30 см</text>
-        <rect x="138" y="58" width="136" height="44" rx="4" class="s-box"/>
-        <text x="206" y="77" text-anchor="middle" class="s-bold">Серверный шкаф</text>
-        <text x="206" y="92" text-anchor="middle" class="s-mut">глубина 40–50 см</text>
-        <rect x="138" y="110" width="136" height="42" rx="4" class="s-acc-box" stroke-dasharray="4 3"/>
-        <text x="206" y="129" text-anchor="middle" class="s-acc-tx">Что ставим под ним?</text>
-        <text x="206" y="143" text-anchor="middle" class="s-mut">щит, ИБП, фильтры</text>
-        <path d="M 326 80 L 278 80" class="s-meas"/>
-        <text x="303" y="71" text-anchor="middle" class="s-mut">Питание</text>
-        <text x="180" y="176" text-anchor="middle" class="s-mut">От газового котла не ближе 50 см</text>
-      </svg>`
-    },
-    {
-      id: "q_boiler_ufh_wm",
-      group: "Вопросы по стройке",
-      badge: "Срочно до электрики",
-      urgent: true,
-      title: "Коллектор тёплого пола и перенос стиральной машины в 1.5",
-      desc: "Стиральную машину и корзину для белья переносим из санузла 1.6 в котельную 1.5 слева от входа (с запасом под колонну с сушильной машиной). Коллекторный шкаф тёплого пола предварительно перенесён на правую стену до окна. Подходит ли это место, и передаём ли электрику перенос розетки стиральной машины и датчика протечки из 1.6 в 1.5?",
-      placeholder: "Например: место коллектора подходит, перенос розетки и датчика передаём электрику",
-      cap: "План котельной 1.5: слева стиральная машина и корзина, по стене до окна коллектор тёплого пола.",
-      svg: `<svg viewBox="0 0 360 185" aria-label="План котельной 1.5 с коллектором и стиральной машиной">
-        <text x="180" y="16" text-anchor="middle" class="s-bold">Котельная 1.5 (вид сверху)</text>
-        <rect x="24" y="26" width="312" height="126" class="s-room"/>
-        <line x1="24" y1="84" x2="24" y2="124" stroke="#0D0E10" stroke-width="5"/>
-        <line x1="24" y1="84" x2="50" y2="84" class="s-mono-dim"/>
-        <text x="34" y="108" class="s-mut">Вход</text>
-        <rect x="38" y="34" width="66" height="42" rx="4" class="s-box"/>
-        <text x="71" y="52" text-anchor="middle" class="s-txt">Стиралка</text>
-        <text x="71" y="66" text-anchor="middle" class="s-mut">и корзина</text>
-        <rect x="114" y="34" width="84" height="28" rx="4" class="s-box"/>
-        <text x="156" y="52" text-anchor="middle" class="s-mut">Водоподг.</text>
-        <rect x="268" y="34" width="56" height="36" rx="4" class="s-box"/>
-        <text x="296" y="56" text-anchor="middle" class="s-txt">Котёл</text>
-        <rect x="66" y="126" width="102" height="20" rx="4" class="s-acc-box"/>
-        <text x="117" y="140" text-anchor="middle" class="s-acc-tx">Коллектор ТП</text>
-        <line x1="184" y1="152" x2="244" y2="152" stroke="#E5E7EB" stroke-width="4"/>
-        <text x="214" y="170" text-anchor="middle" class="s-mut">Окно</text>
-        <rect x="256" y="118" width="68" height="28" rx="4" class="s-box"/>
-        <text x="290" y="131" text-anchor="middle" class="s-txt">Сервер</text>
-        <text x="290" y="142" text-anchor="middle" class="s-mut">шкаф</text>
-      </svg>`
-    },
-    {
-      id: "q_boiler_window",
-      group: "Вопросы по стройке",
-      badge: "Котельная и газ",
-      urgent: false,
-      title: "Окно в котельной 1.5 и требования газовой службы",
-      desc: "В котельной уже установлен обычный двухкамерный стеклопакет. По нормам для газовых котельных иногда требуют легкосбрасываемую конструкцию или одинарное остекление. Как газовая служба обычно принимает такие окна в этом районе - подойдёт текущий стеклопакет или потребуется замена?",
-      placeholder: "Например: местная газовая служба принимает обычные окна, либо придётся менять пакет",
-      cap: "В котельной сейчас стоит стандартный двухкамерный стеклопакет с аргоном.",
-      svg: `<svg viewBox="0 0 360 175" aria-label="Схема окна в котельной 1.5">
-        <rect x="24" y="20" width="312" height="122" class="s-wall"/>
-        <rect x="86" y="36" width="108" height="90" class="s-win"/>
-        <line x1="100" y1="44" x2="100" y2="118" class="s-dash"/>
-        <line x1="140" y1="44" x2="140" y2="118" class="s-dash"/>
-        <line x1="180" y1="44" x2="180" y2="118" class="s-dash"/>
-        <text x="140" y="76" text-anchor="middle" class="s-bold">Окно</text>
-        <text x="140" y="92" text-anchor="middle" class="s-mut">2 камеры</text>
-        <text x="140" y="106" text-anchor="middle" class="s-mut">аргон</text>
-        <rect x="210" y="54" width="110" height="54" rx="6" class="s-acc-box"/>
-        <text x="265" y="77" text-anchor="middle" class="s-acc-tx">Примут без</text>
-        <text x="265" y="93" text-anchor="middle" class="s-acc-tx">замены?</text>
-        <text x="180" y="162" text-anchor="middle" class="s-mut">Проверка требований газовой службы для котельной 1.5</text>
-      </svg>`
-    },
-    {
       id: "q_bath2_floor_mixer",
-      group: "Вопросы по стройке",
+      group: "Срочно до стяжки и коробов",
       badge: "Срочно до стяжки 2 эт.",
       urgent: true,
       title: "Смеситель для ванны-чаши в 2.6: напольный или настенный",
@@ -881,7 +534,7 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <text x="274" y="101" text-anchor="middle" class="s-mut">Стяжка 70 мм</text>
         <rect x="148" y="82" width="60" height="56" rx="4" class="s-acc-box"/>
         <text x="178" y="106" text-anchor="middle" class="s-acc-tx">Бокс</text>
-        <text x="178" y="121" text-anchor="middle" class="s-mut">50–80 мм</text>
+        <text x="178" y="121" text-anchor="middle" class="s-mut">50-80 мм</text>
         <rect x="173" y="28" width="10" height="54" rx="3" class="s-box"/>
         <path d="M 178 32 H 196 V 40" class="s-mono"/>
         <text x="150" y="42" text-anchor="end" class="s-txt">Стойка</text>
@@ -892,7 +545,7 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
     },
     {
       id: "q_bath2_installations",
-      group: "Вопросы по стройке",
+      group: "Срочно до стяжки и коробов",
       badge: "До монтажа коробов",
       urgent: true,
       title: "Локальные короба 200-250 мм за инсталляциями и ПС в 1.6",
@@ -925,95 +578,379 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
       </svg>`
     },
     {
-      id: "q_stair_steps",
-      group: "Вопросы по стройке",
-      badge: "Лестница H=3210",
-      urgent: false,
-      title: "Лестница при высоте 3210 мм: 18 или 19 ступеней и ограждение",
-      desc: "Замер 12 см под окнами 2 этажа зафиксировал точный перепад 3210 мм. Выбираем 18 подъёмов (178 на 280 мм, строго в проёме 3260 мм) или 19 подъёмов (169 на 280 мм, шаг мягче, но первая ступень выступает в холл на 26 см)? И удалось ли согласовать отказ от глухой стенки между маршами в пользу открытого ограждения?",
-      placeholder: "Например: оставляем 18 подъёмов строго в проёме, заказчики согласны на открытое ограждение",
-      cap: "Сравнение 18 подъёмов (в габарите проёма) и 19 подъёмов (выход 1-й ступени на 26 см в холл).",
-      svg: `<svg viewBox="0 0 360 165" aria-label="Сравнение вариантов лестницы на 18 и 19 ступеней">
+      id: "q_robot",
+      group: "Срочно до стяжки и коробов",
+      badge: "Срочно до стяжки",
+      urgent: true,
+      title: "Станция робота-пылесоса ROBOT14 под лестницей",
+      desc: "Заказчица утвердила станцию робота-пылесоса внутри закрытого склада STAIR_STOR под лестницей (перенесена в дальний угол к розетке E67). Нужно подтвердить до заливки стяжки: реально ли провести туда слив 32-40 мм и холодную воду от с/у 1.6 или котельной 1.5 через бетонную ленту, и нужен ли тёплый пол внутри склада?",
+      placeholder: "Например: слив 32 мм и ХВС через гильзу к с/у 1.6 заложим, ТП в складе не нужен",
+      cap: "Маршрут воды и слива из-под лестницы 1.4 в с/у 1.6 или котельную 1.5 через бетонную ленту.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема трассы робота-пылесоса под лестницей">
+        <rect x="24" y="24" width="136" height="126" class="s-hall"/>
+        <text x="92" y="44" text-anchor="middle" class="s-txt">Холл 1.4 и склад</text>
+        <rect x="38" y="66" width="64" height="52" class="s-acc-box"/>
+        <text x="70" y="88" text-anchor="middle" class="s-acc-tx">ROBOT14</text>
+        <text x="70" y="102" text-anchor="middle" class="s-mut">у E67</text>
+        <rect x="160" y="24" width="22" height="126" class="s-wall"/>
+        <text x="171" y="142" text-anchor="middle" class="s-mut">Лента</text>
+        <rect x="182" y="24" width="154" height="126" class="s-room"/>
+        <text x="259" y="44" text-anchor="middle" class="s-txt">Санузел 1.6 или 1.5</text>
+        <circle cx="290" cy="92" r="18" class="s-box"/>
+        <text x="290" y="96" text-anchor="middle" class="s-txt">D110</text>
+        <path d="M 102 86 L 272 86" class="s-meas"/>
+        <path d="M 102 98 L 272 98" class="s-mono"/>
+        <text x="226" y="76" text-anchor="middle" class="s-mut">Вода и слив 32-40</text>
+      </svg>`
+    },
+    {
+      id: "q_tp_sensors",
+      group: "Срочно до стяжки и коробов",
+      badge: "Срочно до стяжки",
+      urgent: true,
+      title: "Датчики тёплого пола: число зон и точки вывода",
+      desc: "На объекте подтвердили, что видимые термостаты на стенах будут (их ставит электрик). Нужно назвать точное число отдельных зон на 1 и 2 этажах, а также точки вывода гофр 16 мм в стяжку и подрозетников термостатов.",
+      placeholder: "Например: 5 зон на 1 этаже, 4 зоны на 2 этаже, подрозетники у входов в комнаты на 150 см",
+      cap: "От гофры зависит укладка труб тёплого пола и штробление под термостаты.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема датчика тёплого пола в стяжке">
+        <rect x="28" y="24" width="24" height="106" class="s-wall"/>
+        <rect x="52" y="114" width="284" height="36" class="s-slab"/>
+        <rect x="52" y="90" width="284" height="24" class="s-room"/>
+        <text x="210" y="106" text-anchor="middle" class="s-txt">Стяжка с тёплым полом</text>
+        <circle cx="130" cy="102" r="4" fill="#8E949E"/>
+        <circle cx="170" cy="102" r="4" fill="#8E949E"/>
+        <circle cx="250" cy="102" r="4" fill="#8E949E"/>
+        <rect x="32" y="42" width="16" height="24" rx="3" class="s-acc-box"/>
+        <text x="62" y="58" class="s-bold">Термостат</text>
+        <path d="M 40 66 L 40 102 L 150 102" class="s-meas" stroke-width="2.2"/>
+        <text x="150" y="80" text-anchor="middle" class="s-acc-tx">Гофра 16 мм с датчиком</text>
+      </svg>`
+    },
+    {
+      id: "q_boiler_ufh_wm",
+      group: "Срочно до стяжки и коробов",
+      badge: "Срочно до стяжки",
+      urgent: true,
+      title: "Место коллектора тёплого пола в котельной 1.5",
+      desc: "Перенос стиральной машины, корзины и розеток из с/у 1.6 в котельную 1.5 уже внесён в чертежи v3.5. Осталось подтвердить точное место коллекторного шкафа тёплого пола: подходит ли южная стена до окна или ставим в другое место?",
+      placeholder: "Например: коллектор ставим на южной стене до окна, как на схеме",
+      cap: "План котельной 1.5: стиральная машина слева уже учтена, нужно подтвердить только место коллектора ТП.",
+      svg: `<svg viewBox="0 0 360 185" aria-label="План котельной 1.5 с коллектором и стиральной машиной">
+        <text x="180" y="16" text-anchor="middle" class="s-bold">Котельная 1.5 (вид сверху)</text>
+        <rect x="24" y="26" width="312" height="126" class="s-room"/>
+        <line x1="24" y1="84" x2="24" y2="124" stroke="#0D0E10" stroke-width="5"/>
+        <line x1="24" y1="84" x2="50" y2="84" class="s-mono-dim"/>
+        <text x="34" y="108" class="s-mut">Вход</text>
+        <rect x="38" y="34" width="66" height="42" rx="4" class="s-box"/>
+        <text x="71" y="52" text-anchor="middle" class="s-txt">Стиралка</text>
+        <text x="71" y="66" text-anchor="middle" class="s-mut">в v3.5</text>
+        <rect x="114" y="34" width="84" height="28" rx="4" class="s-box"/>
+        <text x="156" y="52" text-anchor="middle" class="s-mut">Водоподг.</text>
+        <rect x="268" y="34" width="56" height="36" rx="4" class="s-box"/>
+        <text x="296" y="56" text-anchor="middle" class="s-txt">Котёл</text>
+        <rect x="66" y="126" width="102" height="20" rx="4" class="s-acc-box"/>
+        <text x="117" y="140" text-anchor="middle" class="s-acc-tx">Коллектор ТП?</text>
+        <line x1="184" y1="152" x2="244" y2="152" stroke="#E5E7EB" stroke-width="4"/>
+        <text x="214" y="170" text-anchor="middle" class="s-mut">Окно</text>
+        <rect x="256" y="118" width="68" height="28" rx="4" class="s-box"/>
+        <text x="290" y="131" text-anchor="middle" class="s-txt">SRV15</text>
+        <text x="290" y="142" text-anchor="middle" class="s-mut">сервер</text>
+      </svg>`
+    },
+    {
+      id: "q_stair_frame",
+      group: "Срочно до стяжки и коробов",
+      badge: "Лестница КМД (до резки)",
+      urgent: true,
+      title: "Лестница H=3210 до резки металла и дверь D_ST2",
+      desc: "База уже принята: 18 подъёмов 178,3 x 280 мм строго в проёме, выпущен рабочий КМД (Проект_лестницы_для_Умара.pdf, вкладка Лестница в пульте). Нужно подтвердить с Умаром три пункта: 1) прямой косоур 120x60x4 с кобылками 40x40x4 вместо ломаного 100x60x4, 2) зону без ТП под опоры на старте (x=3080..3560), 3) идею раздвижной двери на 2 этаже вместо распашной D_ST2 (откат на север вдоль проёма).",
+      placeholder: "Например: прямой косоур берём, зону без ТП на старте оставляем, раздвижную дверь на 2 этаже обсудим с заказчицей",
+      cap: "Вверху 2 варианта косоура, внизу схема отката раздвижной двери на 2 этаже вдоль проёма.",
+      svg: `<svg viewBox="0 0 360 190" aria-label="Схема косоура и раздвижной двери лестницы 2 этажа">
         <defs>
           <marker id="a10" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
           </marker>
         </defs>
-        <rect x="20" y="16" width="218" height="58" rx="6" class="s-room"/>
-        <text x="129" y="34" text-anchor="middle" class="s-bold">18 подъёмов (178 x 280 мм)</text>
-        <line x1="36" y1="54" x2="222" y2="54" class="s-mono"/>
-        <text x="129" y="67" text-anchor="middle" class="s-mut">Строго в проёме 3260 мм</text>
-        <rect x="20" y="92" width="218" height="58" rx="6" class="s-room"/>
-        <text x="129" y="110" text-anchor="middle" class="s-bold">19 подъёмов (169 x 280 мм)</text>
-        <line x1="36" y1="130" x2="238" y2="130" class="s-mono-dim"/>
-        <rect x="238" y="92" width="54" height="58" rx="6" class="s-acc-box" stroke-dasharray="4 3"/>
-        <line x1="240" y1="130" x2="290" y2="130" class="s-meas" marker-start="url(#a10)" marker-end="url(#a10)"/>
-        <text x="265" y="115" text-anchor="middle" class="s-acc-tx">+26 см</text>
-        <text x="265" y="144" text-anchor="middle" class="s-mut">в холл</text>
-        <text x="320" y="84" text-anchor="middle" class="s-mut">Край</text>
-        <text x="320" y="97" text-anchor="middle" class="s-mut">проёма</text>
-        <line x1="238" y1="14" x2="238" y2="152" class="s-dash"/>
+        <rect x="18" y="14" width="156" height="72" rx="6" class="s-room"/>
+        <text x="96" y="31" text-anchor="middle" class="s-bold">Прямой косоур (КМД)</text>
+        <line x1="34" y1="74" x2="156" y2="38" stroke="#4ADE80" stroke-width="4"/>
+        <path d="M 60 66 V 56 H 80 M 86 58 V 48 H 106 M 112 51 V 41 H 132" class="s-mono"/>
+        <text x="96" y="81" text-anchor="middle" class="s-mut">120x60x4 + кобылки 40x40x4</text>
+        <rect x="186" y="14" width="156" height="72" rx="6" class="s-room"/>
+        <text x="264" y="31" text-anchor="middle" class="s-txt">Альтернатива</text>
+        <path d="M 206 74 V 64 H 230 V 54 H 254 V 44 H 278 V 36" class="s-mono-dim"/>
+        <text x="264" y="81" text-anchor="middle" class="s-mut">Ломаный 100x60x4</text>
+        <rect x="18" y="100" width="324" height="82" rx="6" class="s-hall"/>
+        <text x="180" y="116" text-anchor="middle" class="s-bold">Идея: раздвижная D_ST2 на 2 этаже</text>
+        <line x1="198" y1="128" x2="108" y2="128" class="s-meas" marker-end="url(#a10)"/>
+        <rect x="34" y="136" width="110" height="36" rx="4" class="s-box"/>
+        <text x="89" y="158" text-anchor="middle" class="s-mut">Триплекс (1125 мм)</text>
+        <rect x="150" y="136" width="110" height="36" rx="4" class="s-acc-box"/>
+        <text x="205" y="158" text-anchor="middle" class="s-acc-tx">Створка (1050 мм)</text>
+        <text x="302" y="150" text-anchor="middle" class="s-mut">Холл 2.7</text>
+        <text x="302" y="163" text-anchor="middle" class="s-mut">В33 не задет</text>
       </svg>`
     },
     {
-      id: "q_plot_zones",
-      group: "Вопросы по стройке",
-      badge: "Участок и закладные",
-      urgent: false,
-      title: "Постройки на участке и уличные закладные",
-      desc: "В прошлый раз разговор про участок прервался. Какие постройки и зоны планируются на участке (баня, бассейн, беседка, мангал, костровая, навес под коляски и велосипеды), чтобы заранее заложить под них воду, канализацию и кабели из дома?",
-      placeholder: "Например: баня в дальнем углу и мангальная зона, выводим под них воду и кабель 3x2,5",
-      cap: "Предварительные зоны участка для закладных труб и кабелей до благоустройства.",
-      svg: `<svg viewBox="0 0 360 165" aria-label="Схема зон участка и закладных">
-        <defs>
-          <marker id="a11" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
-          </marker>
-        </defs>
-        <rect x="20" y="16" width="320" height="132" rx="8" class="s-room"/>
-        <rect x="134" y="54" width="88" height="60" rx="4" class="s-hall"/>
-        <text x="178" y="82" text-anchor="middle" class="s-bold">Дом</text>
-        <text x="178" y="96" text-anchor="middle" class="s-mut">ввод и щит</text>
-        <rect x="34" y="30" width="76" height="44" rx="5" class="s-box" stroke-dasharray="4 3"/>
-        <text x="72" y="56" text-anchor="middle" class="s-txt">Баня</text>
-        <rect x="250" y="30" width="76" height="44" rx="5" class="s-box" stroke-dasharray="4 3"/>
-        <text x="288" y="56" text-anchor="middle" class="s-txt">Навес</text>
-        <rect x="34" y="94" width="76" height="40" rx="5" class="s-box" stroke-dasharray="4 3"/>
-        <text x="72" y="118" text-anchor="middle" class="s-txt">Беседка</text>
-        <rect x="250" y="94" width="76" height="40" rx="5" class="s-box" stroke-dasharray="4 3"/>
-        <text x="288" y="118" text-anchor="middle" class="s-txt">Мангал</text>
-        <path d="M 134 72 L 112 56" class="s-meas" marker-end="url(#a11)"/>
-        <path d="M 222 72 L 248 56" class="s-meas" marker-end="url(#a11)"/>
-        <path d="M 134 98 L 112 112" class="s-meas" marker-end="url(#a11)"/>
-        <path d="M 222 98 L 248 112" class="s-meas" marker-end="url(#a11)"/>
+      id: "q_dimmers_rp",
+      group: "Электрика и щит (Умару и Владу)",
+      badge: "Срочно Владу",
+      urgent: true,
+      title: "Диммеры сцен в гостиной 1.2 и контроль лимита 15 кВт",
+      desc: "Нужно согласовать с Владом две вещи: 1) схему диммирования и сцен «Кино» и «Отдых» в гостиной 1.2 (диммируемые драйверы + глубокие подрозетники с нулём либо звёздная разводка к реле в ЩР-1), 2) ввод 3x25 А и реле приоритета на ПММ (К3), СМ (К14) и улицу (К17). Также предупредить, что электрокаменка бани, подогрев бассейна и мощная зарядка EV потребуют либо ограничения нагрузки, либо увеличения мощности выше 15 кВт.",
+      placeholder: "Например: ведём звёздной разводкой к реле в ЩР-1, реле приоритета на К3/К14/К17 Влад принял",
+      cap: "Две схемы сцен 1.2 и балансировка 3 фаз при вводе 15 кВт (L1=24,1 А, L2=24,0 А, L3=24,5 А).",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема диммеров сцен 1.2 и реле приоритета в ЩР-1">
+        <rect x="20" y="20" width="144" height="134" rx="8" class="s-room"/>
+        <text x="92" y="38" text-anchor="middle" class="s-bold">Сцены 1.2</text>
+        <rect x="34" y="48" width="116" height="38" rx="5" class="s-acc-box"/>
+        <text x="92" y="65" text-anchor="middle" class="s-acc-tx">Вариант 1</text>
+        <text x="92" y="79" text-anchor="middle" class="s-mut">Ноль + глубокий подр.</text>
+        <rect x="34" y="96" width="116" height="38" rx="5" class="s-box"/>
+        <text x="92" y="113" text-anchor="middle" class="s-txt">Вариант 2</text>
+        <text x="92" y="127" text-anchor="middle" class="s-mut">Звезда к реле в ЩР-1</text>
+        <rect x="184" y="20" width="156" height="134" rx="8" class="s-room"/>
+        <text x="262" y="38" text-anchor="middle" class="s-bold">Лимит 15 кВт (3x25 А)</text>
+        <rect x="198" y="50" width="128" height="24" rx="4" class="s-box"/>
+        <text x="262" y="66" text-anchor="middle" class="s-txt">L1: 24,1 А  L2: 24,0 А</text>
+        <rect x="198" y="80" width="128" height="24" rx="4" class="s-box"/>
+        <text x="262" y="96" text-anchor="middle" class="s-txt">L3: 24,5 А</text>
+        <rect x="198" y="112" width="128" height="28" rx="4" class="s-acc-box"/>
+        <text x="262" y="130" text-anchor="middle" class="s-acc-tx">РП: К3, К14, К17</text>
       </svg>`
     },
     {
-      id: "q_visuals_feedback",
-      group: "Вопросы по стройке",
-      badge: "Обратная связь",
+      id: "q_kzto",
+      group: "Электрика и щит (Умару и Владу)",
+      badge: "Срочно до электрики",
+      urgent: true,
+      title: "Питание конвекторов 24 В на 1 этаже",
+      desc: "На 1 этаже 10 внутрипольных конвекторов с вентиляторами 24 В. В чертежи электрику уже добавили отдельную группу с блоком питания в щите, проводами в полу и тремя термостатами. Нужно подтвердить, что электрик взял это в работу и согласовал места термостатов.",
+      placeholder: "Например: электрик принял в работу, места 3 термостатов подходят",
+      cap: "Термостаты заложены в гостевой 1.1, общей зоне кухни-гостиной и котельной 1.5.",
+      svg: `<svg viewBox="0 0 360 165" aria-label="Схема питания 10 конвекторов 24 В">
+        <rect x="24" y="46" width="84" height="72" rx="8" class="s-acc-box"/>
+        <text x="66" y="78" text-anchor="middle" class="s-bold">Щит 1.4</text>
+        <text x="66" y="94" text-anchor="middle" class="s-acc-tx">БП 24 В</text>
+        <path d="M 108 68 L 210 44" class="s-meas"/>
+        <path d="M 108 82 L 210 82" class="s-meas"/>
+        <path d="M 108 96 L 210 120" class="s-meas"/>
+        <rect x="210" y="26" width="126" height="32" rx="6" class="s-room"/>
+        <text x="273" y="46" text-anchor="middle" class="s-txt">3 термостата</text>
+        <rect x="210" y="66" width="126" height="32" rx="6" class="s-room"/>
+        <text x="273" y="86" text-anchor="middle" class="s-txt">Линия 24 В + PE</text>
+        <rect x="210" y="106" width="126" height="32" rx="6" class="s-room"/>
+        <text x="273" y="126" text-anchor="middle" class="s-txt">Шина к 10 приборам</text>
+      </svg>`
+    },
+    {
+      id: "q_ev",
+      group: "Электрика и щит (Умару и Владу)",
+      badge: "Срочно до стяжки",
+      urgent: true,
+      title: "Зарядка электромобиля под будущим навесом (E128)",
+      desc: "Ввод в дом сейчас 15 кВт, 3 фазы. Какую закладную трубу ПНД (E128) и кабель вести от щита в холле к стене крыльца до заливки стяжки (например, 5 на 4 или 5 на 6 мм2 с балансировкой нагрузки), и планирует ли заказчик позже докупать мощность?",
+      placeholder: "Например: закладываем ПНД 32 и кабель 5x6 с запасом, мощность докупать пока не планируют",
+      cap: "Закладную E128 нужно вывести до заливки пола в прихожей и устройства отмостки.",
+      svg: `<svg viewBox="0 0 360 165" aria-label="Схема закладной зарядки электромобиля">
+        <rect x="24" y="28" width="120" height="108" class="s-room"/>
+        <text x="84" y="48" text-anchor="middle" class="s-txt">Холл 1.4</text>
+        <rect x="44" y="64" width="36" height="44" class="s-box"/>
+        <text x="62" y="90" text-anchor="middle" class="s-txt">Щит</text>
+        <rect x="144" y="28" width="16" height="108" class="s-wall"/>
+        <rect x="160" y="28" width="176" height="108" fill="#15171A" stroke="#7D8490" stroke-dasharray="4 3"/>
+        <text x="248" y="48" text-anchor="middle" class="s-txt">Навес и парковка</text>
+        <path d="M 80 94 L 174 94" class="s-meas" stroke-width="2.6"/>
+        <rect x="174" y="68" width="34" height="44" rx="4" class="s-acc-box"/>
+        <text x="191" y="94" text-anchor="middle" class="s-acc-tx">EV</text>
+        <text x="122" y="114" class="s-acc-tx">ПНД E128</text>
+        <rect x="234" y="70" width="76" height="40" rx="8" class="s-box"/>
+        <text x="272" y="94" text-anchor="middle" class="s-mut">Авто</text>
+      </svg>`
+    },
+    {
+      id: "q_sill_sockets",
+      group: "Электрика и щит (Умару и Владу)",
+      badge: "Электрика",
       urgent: false,
-      title: "Отзыв по картинкам, правки брифа и контакт для отправки",
-      desc: "Какие комментарии дала заказчица по отправленным визуализациям 1 и 2 этажей, какие правки внести в сайт-бриф (v10 с новой лестницей) и когда можно получить прямой контакт для его отправки?",
-      placeholder: "Например: по 1 этажу всё нравится, в спальне убрать столик, в брифе поправить подпись",
-      cap: "Все замечания собираем вместе и обновляем чертежи, картинки и бриф одним пакетом.",
-      svg: `<svg viewBox="0 0 360 155" aria-label="Схема сбора правок по картинкам и брифу">
+      title: "Розетки в оконных откосах",
+      desc: "Ранее договорились уточнить прямо по месту на объекте, на каких окнах кроме окна ОК-10 над входом в спальне 2.3 нужны розетки в откосах (под гирлянды, роутер или шторы). Какие окна берём?",
+      placeholder: "Например: гостиная окно 1 и спальня 2.3 над входом, в остальных не ставим",
+      cap: "Для гирлянд, моторизованных штор или декоративной подсветки на подоконнике.",
+      svg: `<svg viewBox="0 0 360 165" aria-label="Схема розетки в откосе окна">
+        <rect x="52" y="20" width="264" height="125" class="s-wall"/>
+        <rect x="84" y="34" width="200" height="96" class="s-win"/>
+        <rect x="84" y="122" width="200" height="12" class="s-slab"/>
+        <line x1="184" y1="34" x2="184" y2="122" stroke="#8E949E" stroke-width="2"/>
+        <rect x="60" y="88" width="20" height="28" rx="4" class="s-acc-box"/>
+        <circle cx="70" cy="102" r="4" fill="#4ADE80"/>
+        <text x="184" y="80" text-anchor="middle" class="s-txt">Окно</text>
+        <text x="44" y="106" text-anchor="end" class="s-acc-tx">В откосе</text>
+      </svg>`
+    },
+    {
+      id: "q_elec_base",
+      group: "Электрика и щит (Умару и Владу)",
+      badge: "Электрика и слаботочка",
+      urgent: false,
+      title: "Базовые закладки электрики и слаботочки",
+      desc: "Датчики дыма на потолках уже подтвердили. Осталось подтвердить остальные 4 пункта, заложенные в чертежи электрику: 2 потолочные точки Wi-Fi, 4 уличные камеры по углам кровли, трубу ПНД к калитке и воротам (E129), мастер-выключатель света и воды у входа.",
+      placeholder: "Например: всё подходит, но вместо 4 камер оставляем 3",
+      cap: "Все 5 групп уже вынесены в комплект схем для электрика.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема пяти базовых закладок электрики">
+        <rect x="64" y="26" width="232" height="118" class="s-room"/>
+        <circle cx="64" cy="26" r="6" fill="#4ADE80"/>
+        <circle cx="296" cy="26" r="6" fill="#4ADE80"/>
+        <circle cx="64" cy="144" r="6" fill="#4ADE80"/>
+        <circle cx="296" cy="144" r="6" fill="#4ADE80"/>
+        <text x="180" y="18" text-anchor="middle" class="s-mut">4 камеры по углам свесов</text>
+        <rect x="122" y="48" width="116" height="24" rx="6" class="s-box"/>
+        <text x="180" y="64" text-anchor="middle" class="s-txt">Датчики дыма + Wi-Fi</text>
+        <rect x="104" y="88" width="152" height="26" rx="6" class="s-acc-box"/>
+        <text x="180" y="105" text-anchor="middle" class="s-acc-tx">Мастер-свет и кнопка воды</text>
+        <path d="M 296 86 L 348 86" class="s-meas"/>
+        <text x="324" y="76" text-anchor="middle" class="s-mut">E129</text>
+      </svg>`
+    },
+    {
+      id: "q_boiler_server",
+      group: "Котельная, газ, ОВиК и коробка",
+      badge: "Котельная 1.5",
+      urgent: false,
+      title: "Серверный шкаф SRV15 и оборудование под ним",
+      desc: "Справа после окна в 30 см от потолка заложен настенный серверный шкаф SRV15 глубиной 40-50 см (от газового котла не ближе 50 см). Что именно ставим под ним (щит, ИБП, стабилизатор или часть водоподготовки) и нужна ли отдельная неотключаемая линия питания с ИБП на розетку E78?",
+      placeholder: "Например: под шкафом ставим ИБП и стабилизатор, ведём отдельную неотключаемую линию на E78",
+      cap: "Вид на стену котельной справа после окна: отступ 30 см от потолка и место под шкафом SRV15.",
+      svg: `<svg viewBox="0 0 360 185" aria-label="Схема стены котельной с серверным щитком">
         <defs>
-          <marker id="a9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
           </marker>
         </defs>
-        <rect x="20" y="24" width="132" height="44" rx="8" class="s-box"/>
-        <text x="86" y="44" text-anchor="middle" class="s-txt">Картинки</text>
-        <text x="86" y="59" text-anchor="middle" class="s-mut">1 и 2 этажи</text>
-        <rect x="20" y="88" width="132" height="44" rx="8" class="s-box"/>
-        <text x="86" y="108" text-anchor="middle" class="s-txt">Проверка брифа</text>
-        <text x="86" y="123" text-anchor="middle" class="s-mut">до отправки</text>
-        <path d="M 152 46 L 198 68" class="s-meas" marker-end="url(#a9)"/>
-        <path d="M 152 110 L 198 88" class="s-meas" marker-end="url(#a9)"/>
-        <rect x="204" y="42" width="136" height="72" rx="10" class="s-acc-box"/>
-        <text x="272" y="74" text-anchor="middle" class="s-acc-tx">Единый пакет</text>
-        <text x="272" y="92" text-anchor="middle" class="s-txt">правок</text>
+        <rect x="24" y="16" width="312" height="18" class="s-slab"/>
+        <text x="180" y="29" text-anchor="middle" class="s-mut">Потолок котельной 1.5</text>
+        <rect x="24" y="34" width="312" height="126" class="s-room"/>
+        <rect x="38" y="54" width="68" height="62" class="s-win"/>
+        <text x="72" y="89" text-anchor="middle" class="s-txt">Окно</text>
+        <line x1="184" y1="36" x2="184" y2="56" class="s-meas" marker-start="url(#a6)" marker-end="url(#a6)"/>
+        <text x="176" y="49" text-anchor="end" class="s-acc-tx">30 см</text>
+        <rect x="138" y="58" width="136" height="44" rx="4" class="s-box"/>
+        <text x="206" y="77" text-anchor="middle" class="s-bold">Серверный шкаф</text>
+        <text x="206" y="92" text-anchor="middle" class="s-mut">глубина 40-50 см</text>
+        <rect x="138" y="110" width="136" height="42" rx="4" class="s-acc-box" stroke-dasharray="4 3"/>
+        <text x="206" y="129" text-anchor="middle" class="s-acc-tx">Что ставим под ним?</text>
+        <text x="206" y="143" text-anchor="middle" class="s-mut">щит, ИБП, фильтры</text>
+        <path d="M 326 80 L 278 80" class="s-meas"/>
+        <text x="303" y="71" text-anchor="middle" class="s-mut">E78</text>
+        <text x="180" y="176" text-anchor="middle" class="s-mut">От газового котла не ближе 50 см</text>
+      </svg>`
+    },
+    {
+      id: "q_boiler",
+      group: "Котельная, газ, ОВиК и коробка",
+      badge: "Котельная 1.5",
+      urgent: false,
+      title: "Источник воды, фото и сдвиг бойлера в котельной 1.5",
+      desc: "Нужны подробные актуальные фото котельной сейчас и итоговый план оборудования. Плюс уточнить: вода будет из скважины или центральная (нужен ли бак и фильтры вдоль северной стены) и подходит ли сдвиг бойлера от стояка D110 (26 на 23 см от стен в северо-восточном углу)?",
+      placeholder: "Например: центральный водопровод, бак не нужен, сдвиг бойлера подходит, фото пришлю в чат",
+      cap: "План котельной 369 на 150 см: фильтры по верхней стене, бойлер сдвинут от выпуска D110.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="План котельной 1.5 со смещением бойлера">
+        <rect x="30" y="24" width="300" height="122" class="s-room"/>
+        <text x="90" y="44" class="s-bold">Котельная 1.5</text>
+        <rect x="44" y="56" width="156" height="24" rx="4" class="s-box"/>
+        <text x="122" y="72" text-anchor="middle" class="s-txt">Фильтры и коллектор</text>
+        <rect x="216" y="38" width="44" height="44" rx="22" class="s-acc-box"/>
+        <text x="238" y="64" text-anchor="middle" class="s-acc-tx">Бойлер</text>
+        <circle cx="304" cy="48" r="14" class="s-box" stroke="#F2F3F5"/>
+        <text x="304" y="52" text-anchor="middle" class="s-bold">D110</text>
+        <circle cx="306" cy="126" r="12" class="s-box" stroke="#F2F3F5"/>
+        <text x="284" y="130" text-anchor="end" class="s-txt">Ввод воды 32</text>
+        <text x="180" y="164" text-anchor="middle" class="s-mut">369 x 150 см</text>
+      </svg>`
+    },
+    {
+      id: "q_gas",
+      group: "Котельная, газ, ОВиК и коробка",
+      badge: "Котельная и газ",
+      urgent: false,
+      title: "Технические условия на газ и сроки врезки",
+      desc: "Пока в проекте заложен настенный газовый котёл 24 кВт с закрытой камерой и бойлер на 150 л. Есть ли новости от заказчика: когда появятся ТУ на газ, сроки подключения и особые требования по узлу учёта или дымоходу?",
+      placeholder: "Например: ТУ подали, обещают в январе, котёл оставляем 24 кВт",
+      cap: "Сам монтаж газа ведёт профильная организация по выданным ТУ.",
+      svg: `<svg viewBox="0 0 360 155" aria-label="Схема ввода газа в котельную">
+        <rect x="24" y="54" width="84" height="48" rx="8" class="s-box"/>
+        <text x="66" y="82" text-anchor="middle" class="s-txt">Газ с улицы</text>
+        <path d="M 108 78 L 194 78" class="s-meas" stroke-width="2.6"/>
+        <rect x="194" y="24" width="142" height="106" class="s-room"/>
+        <text x="265" y="44" text-anchor="middle" class="s-bold">Котельная 1.5</text>
+        <rect x="212" y="58" width="50" height="52" rx="4" class="s-acc-box"/>
+        <text x="237" y="88" text-anchor="middle" class="s-acc-tx">Котёл</text>
+        <rect x="274" y="64" width="44" height="40" rx="4" class="s-box"/>
+        <text x="296" y="88" text-anchor="middle" class="s-mut">Учёт</text>
+      </svg>`
+    },
+    {
+      id: "q_boiler_window",
+      group: "Котельная, газ, ОВиК и коробка",
+      badge: "Котельная и газ",
+      urgent: false,
+      title: "Окно в котельной 1.5 и требования газовой службы",
+      desc: "В котельной уже установлен обычный двухкамерный стеклопакет. По нормам для газовых котельных иногда требуют легкосбрасываемую конструкцию или одинарное остекление. Как газовая служба обычно принимает такие окна в этом районе: подойдёт текущий стеклопакет или потребуется замена?",
+      placeholder: "Например: местная газовая служба принимает обычные окна, либо придётся менять пакет",
+      cap: "В котельной сейчас стоит стандартный двухкамерный стеклопакет с аргоном.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема окна в котельной 1.5">
+        <rect x="24" y="20" width="312" height="122" class="s-wall"/>
+        <rect x="86" y="36" width="108" height="90" class="s-win"/>
+        <line x1="100" y1="44" x2="100" y2="118" class="s-dash"/>
+        <line x1="140" y1="44" x2="140" y2="118" class="s-dash"/>
+        <line x1="180" y1="44" x2="180" y2="118" class="s-dash"/>
+        <text x="140" y="76" text-anchor="middle" class="s-bold">Окно</text>
+        <text x="140" y="92" text-anchor="middle" class="s-mut">2 камеры</text>
+        <text x="140" y="106" text-anchor="middle" class="s-mut">аргон</text>
+        <rect x="210" y="54" width="110" height="54" rx="6" class="s-acc-box"/>
+        <text x="265" y="77" text-anchor="middle" class="s-acc-tx">Примут без</text>
+        <text x="265" y="93" text-anchor="middle" class="s-acc-tx">замены?</text>
+        <text x="180" y="162" text-anchor="middle" class="s-mut">Проверка требований газовой службы для котельной 1.5</text>
+      </svg>`
+    },
+    {
+      id: "q_vent",
+      group: "Котельная, газ, ОВиК и коробка",
+      badge: "Вентиляция и потолки",
+      urgent: false,
+      title: "Вентиляция и кондиционеры от Дмитрия",
+      desc: "Нужны финальные точки и трассы ОВиК от Дмитрия: 1) проверка пересечений воздуховодов с монолитными ригелями (низ ригеля 240 см), 2) перенос внутреннего блока кондиционера внутрь кабинета 2.8 над дверью D28, 3) линии питания ПВУ и 2 наружных блоков сплит-систем (добавим их в электропакет), 4) итоговая высота натяжных потолков.",
+      placeholder: "Например: схему пришлёт в пятницу, воздуховоды 125 мм, блок в 2.8 над D28 подтвердили, потолки 275 см",
+      cap: "Воздуховоды не должны конфликтовать с ригелями и точками света в проекте.",
+      svg: `<svg viewBox="0 0 360 165" aria-label="Разрез перекрытия, ригеля и натяжного потолка">
+        <rect x="20" y="16" width="320" height="22" class="s-slab"/>
+        <text x="180" y="31" text-anchor="middle" class="s-txt">Плита перекрытия</text>
+        <rect x="135" y="38" width="90" height="52" class="s-wall"/>
+        <text x="180" y="68" text-anchor="middle" class="s-bold">Ригель</text>
+        <rect x="46" y="44" width="66" height="28" rx="6" class="s-box"/>
+        <text x="79" y="62" text-anchor="middle" class="s-txt">Короб</text>
+        <line x1="20" y1="98" x2="340" y2="98" class="s-meas" stroke-dasharray="6 4"/>
+        <text x="286" y="116" text-anchor="middle" class="s-acc-tx">Натяжной потолок</text>
+        <text x="180" y="146" text-anchor="middle" class="s-mut">Низ ригеля 240 см от чистого пола 1 этажа</text>
+      </svg>`
+    },
+    {
+      id: "q_pilon",
+      group: "Котельная, газ, ОВиК и коробка",
+      badge: "Планировка 1 этажа",
+      urgent: false,
+      title: "Простенок 60 на 15 см между кухней и гостиной",
+      desc: "Ранее обсуждалось, что этого простенка на границе кухни 1.3 и гостиной 1.2 скорее всего не будет. Нужно окончательное решение: оставляем проход полностью открытым или выкладываем пилон 60 на 15 см?",
+      placeholder: "Например: простенок не возводим, оставляем единый открытый проход",
+      cap: "От этого зависит раскладка плитки, примыкание кухни и трасса электрики.",
+      svg: `<svg viewBox="0 0 360 165" aria-label="Фрагмент плана между кухней и гостиной">
+        <rect x="24" y="24" width="160" height="116" class="s-room"/>
+        <text x="104" y="86" text-anchor="middle" class="s-txt">1.2 Гостиная</text>
+        <rect x="184" y="24" width="152" height="116" class="s-room"/>
+        <text x="260" y="86" text-anchor="middle" class="s-txt">1.3 Кухня</text>
+        <rect x="176" y="44" width="16" height="48" class="s-acc-box" stroke-dasharray="3 2"/>
+        <text x="184" y="16" text-anchor="middle" class="s-acc-tx">Пилон 60 x 15 см?</text>
       </svg>`
     }
   ];
@@ -1051,8 +988,7 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
   function buildReport() {
     var done = answeredCount();
     var lines = ["Ответы по вопросам и замерам (" + done + " из " + TOTAL + ")"];
-    var groups = ["Замеры на объекте", "Вопросы по стройке"];
-    groups.forEach(function (grp) {
+    GROUPS.forEach(function (grp) {
       var block = [];
       QUESTIONS.forEach(function (q, idx) {
         if (q.group !== grp) return;
@@ -1103,9 +1039,8 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
 
   function renderDrawer() {
     var body = document.getElementById("drawerBody");
-    var groups = ["Замеры на объекте", "Вопросы по стройке"];
     var html = "";
-    groups.forEach(function (grp) {
+    GROUPS.forEach(function (grp) {
       html += '<div><div class="drawer-sec-title">' + escapeHtml(grp) + '</div><div class="drawer-list">';
       QUESTIONS.forEach(function (q, idx) {
         if (q.group !== grp) return;
@@ -1198,13 +1133,13 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
             out.focus();
             out.select();
             try { document.execCommand("copy"); st.textContent = "Ответы скопированы."; }
-            catch (e) { st.textContent = "Текст выделен — скопируйте вручную."; }
+            catch (e) { st.textContent = "Текст выделен, скопируйте вручную."; }
           });
         } else {
           out.focus();
           out.select();
           try { document.execCommand("copy"); st.textContent = "Ответы скопированы."; }
-          catch (e) { st.textContent = "Текст выделен — скопируйте вручную."; }
+          catch (e) { st.textContent = "Текст выделен, скопируйте вручную."; }
         }
       });
 
