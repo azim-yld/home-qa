@@ -471,10 +471,10 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
         </svg>
-        <span id="listBtnText">Список (0 из 17)</span>
+        <span id="listBtnText">Список (0 из 20)</span>
       </button>
     </div>
-    <div class="top-center" id="hdrCounter">1 из 17</div>
+    <div class="top-center" id="hdrCounter">1 из 20</div>
     <div class="top-right">
       <button type="button" class="btn ghost small" id="btnGoSummary">Итоги</button>
     </div>
@@ -503,12 +503,13 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
 
 <script>
 (function () {
-  var STORE_KEY = "house_qa_v2";
+  var STORE_KEY = "house_qa_v3";
 
   var GROUPS = [
     "Срочно до стяжки и коробов",
     "Электрика и щит (Умару и Владу)",
-    "Котельная, газ, ОВиК и коробка"
+    "Котельная, газ, ОВиК и коробка",
+    "Замеры участка (на будущее)"
   ];
 
   var QUESTIONS = [
@@ -690,6 +691,46 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <text x="205" y="158" text-anchor="middle" class="s-acc-tx">Створка (1050 мм)</text>
         <text x="302" y="150" text-anchor="middle" class="s-mut">Холл 2.7</text>
         <text x="302" y="163" text-anchor="middle" class="s-mut">В33 не задет</text>
+      </svg>`
+    },
+    {
+      id: "q_outdoor_outlets",
+      group: "Электрика и щит (Умару и Владу)",
+      badge: "Срочно до стяжки и фасада",
+      urgent: true,
+      title: "Выводы электрики наружу: задний двор, терраса, фасад и септик",
+      desc: "Пока не залита стяжка и не отделан фасад, нужно вывести гильзы и кабели наружу в 3 точки (не дожидаясь плана участка): 1) задний двор у выхода ОК-2 из гостиной 1.2 (1-2 гильзы ПНД 40-50 мм под баню, беседку, дорожки, полив плюс розетка IP54 и свет террасы), 2) отдельная неотключаемая линия на септик (ЛОС) и дренажный насос из котельной 1.5, 3) откуда короче вести гильзу к воротам (от крыльца или через 1.5), 4) свет фасада L180 и навеса через чердак плюс запас 6-8 модулей в ЩР-1.",
+      placeholder: "Например: гильзу 50 мм на задний двор и розетку у террасы выводим, на септик отдельная линия из 1.5, к воротам ведём от крыльца",
+      cap: "Три точки выхода наружу (крыльцо, котельная 1.5, терраса 1.2) закрывают все будущие работы по участку без сверления готового дома.",
+      svg: `<svg viewBox="0 0 360 190" aria-label="Схема трёх точек вывода электрики наружу">
+        <defs>
+          <marker id="a12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="108" y="10" width="144" height="36" rx="6" class="s-acc-box"/>
+        <text x="180" y="25" text-anchor="middle" class="s-acc-tx">Котельная 1.5</text>
+        <text x="180" y="39" text-anchor="middle" class="s-mut">септик + ворота?</text>
+        <line x1="180" y1="68" x2="180" y2="48" class="s-meas" marker-end="url(#a12)"/>
+
+        <rect x="122" y="68" width="116" height="62" rx="6" class="s-hall"/>
+        <text x="180" y="96" text-anchor="middle" class="s-bold">Дом</text>
+        <text x="180" y="111" text-anchor="middle" class="s-mut">10 x 11,9 м</text>
+
+        <rect x="6" y="70" width="96" height="58" rx="6" class="s-acc-box"/>
+        <text x="54" y="88" text-anchor="middle" class="s-acc-tx">Терраса 1.2</text>
+        <text x="54" y="102" text-anchor="middle" class="s-mut">ПНД 40-50</text>
+        <text x="54" y="116" text-anchor="middle" class="s-mut">IP54 + свет</text>
+        <line x1="122" y1="99" x2="104" y2="99" class="s-meas" marker-end="url(#a12)"/>
+
+        <rect x="258" y="70" width="96" height="58" rx="6" class="s-box"/>
+        <text x="306" y="88" text-anchor="middle" class="s-bold">Крыльцо 1.8</text>
+        <text x="306" y="102" text-anchor="middle" class="s-mut">EV, навес</text>
+        <text x="306" y="116" text-anchor="middle" class="s-mut">ворота E126</text>
+        <line x1="238" y1="99" x2="256" y2="99" class="s-meas" marker-end="url(#a12)"/>
+
+        <rect x="34" y="150" width="292" height="28" rx="6" class="s-room"/>
+        <text x="180" y="168" text-anchor="middle" class="s-txt">Фасад L180 через чердак + запас 6-8 мод. в ЩР-1</text>
       </svg>`
     },
     {
@@ -951,6 +992,86 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <text x="260" y="86" text-anchor="middle" class="s-txt">1.3 Кухня</text>
         <rect x="176" y="44" width="16" height="48" class="s-acc-box" stroke-dasharray="3 2"/>
         <text x="184" y="16" text-anchor="middle" class="s-acc-tx">Пилон 60 x 15 см?</text>
+      </svg>`
+    },
+    {
+      id: "m_plot",
+      group: "Замеры участка (на будущее)",
+      badge: "Замер на будущее",
+      urgent: false,
+      title: "Отступы дома от заборов и точки двора",
+      desc: "Чтобы точно поставить навес для машин, дорожки и септик, нужны расстояния по прямой от четырёх наружных стен дома до заборов, а также где сейчас стоят ворота, столб электричества и септик.",
+      placeholder: "Например: 1) север 6,5 м, 2) восток 8 м, 3) юг 11 м, 4) запад 12 м; ворота в 3 м от правого угла",
+      cap: "Мерять от оштукатуренной стены до забора или границы. Дорога сверху - реальный север.",
+      svg: `<svg viewBox="0 0 380 250" aria-label="Схема участка с отступами до заборов">
+        <defs>
+          <marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="20" y="8" width="340" height="22" rx="4" class="s-wall"/>
+        <text x="190" y="23" text-anchor="middle" class="s-txt">Дорога и заезд (реальный север)</text>
+        <rect x="26" y="38" width="328" height="194" class="s-room"/>
+        <rect x="156" y="86" width="96" height="78" class="s-hall"/>
+        <text x="204" y="124" text-anchor="middle" class="s-bold">Дом</text>
+        <text x="204" y="138" text-anchor="middle" class="s-mut">10 x 11,9 м</text>
+        <rect x="252" y="110" width="14" height="30" class="s-wall"/>
+        <text x="270" y="104" class="s-mut">Вход</text>
+        <line x1="246" y1="38" x2="292" y2="38" stroke="#F2F3F5" stroke-width="4"/>
+        <text x="269" y="52" text-anchor="middle" class="s-mut">Ворота</text>
+        <line x1="204" y1="40" x2="204" y2="84" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
+        <rect x="195" y="54" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="204" y="65" text-anchor="middle" class="s-tag-tx">1</text>
+        <line x1="268" y1="125" x2="352" y2="125" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
+        <rect x="301" y="117" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="310" y="128" text-anchor="middle" class="s-tag-tx">2</text>
+        <line x1="204" y1="166" x2="204" y2="230" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
+        <rect x="195" y="191" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="204" y="202" text-anchor="middle" class="s-tag-tx">3</text>
+        <line x1="28" y1="125" x2="154" y2="125" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
+        <rect x="82" y="117" width="18" height="15" rx="3" class="s-tag-bg"/>
+        <text x="91" y="128" text-anchor="middle" class="s-tag-tx">4</text>
+        <text x="190" y="245" text-anchor="middle" class="s-mut">Задний двор и юг</text>
+      </svg>`
+    },
+    {
+      id: "q_existing_building",
+      group: "Замеры участка (на будущее)",
+      badge: "Уточнить и замерить",
+      urgent: false,
+      title: "Постройка за навесом (со стороны ворот): статус и размеры",
+      desc: "Если смотреть на участок со стороны ворот, сразу за зоной будущего навеса стоит небольшая постройка (похожа на баню или хозблок). Нужно уточнить: 1) что это за строение, 2) остаётся ли оно на участке в дальнейшем или пойдёт под снос, 3) если остаётся, снять его габариты (длина, ширина, высота) и отступы от заборов и от дома.",
+      placeholder: "Например: это старая баня, остаётся, размер 4 x 5 м, от забора 2 м, от дома 6 м",
+      cap: "Схема привязки постройки за зоной навеса: габариты и расстояния до заборов и стен дома.",
+      svg: `<svg viewBox="0 0 360 215" aria-label="Схема постройки за навесом со стороны ворот">
+        <defs>
+          <marker id="a13" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="16" y="6" width="328" height="20" rx="4" class="s-wall"/>
+        <text x="180" y="20" text-anchor="middle" class="s-txt">Дорога и заезд (реальный север)</text>
+        <rect x="20" y="32" width="320" height="172" class="s-room"/>
+        <line x1="224" y1="32" x2="278" y2="32" stroke="#F2F3F5" stroke-width="4"/>
+        <text x="251" y="46" text-anchor="middle" class="s-mut">Ворота</text>
+
+        <rect x="58" y="92" width="96" height="76" rx="4" class="s-hall"/>
+        <text x="106" y="128" text-anchor="middle" class="s-bold">Дом</text>
+        <text x="106" y="142" text-anchor="middle" class="s-mut">10 x 11,9 м</text>
+
+        <rect x="196" y="54" width="106" height="44" rx="5" class="s-box" stroke-dasharray="4 3"/>
+        <text x="249" y="80" text-anchor="middle" class="s-txt">Навес</text>
+
+        <rect x="204" y="122" width="88" height="46" rx="5" class="s-acc-box"/>
+        <text x="248" y="143" text-anchor="middle" class="s-acc-tx">Постройка?</text>
+        <text x="248" y="157" text-anchor="middle" class="s-mut">Д x Ш x В</text>
+
+        <line x1="156" y1="145" x2="202" y2="145" class="s-meas" marker-start="url(#a13)" marker-end="url(#a13)"/>
+        <text x="179" y="138" text-anchor="middle" class="s-acc-tx">A</text>
+        <line x1="294" y1="145" x2="338" y2="145" class="s-meas" marker-start="url(#a13)" marker-end="url(#a13)"/>
+        <text x="316" y="138" text-anchor="middle" class="s-acc-tx">B</text>
+        <line x1="248" y1="170" x2="248" y2="202" class="s-meas" marker-start="url(#a13)" marker-end="url(#a13)"/>
+        <text x="261" y="190" class="s-acc-tx">C</text>
       </svg>`
     }
   ];
