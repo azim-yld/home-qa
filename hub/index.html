@@ -2582,7 +2582,7 @@ a { color: inherit; text-decoration: none; }
     const roomRenders = sortItems(
       DATA.renders
         .filter((r) => isExt ? (isExteriorMedia(r) && r.group !== "site") : (r.group !== "site" && (r.rooms || []).includes(rid)))
-        .map((r) => ({ ...r, cmtKey: renderCommentKey(r), badge: r.group === "brief" ? "Вариант" : (r.group === "umar" ? "3D" : "") }))
+        .map((r) => ({ ...r, cmtKey: renderCommentKey(r), badge: r.badge || "" }))
     );
     const roomPhotos = sortItems(
       DATA.renders
@@ -2625,7 +2625,7 @@ a { color: inherit; text-decoration: none; }
     if (state.roomSubtab === "all") {
       const parts = [];
       if (roomRenders.length) {
-        parts.push(`<div class="section-label">Визуализации и варианты (${roomRenders.length})</div>` + renderMediaGridOrList(roomRenders, "data-rm-vis", false));
+        parts.push(`<div class="section-label">Визуализации (${roomRenders.length})</div>` + renderMediaGridOrList(roomRenders, "data-rm-vis", false));
       }
       if (roomPhotos.length) {
         parts.push(`<div class="section-label">Фото с объекта (${roomPhotos.length})</div>` + renderMediaGridOrList(roomPhotos, "data-rm-pho", false));
