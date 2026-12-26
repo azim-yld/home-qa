@@ -471,10 +471,10 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
         </svg>
-        <span id="listBtnText">Список (0 из 20)</span>
+        <span id="listBtnText">Список (0 из 14)</span>
       </button>
     </div>
-    <div class="top-center" id="hdrCounter">1 из 20</div>
+    <div class="top-center" id="hdrCounter">1 из 14</div>
     <div class="top-right">
       <button type="button" class="btn ghost small" id="btnGoSummary">Итоги</button>
     </div>
@@ -503,91 +503,25 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
 
 <script>
 (function () {
-  var STORE_KEY = "house_qa_v3";
+  var STORE_KEY = "house_qa_v4";
 
   var GROUPS = [
     "Срочно до стяжки и коробов",
     "Электрика и щит (Умару и Владу)",
-    "Котельная, газ, ОВиК и коробка",
-    "Замеры участка (на будущее)"
+    "Котельная, газ, ОВиК и коробка"
   ];
 
   var QUESTIONS = [
-    {
-      id: "q_bath2_floor_mixer",
-      group: "Срочно до стяжки и коробов",
-      badge: "Срочно до стяжки 2 эт.",
-      urgent: true,
-      title: "Смеситель для ванны-чаши в 2.6: напольный или настенный",
-      desc: "Ранее утвердили напольный чёрный смеситель со скрытым боксом в полу, но на объекте сказали, что напольного смесителя и бокса не будет. Нужно финально подтвердить до заливки стяжки 2 этажа: оставляем напольный со скрытым боксом в вырезе XPS 30 мм или делаем настенный с торцевой северной стены (под окном на восточной стене настенный не поместится, там всего 8 см над бортом ванны)?",
-      placeholder: "Например: оставляем напольный с боксом в вырезе XPS, либо переходим на настенный с северной стены",
-      cap: "Разрез пола 2 этажа (пирог 120 мм: XPS 30 + стяжка 70 + финиш 20): если напольный смеситель, бокс встаёт на плиту в вырезе XPS.",
-      svg: `<svg viewBox="0 0 360 185" aria-label="Разрез пола 2 этажа под бокс напольного смесителя">
-        <rect x="20" y="138" width="320" height="32" class="s-slab"/>
-        <text x="180" y="158" text-anchor="middle" class="s-txt">Ж/б плита перекрытия</text>
-        <rect x="20" y="114" width="128" height="24" class="s-wall"/>
-        <rect x="208" y="114" width="132" height="24" class="s-wall"/>
-        <text x="84" y="130" text-anchor="middle" class="s-txt">XPS 30 мм</text>
-        <text x="274" y="130" text-anchor="middle" class="s-txt">XPS 30 мм</text>
-        <rect x="20" y="80" width="128" height="34" class="s-room"/>
-        <rect x="208" y="80" width="132" height="34" class="s-room"/>
-        <text x="84" y="101" text-anchor="middle" class="s-mut">Стяжка 70 мм</text>
-        <text x="274" y="101" text-anchor="middle" class="s-mut">Стяжка 70 мм</text>
-        <rect x="148" y="82" width="60" height="56" rx="4" class="s-acc-box"/>
-        <text x="178" y="106" text-anchor="middle" class="s-acc-tx">Бокс</text>
-        <text x="178" y="121" text-anchor="middle" class="s-mut">50-80 мм</text>
-        <rect x="173" y="28" width="10" height="54" rx="3" class="s-box"/>
-        <path d="M 178 32 H 196 V 40" class="s-mono"/>
-        <text x="150" y="42" text-anchor="end" class="s-txt">Стойка</text>
-        <path d="M 226 78 V 44 H 322 V 78" class="s-mono"/>
-        <text x="274" y="64" text-anchor="middle" class="s-txt">Ванна-чаша</text>
-        <text x="84" y="68" text-anchor="middle" class="s-ok-tx">Итого 120 мм</text>
-      </svg>`
-    },
-    {
-      id: "q_bath2_installations",
-      group: "Срочно до стяжки и коробов",
-      badge: "До монтажа коробов",
-      urgent: true,
-      title: "Локальные короба 200-250 мм за инсталляциями и ПС в 1.6",
-      desc: "На объекте назвали толщину 200-250 мм за унитазами во всех санузлах. Нужно подтвердить, что делаем локальные короба только за инсталляциями, а не сплошные фальшстены от угла до угла (в 2.6 сплошная стена не даст встать ванне 170 см, а в 1.6 короб толще 200 мм не даст встать душу 1000 и тумбе 925). Заодно уточнить межосевое под полотенцесушитель в 1.6: 400 или 500 мм (на 2 этаже уже приняли 500 мм)?",
-      placeholder: "Например: везде локальные короба только за инсталляциями, в 1.6 не толще 200 мм, полотенцесушитель 1.6 на 500 мм",
-      cap: "Сверху план общей стены 2.5 и 2.6: локальный короб сохраняет пролёт 1900 мм под ванну-чашу 1700 мм.",
-      svg: `<svg viewBox="0 0 360 185" aria-label="Схема фальшстены за инсталляциями в 2.5 и 2.6">
-        <defs>
-          <marker id="a8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
-          </marker>
-        </defs>
-        <rect x="20" y="18" width="320" height="142" class="s-room"/>
-        <text x="64" y="38" class="s-bold">С/у 2.5</text>
-        <text x="64" y="148" class="s-bold">С/у 2.6</text>
-        <rect x="20" y="72" width="320" height="36" class="s-wall"/>
-        <circle cx="96" cy="90" r="15" class="s-box"/>
-        <text x="96" y="93" text-anchor="middle" class="s-mut">D110</text>
-        <text x="226" y="94" text-anchor="middle" class="s-txt">Короб 200-250 мм</text>
-        <rect x="136" y="38" width="36" height="34" rx="10" class="s-box"/>
-        <text x="154" y="59" text-anchor="middle" class="s-mut">WC</text>
-        <rect x="136" y="108" width="36" height="34" rx="10" class="s-box"/>
-        <text x="154" y="129" text-anchor="middle" class="s-mut">WC</text>
-        <rect x="244" y="116" width="84" height="36" rx="14" class="s-box"/>
-        <text x="286" y="138" text-anchor="middle" class="s-txt">Ванна-чаша</text>
-        <line x1="175" y1="134" x2="241" y2="134" class="s-meas" marker-start="url(#a8)" marker-end="url(#a8)"/>
-        <rect x="180" y="114" width="56" height="15" rx="4" class="s-tag-bg"/>
-        <text x="208" y="125" text-anchor="middle" class="s-tag-tx">400 мм</text>
-        <text x="180" y="176" text-anchor="middle" class="s-mut">Вылет чаши до 600 мм, чтобы не сузить проход к ванне</text>
-      </svg>`
-    },
     {
       id: "q_robot",
       group: "Срочно до стяжки и коробов",
       badge: "Срочно до стяжки",
       urgent: true,
-      title: "Станция робота-пылесоса ROBOT14 под лестницей",
-      desc: "Заказчица утвердила станцию робота-пылесоса внутри закрытого склада STAIR_STOR под лестницей (перенесена в дальний угол к розетке E67). Нужно подтвердить до заливки стяжки: реально ли провести туда слив 32-40 мм и холодную воду от с/у 1.6 или котельной 1.5 через бетонную ленту, и нужен ли тёплый пол внутри склада?",
-      placeholder: "Например: слив 32 мм и ХВС через гильзу к с/у 1.6 заложим, ТП в складе не нужен",
-      cap: "Маршрут воды и слива из-под лестницы 1.4 в с/у 1.6 или котельную 1.5 через бетонную ленту.",
-      svg: `<svg viewBox="0 0 360 175" aria-label="Схема трассы робота-пылесоса под лестницей">
+      title: "Тёплый пол внутри склада под лестницей (STAIR_STOR)",
+      desc: "Сантехнику к станции робота-пылесоса ROBOT14 не подключаем, воду меняют вручную. Осталось решить до заливки стяжки 1 этажа: нужен ли тёплый пол внутри закрытого склада STAIR_STOR под лестницей?",
+      placeholder: "Например: тёплый пол внутри склада не нужен, контур обходим стороной",
+      cap: "Закрытый склад STAIR_STOR под верхним маршем лестницы 1.4, станция робота у розетки E67.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема робота-пылесоса под лестницей">
         <rect x="24" y="24" width="136" height="126" class="s-hall"/>
         <text x="92" y="44" text-anchor="middle" class="s-txt">Холл 1.4 и склад</text>
         <rect x="38" y="66" width="64" height="52" class="s-acc-box"/>
@@ -601,61 +535,7 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <text x="290" y="96" text-anchor="middle" class="s-txt">D110</text>
         <path d="M 102 86 L 272 86" class="s-meas"/>
         <path d="M 102 98 L 272 98" class="s-mono"/>
-        <text x="226" y="76" text-anchor="middle" class="s-mut">Вода и слив 32-40</text>
-      </svg>`
-    },
-    {
-      id: "q_tp_sensors",
-      group: "Срочно до стяжки и коробов",
-      badge: "Срочно до стяжки",
-      urgent: true,
-      title: "Датчики тёплого пола: число зон и точки вывода",
-      desc: "На объекте подтвердили, что видимые термостаты на стенах будут (их ставит электрик). Нужно назвать точное число отдельных зон на 1 и 2 этажах, а также точки вывода гофр 16 мм в стяжку и подрозетников термостатов.",
-      placeholder: "Например: 5 зон на 1 этаже, 4 зоны на 2 этаже, подрозетники у входов в комнаты на 150 см",
-      cap: "От гофры зависит укладка труб тёплого пола и штробление под термостаты.",
-      svg: `<svg viewBox="0 0 360 175" aria-label="Схема датчика тёплого пола в стяжке">
-        <rect x="28" y="24" width="24" height="106" class="s-wall"/>
-        <rect x="52" y="114" width="284" height="36" class="s-slab"/>
-        <rect x="52" y="90" width="284" height="24" class="s-room"/>
-        <text x="210" y="106" text-anchor="middle" class="s-txt">Стяжка с тёплым полом</text>
-        <circle cx="130" cy="102" r="4" fill="#8E949E"/>
-        <circle cx="170" cy="102" r="4" fill="#8E949E"/>
-        <circle cx="250" cy="102" r="4" fill="#8E949E"/>
-        <rect x="32" y="42" width="16" height="24" rx="3" class="s-acc-box"/>
-        <text x="62" y="58" class="s-bold">Термостат</text>
-        <path d="M 40 66 L 40 102 L 150 102" class="s-meas" stroke-width="2.2"/>
-        <text x="150" y="80" text-anchor="middle" class="s-acc-tx">Гофра 16 мм с датчиком</text>
-      </svg>`
-    },
-    {
-      id: "q_boiler_ufh_wm",
-      group: "Срочно до стяжки и коробов",
-      badge: "Срочно до стяжки",
-      urgent: true,
-      title: "Место коллектора тёплого пола в котельной 1.5",
-      desc: "Перенос стиральной машины, корзины и розеток из с/у 1.6 в котельную 1.5 уже внесён в чертежи v3.5. Осталось подтвердить точное место коллекторного шкафа тёплого пола: подходит ли южная стена до окна или ставим в другое место?",
-      placeholder: "Например: коллектор ставим на южной стене до окна, как на схеме",
-      cap: "План котельной 1.5: стиральная машина слева уже учтена, нужно подтвердить только место коллектора ТП.",
-      svg: `<svg viewBox="0 0 360 185" aria-label="План котельной 1.5 с коллектором и стиральной машиной">
-        <text x="180" y="16" text-anchor="middle" class="s-bold">Котельная 1.5 (вид сверху)</text>
-        <rect x="24" y="26" width="312" height="126" class="s-room"/>
-        <line x1="24" y1="84" x2="24" y2="124" stroke="#0D0E10" stroke-width="5"/>
-        <line x1="24" y1="84" x2="50" y2="84" class="s-mono-dim"/>
-        <text x="34" y="108" class="s-mut">Вход</text>
-        <rect x="38" y="34" width="66" height="42" rx="4" class="s-box"/>
-        <text x="71" y="52" text-anchor="middle" class="s-txt">Стиралка</text>
-        <text x="71" y="66" text-anchor="middle" class="s-mut">в v3.5</text>
-        <rect x="114" y="34" width="84" height="28" rx="4" class="s-box"/>
-        <text x="156" y="52" text-anchor="middle" class="s-mut">Водоподг.</text>
-        <rect x="268" y="34" width="56" height="36" rx="4" class="s-box"/>
-        <text x="296" y="56" text-anchor="middle" class="s-txt">Котёл</text>
-        <rect x="66" y="126" width="102" height="20" rx="4" class="s-acc-box"/>
-        <text x="117" y="140" text-anchor="middle" class="s-acc-tx">Коллектор ТП?</text>
-        <line x1="184" y1="152" x2="244" y2="152" stroke="#E5E7EB" stroke-width="4"/>
-        <text x="214" y="170" text-anchor="middle" class="s-mut">Окно</text>
-        <rect x="256" y="118" width="68" height="28" rx="4" class="s-box"/>
-        <text x="290" y="131" text-anchor="middle" class="s-txt">SRV15</text>
-        <text x="290" y="142" text-anchor="middle" class="s-mut">сервер</text>
+        <text x="226" y="76" text-anchor="middle" class="s-mut">Вода и слив вручную</text>
       </svg>`
     },
     {
@@ -664,8 +544,8 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
       badge: "Лестница КМД (до резки)",
       urgent: true,
       title: "Лестница H=3210 до резки металла и дверь D_ST2",
-      desc: "База уже принята: 18 подъёмов 178,3 x 280 мм строго в проёме, выпущен рабочий КМД (Проект_лестницы_для_Умара.pdf, вкладка Лестница в пульте). Нужно подтвердить с Умаром три пункта: 1) прямой косоур 120x60x4 с кобылками 40x40x4 вместо ломаного 100x60x4, 2) зону без ТП под опоры на старте (x=3080..3560), 3) идею раздвижной двери на 2 этаже вместо распашной D_ST2 (откат на север вдоль проёма).",
-      placeholder: "Например: прямой косоур берём, зону без ТП на старте оставляем, раздвижную дверь на 2 этаже обсудим с заказчицей",
+      desc: "Короткие стойки-опоры на старте подъёма перед стяжкой подтверждены Умаром. Чтобы выдать точные координаты опор, осталось подтвердить: 1) прямой косоур 120x60x4 с кобылками 40x40x4 (из КМД) вместо ломаного 100x60x4 и 18 ступеней строго в проёме, 2) зону без ТП под опоры на старте (x=3080..3560), 3) решение по двери D_ST2 на 2 этаже.",
+      placeholder: "Например: прямой косоур и 18 ступеней берём, зону без ТП на старте оставляем, по двери на 2 этаже решаем так...",
       cap: "Вверху 2 варианта косоура, внизу схема отката раздвижной двери на 2 этаже вдоль проёма.",
       svg: `<svg viewBox="0 0 360 190" aria-label="Схема косоура и раздвижной двери лестницы 2 этажа">
         <defs>
@@ -859,10 +739,10 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
       group: "Котельная, газ, ОВиК и коробка",
       badge: "Котельная 1.5",
       urgent: false,
-      title: "Серверный шкаф SRV15 и оборудование под ним",
-      desc: "Справа после окна в 30 см от потолка заложен настенный серверный шкаф SRV15 глубиной 40-50 см (от газового котла не ближе 50 см). Что именно ставим под ним (щит, ИБП, стабилизатор или часть водоподготовки) и нужна ли отдельная неотключаемая линия питания с ИБП на розетку E78?",
-      placeholder: "Например: под шкафом ставим ИБП и стабилизатор, ведём отдельную неотключаемую линию на E78",
-      cap: "Вид на стену котельной справа после окна: отступ 30 см от потолка и место под шкафом SRV15.",
+      title: "Щит ЩР-1 и серверный шкаф SRV15 в котельной 1.5",
+      desc: "Главный щит ЩР-1 переносится из холла 1.4 в котельную 1.5 на стену между дверью и окном, серверный шкаф SRV15 (глубина 40-50 см) вешается над ним. Нужно согласовать с Владом трассы и точку подъёма кабелей на 2 этаж, плюс нужна ли отдельная неотключаемая линия с ИБП на розетку E78.",
+      placeholder: "Например: перенос ЩР-1 Влад принял, кабели поднимаем там-то, на E78 ведём линию с ИБП",
+      cap: "Стена котельной между дверью и окном (1325 мм): ЩР-1 внизу, серверный шкаф SRV15 сверху.",
       svg: `<svg viewBox="0 0 360 185" aria-label="Схема стены котельной с серверным щитком">
         <defs>
           <marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
@@ -893,7 +773,7 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
       badge: "Котельная 1.5",
       urgent: false,
       title: "Источник воды, фото и сдвиг бойлера в котельной 1.5",
-      desc: "Нужны подробные актуальные фото котельной сейчас и итоговый план оборудования. Плюс уточнить: вода будет из скважины или центральная (нужен ли бак и фильтры вдоль северной стены) и подходит ли сдвиг бойлера от стояка D110 (26 на 23 см от стен в северо-восточном углу)?",
+      desc: "Фото котельной 26.12 получены; на стене после окна размещаются коллекторы ТП и 2 котла. Осталось подтвердить: вода будет из скважины или центральная (нужен ли бак и фильтры вдоль северной стены) и где именно ставим бойлер косвенного нагрева 150 л (подходит ли сдвиг от стояка D110 в северо-восточном углу)?",
       placeholder: "Например: центральный водопровод, бак не нужен, сдвиг бойлера подходит, фото пришлю в чат",
       cap: "План котельной 369 на 150 см: фильтры по верхней стене, бойлер сдвинут от выпуска D110.",
       svg: `<svg viewBox="0 0 360 175" aria-label="План котельной 1.5 со смещением бойлера">
@@ -932,36 +812,12 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
       </svg>`
     },
     {
-      id: "q_boiler_window",
-      group: "Котельная, газ, ОВиК и коробка",
-      badge: "Котельная и газ",
-      urgent: false,
-      title: "Окно в котельной 1.5 и требования газовой службы",
-      desc: "В котельной уже установлен обычный двухкамерный стеклопакет. По нормам для газовых котельных иногда требуют легкосбрасываемую конструкцию или одинарное остекление. Как газовая служба обычно принимает такие окна в этом районе: подойдёт текущий стеклопакет или потребуется замена?",
-      placeholder: "Например: местная газовая служба принимает обычные окна, либо придётся менять пакет",
-      cap: "В котельной сейчас стоит стандартный двухкамерный стеклопакет с аргоном.",
-      svg: `<svg viewBox="0 0 360 175" aria-label="Схема окна в котельной 1.5">
-        <rect x="24" y="20" width="312" height="122" class="s-wall"/>
-        <rect x="86" y="36" width="108" height="90" class="s-win"/>
-        <line x1="100" y1="44" x2="100" y2="118" class="s-dash"/>
-        <line x1="140" y1="44" x2="140" y2="118" class="s-dash"/>
-        <line x1="180" y1="44" x2="180" y2="118" class="s-dash"/>
-        <text x="140" y="76" text-anchor="middle" class="s-bold">Окно</text>
-        <text x="140" y="92" text-anchor="middle" class="s-mut">2 камеры</text>
-        <text x="140" y="106" text-anchor="middle" class="s-mut">аргон</text>
-        <rect x="210" y="54" width="110" height="54" rx="6" class="s-acc-box"/>
-        <text x="265" y="77" text-anchor="middle" class="s-acc-tx">Примут без</text>
-        <text x="265" y="93" text-anchor="middle" class="s-acc-tx">замены?</text>
-        <text x="180" y="162" text-anchor="middle" class="s-mut">Проверка требований газовой службы для котельной 1.5</text>
-      </svg>`
-    },
-    {
       id: "q_vent",
       group: "Котельная, газ, ОВиК и коробка",
       badge: "Вентиляция и потолки",
       urgent: false,
       title: "Вентиляция и кондиционеры от Дмитрия",
-      desc: "Нужны финальные точки и трассы ОВиК от Дмитрия: 1) проверка пересечений воздуховодов с монолитными ригелями (низ ригеля 240 см), 2) перенос внутреннего блока кондиционера внутрь кабинета 2.8 над дверью D28, 3) линии питания ПВУ и 2 наружных блоков сплит-систем (добавим их в электропакет), 4) итоговая высота натяжных потолков.",
+      desc: "Наружные блоки кондиционеров подтверждены снаружи под высоким лестничным окном ОК-8. Осталось получить от Дмитрия: 1) финальные точки и трассы воздуховодов (с учётом реальной высоты ригелей ~20 см), 2) перенос внутреннего блока внутрь кабинета 2.8 над дверью D28, 3) линии питания ПВУ и 2 наружных блоков сплит-систем, 4) итоговую высоту натяжных потолков.",
       placeholder: "Например: схему пришлёт в пятницу, воздуховоды 125 мм, блок в 2.8 над D28 подтвердили, потолки 275 см",
       cap: "Воздуховоды не должны конфликтовать с ригелями и точками света в проекте.",
       svg: `<svg viewBox="0 0 360 165" aria-label="Разрез перекрытия, ригеля и натяжного потолка">
@@ -973,105 +829,68 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <text x="79" y="62" text-anchor="middle" class="s-txt">Короб</text>
         <line x1="20" y1="98" x2="340" y2="98" class="s-meas" stroke-dasharray="6 4"/>
         <text x="286" y="116" text-anchor="middle" class="s-acc-tx">Натяжной потолок</text>
-        <text x="180" y="146" text-anchor="middle" class="s-mut">Низ ригеля 240 см от чистого пола 1 этажа</text>
+        <text x="180" y="146" text-anchor="middle" class="s-mut">Наружные блоки снаружи под высоким окном ОК-8</text>
       </svg>`
     },
     {
-      id: "q_pilon",
+      id: "q_rigel_height",
       group: "Котельная, газ, ОВиК и коробка",
-      badge: "Планировка 1 этажа",
+      badge: "Замер лазером",
       urgent: false,
-      title: "Простенок 60 на 15 см между кухней и гостиной",
-      desc: "Ранее обсуждалось, что этого простенка на границе кухни 1.3 и гостиной 1.2 скорее всего не будет. Нужно окончательное решение: оставляем проход полностью открытым или выкладываем пилон 60 на 15 см?",
-      placeholder: "Например: простенок не возводим, оставляем единый открытый проход",
-      cap: "От этого зависит раскладка плитки, примыкание кухни и трасса электрики.",
-      svg: `<svg viewBox="0 0 360 165" aria-label="Фрагмент плана между кухней и гостиной">
-        <rect x="24" y="24" width="160" height="116" class="s-room"/>
-        <text x="104" y="86" text-anchor="middle" class="s-txt">1.2 Гостиная</text>
-        <rect x="184" y="24" width="152" height="116" class="s-room"/>
-        <text x="260" y="86" text-anchor="middle" class="s-txt">1.3 Кухня</text>
-        <rect x="176" y="44" width="16" height="48" class="s-acc-box" stroke-dasharray="3 2"/>
-        <text x="184" y="16" text-anchor="middle" class="s-acc-tx">Пилон 60 x 15 см?</text>
-      </svg>`
-    },
-    {
-      id: "m_plot",
-      group: "Замеры участка (на будущее)",
-      badge: "Замер на будущее",
-      urgent: false,
-      title: "Отступы дома от заборов и точки двора",
-      desc: "Чтобы точно поставить навес для машин, дорожки и септик, нужны расстояния по прямой от четырёх наружных стен дома до заборов, а также где сейчас стоят ворота, столб электричества и септик.",
-      placeholder: "Например: 1) север 6,5 м, 2) восток 8 м, 3) юг 11 м, 4) запад 12 м; ворота в 3 м от правого угла",
-      cap: "Мерять от оштукатуренной стены до забора или границы. Дорога сверху - реальный север.",
-      svg: `<svg viewBox="0 0 380 250" aria-label="Схема участка с отступами до заборов">
+      title: "Точная высота выступа ригелей вниз от потолка",
+      desc: "На объекте 26.12 заметили, что монолитные ригели на 1 этаже выступают вниз примерно на 20 см, а в проекте и 3D сейчас заложено 51,5 см (дальномер разрядился). Нужно снять лазером точную высоту выступа ригелей вниз от бетонной плиты потолка (или высоту от верха ленты до низа ригеля) для 3D, ТВ-стены в гостиной и воздуховодов Дмитрия.",
+      placeholder: "Например: выступ ригеля вниз от плиты 210 мм (от верха ленты до низа 2820 мм)",
+      cap: "Разрез перекрытия 1 этажа: замерить фактический выступ ригеля вниз от бетонной плиты.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Замер высоты выступа ригеля вниз от плиты перекрытия">
         <defs>
-          <marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <marker id="a14" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
           </marker>
         </defs>
-        <rect x="20" y="8" width="340" height="22" rx="4" class="s-wall"/>
-        <text x="190" y="23" text-anchor="middle" class="s-txt">Дорога и заезд (реальный север)</text>
-        <rect x="26" y="38" width="328" height="194" class="s-room"/>
-        <rect x="156" y="86" width="96" height="78" class="s-hall"/>
-        <text x="204" y="124" text-anchor="middle" class="s-bold">Дом</text>
-        <text x="204" y="138" text-anchor="middle" class="s-mut">10 x 11,9 м</text>
-        <rect x="252" y="110" width="14" height="30" class="s-wall"/>
-        <text x="270" y="104" class="s-mut">Вход</text>
-        <line x1="246" y1="38" x2="292" y2="38" stroke="#F2F3F5" stroke-width="4"/>
-        <text x="269" y="52" text-anchor="middle" class="s-mut">Ворота</text>
-        <line x1="204" y1="40" x2="204" y2="84" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
-        <rect x="195" y="54" width="18" height="15" rx="3" class="s-tag-bg"/>
-        <text x="204" y="65" text-anchor="middle" class="s-tag-tx">1</text>
-        <line x1="268" y1="125" x2="352" y2="125" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
-        <rect x="301" y="117" width="18" height="15" rx="3" class="s-tag-bg"/>
-        <text x="310" y="128" text-anchor="middle" class="s-tag-tx">2</text>
-        <line x1="204" y1="166" x2="204" y2="230" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
-        <rect x="195" y="191" width="18" height="15" rx="3" class="s-tag-bg"/>
-        <text x="204" y="202" text-anchor="middle" class="s-tag-tx">3</text>
-        <line x1="28" y1="125" x2="154" y2="125" class="s-meas" marker-start="url(#a4)" marker-end="url(#a4)"/>
-        <rect x="82" y="117" width="18" height="15" rx="3" class="s-tag-bg"/>
-        <text x="91" y="128" text-anchor="middle" class="s-tag-tx">4</text>
-        <text x="190" y="245" text-anchor="middle" class="s-mut">Задний двор и юг</text>
+        <rect x="20" y="18" width="320" height="24" class="s-slab"/>
+        <text x="180" y="34" text-anchor="middle" class="s-txt">Ж/б плита перекрытия (потолок 1 этажа)</text>
+        <rect x="115" y="42" width="130" height="44" class="s-wall"/>
+        <text x="180" y="68" text-anchor="middle" class="s-bold">Ригель (факт ~20 см)</text>
+        <line x1="88" y1="44" x2="88" y2="84" class="s-meas" marker-start="url(#a14)" marker-end="url(#a14)"/>
+        <rect x="34" y="55" width="46" height="18" rx="4" class="s-tag-bg"/>
+        <text x="57" y="68" text-anchor="middle" class="s-tag-tx">H = ?</text>
+        <line x1="115" y1="126" x2="245" y2="126" class="s-dash"/>
+        <rect x="256" y="42" width="84" height="84" rx="4" fill="none" stroke="#7D8490" stroke-dasharray="4 3"/>
+        <text x="298" y="80" text-anchor="middle" class="s-mut">Было в 3D:</text>
+        <text x="298" y="96" text-anchor="middle" class="s-mut">51,5 см</text>
+        <text x="180" y="142" text-anchor="middle" class="s-mut">Старый низ ригеля</text>
+        <text x="180" y="160" text-anchor="middle" class="s-acc-tx">Снять точный размер лазером от плиты до низа ригеля</text>
       </svg>`
     },
     {
-      id: "q_existing_building",
-      group: "Замеры участка (на будущее)",
-      badge: "Уточнить и замерить",
+      id: "q_south_well",
+      group: "Котельная, газ, ОВиК и коробка",
+      badge: "Участок и коммуникации",
       urgent: false,
-      title: "Постройка за навесом (со стороны ворот): статус и размеры",
-      desc: "Если смотреть на участок со стороны ворот, сразу за зоной будущего навеса стоит небольшая постройка (похожа на баню или хозблок). Нужно уточнить: 1) что это за строение, 2) остаётся ли оно на участке в дальнейшем или пойдёт под снос, 3) если остаётся, снять его габариты (длина, ширина, высота) и отступы от заборов и от дома.",
-      placeholder: "Например: это старая баня, остаётся, размер 4 x 5 м, от забора 2 м, от дома 6 м",
-      cap: "Схема привязки постройки за зоной навеса: габариты и расстояния до заборов и стен дома.",
-      svg: `<svg viewBox="0 0 360 215" aria-label="Схема постройки за навесом со стороны ворот">
+      title: "Назначение колодца за домом на юге (диаметр ~1725 мм)",
+      desc: "За домом со стороны высокого лестничного окна ОК-8 (реальный юг) есть готовый бетонный колодец диаметром ~1725 мм с зелёным люком, а спереди дома стоит новая белая ёмкость септика (ЛОС). Нужно уточнить у Умара или заказчика: для чего этот южный колодец (питьевой, дренажный, переливной или старый септик) и будет ли он использоваться?",
+      placeholder: "Например: это дренажный колодец под ливнёвку, оставляем в работе",
+      cap: "Схема участка: белый септик (ЛОС) спереди дома, неизвестный колодец ~1725 мм с зелёным люком на реальном юге за ОК-8.",
+      svg: `<svg viewBox="0 0 360 190" aria-label="Схема дома, септика спереди и колодца на юге">
         <defs>
-          <marker id="a13" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <marker id="a15" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
           </marker>
         </defs>
-        <rect x="16" y="6" width="328" height="20" rx="4" class="s-wall"/>
-        <text x="180" y="20" text-anchor="middle" class="s-txt">Дорога и заезд (реальный север)</text>
-        <rect x="20" y="32" width="320" height="172" class="s-room"/>
-        <line x1="224" y1="32" x2="278" y2="32" stroke="#F2F3F5" stroke-width="4"/>
-        <text x="251" y="46" text-anchor="middle" class="s-mut">Ворота</text>
-
-        <rect x="58" y="92" width="96" height="76" rx="4" class="s-hall"/>
-        <text x="106" y="128" text-anchor="middle" class="s-bold">Дом</text>
-        <text x="106" y="142" text-anchor="middle" class="s-mut">10 x 11,9 м</text>
-
-        <rect x="196" y="54" width="106" height="44" rx="5" class="s-box" stroke-dasharray="4 3"/>
-        <text x="249" y="80" text-anchor="middle" class="s-txt">Навес</text>
-
-        <rect x="204" y="122" width="88" height="46" rx="5" class="s-acc-box"/>
-        <text x="248" y="143" text-anchor="middle" class="s-acc-tx">Постройка?</text>
-        <text x="248" y="157" text-anchor="middle" class="s-mut">Д x Ш x В</text>
-
-        <line x1="156" y1="145" x2="202" y2="145" class="s-meas" marker-start="url(#a13)" marker-end="url(#a13)"/>
-        <text x="179" y="138" text-anchor="middle" class="s-acc-tx">A</text>
-        <line x1="294" y1="145" x2="338" y2="145" class="s-meas" marker-start="url(#a13)" marker-end="url(#a13)"/>
-        <text x="316" y="138" text-anchor="middle" class="s-acc-tx">B</text>
-        <line x1="248" y1="170" x2="248" y2="202" class="s-meas" marker-start="url(#a13)" marker-end="url(#a13)"/>
-        <text x="261" y="190" class="s-acc-tx">C</text>
+        <rect x="20" y="10" width="320" height="20" rx="4" class="s-wall"/>
+        <text x="180" y="24" text-anchor="middle" class="s-txt">Дорога и заезд (реальный север)</text>
+        <rect x="20" y="34" width="320" height="146" class="s-room"/>
+        <rect x="198" y="48" width="96" height="32" rx="4" class="s-box"/>
+        <text x="246" y="68" text-anchor="middle" class="s-txt">Септик (ЛОС)</text>
+        <rect x="112" y="76" width="84" height="62" rx="4" class="s-hall"/>
+        <text x="154" y="108" text-anchor="middle" class="s-bold">Дом</text>
+        <text x="154" y="122" text-anchor="middle" class="s-mut">ОК-8</text>
+        <line x1="112" y1="107" x2="88" y2="107" class="s-meas" marker-end="url(#a15)"/>
+        <circle cx="62" cy="107" r="24" class="s-acc-box"/>
+        <text x="62" y="104" text-anchor="middle" class="s-acc-tx">Ø1725</text>
+        <text x="62" y="117" text-anchor="middle" class="s-acc-tx">?</text>
+        <text x="62" y="148" text-anchor="middle" class="s-mut">Реальный юг</text>
+        <text x="180" y="170" text-anchor="middle" class="s-mut">Уточнить назначение колодца с зелёным люком</text>
       </svg>`
     }
   ];
