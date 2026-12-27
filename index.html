@@ -471,10 +471,10 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
         </svg>
-        <span id="listBtnText">Список (0 из 11)</span>
+        <span id="listBtnText">Список (0 из 12)</span>
       </button>
     </div>
-    <div class="top-center" id="hdrCounter">1 из 11</div>
+    <div class="top-center" id="hdrCounter">1 из 12</div>
     <div class="top-right">
       <button type="button" class="btn ghost small" id="btnGoSummary">Итоги</button>
     </div>
@@ -503,7 +503,7 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
 
 <script>
 (function () {
-  var STORE_KEY = "house_qa_v5";
+  var STORE_KEY = "house_qa_v6";
 
   var GROUPS = [
     "Электрика и щит (на вторник с Владом)",
@@ -518,8 +518,8 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
       badge: "Срочно до стяжки и фасада",
       urgent: true,
       title: "Выводы электрики наружу: задний двор, терраса, фасад и септик",
-      desc: "Пока не залита стяжка и не отделан фасад, нужно вывести гильзы и кабели наружу в 3 точки (не дожидаясь плана участка): 1) задний двор у выхода ОК-2 из гостиной 1.2 (1-2 гильзы ПНД 40-50 мм под баню, беседку, дорожки, полив плюс розетка IP54 и свет террасы), 2) отдельная неотключаемая линия на септик (ЛОС) и дренажный насос из котельной 1.5, 3) откуда короче вести гильзу к воротам (от крыльца или через 1.5), 4) свет фасада L180 и навеса через чердак плюс запас 6-8 модулей в ЩР-1.",
-      placeholder: "Например: гильзу 50 мм на задний двор и розетку у террасы выводим, на септик отдельная линия из 1.5, к воротам ведём от крыльца",
+      desc: "Пока не залита стяжка и не отделан фасад, нужно вывести гильзы и кабели наружу (не дожидаясь плана участка): 1) из котельной 1.5 (где стоит ЩР-1) единый пучок гильз Г-1..Г-6 на 1,5-2 м за отмостку (ворота/парковка, слаботочка, EV, септик, резерв участка, свет дорожек/автополив), 2) на задней стене у ОК-2 розетка IP54 и вывод света террасы, 3) симметричный фасадный свет L180 (14 бра + 2 бра крыльца и споты навеса) плюс запас 8-12 модулей в ЩР-1.",
+      placeholder: "Например: гильзы Г-1..Г-6 выводим из 1.5 за отмостку, на септик отдельная линия, свет террасы у ОК-2",
       cap: "Три точки выхода наружу (крыльцо, котельная 1.5, терраса 1.2) закрывают все будущие работы по участку без сверления готового дома.",
       svg: `<svg viewBox="0 0 360 190" aria-label="Схема трёх точек вывода электрики наружу">
         <defs>
@@ -591,7 +591,7 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
       cap: "Термостаты заложены в гостевой 1.1, общей зоне кухни-гостиной и котельной 1.5.",
       svg: `<svg viewBox="0 0 360 165" aria-label="Схема питания 10 конвекторов 24 В">
         <rect x="24" y="46" width="84" height="72" rx="8" class="s-acc-box"/>
-        <text x="66" y="78" text-anchor="middle" class="s-bold">Щит 1.4</text>
+        <text x="66" y="78" text-anchor="middle" class="s-bold">ЩР-1 (1.5)</text>
         <text x="66" y="94" text-anchor="middle" class="s-acc-tx">БП 24 В</text>
         <path d="M 108 68 L 210 44" class="s-meas"/>
         <path d="M 108 82 L 210 82" class="s-meas"/>
@@ -609,22 +609,22 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
       group: "Электрика и щит (на вторник с Владом)",
       badge: "Срочно до стяжки",
       urgent: true,
-      title: "Зарядка электромобиля под будущим навесом (E128)",
-      desc: "Ввод в дом сейчас 15 кВт, 3 фазы. Какую закладную трубу ПНД (E128) и кабель вести от щита в холле к стене крыльца до заливки стяжки (например, 5 на 4 или 5 на 6 мм2 с балансировкой нагрузки), и планирует ли заказчик позже докупать мощность?",
-      placeholder: "Например: закладываем ПНД 32 и кабель 5x6 с запасом, мощность докупать пока не планируют",
-      cap: "Закладную E128 нужно вывести до заливки пола в прихожей и устройства отмостки.",
+      title: "Зарядка электромобиля под будущим навесом (Г-3)",
+      desc: "Ввод в дом сейчас 15 кВт, 3 фазы. Какую закладную трубу ПНД (Г-3) и кабель вести от щита ЩР-1 в котельной 1.5 к парковке и навесу до заливки стяжки и отмостки (например, 5 на 4 или 5 на 6 мм2 с балансировкой нагрузки), и планирует ли заказчик позже докупать мощность?",
+      placeholder: "Например: закладываем ПНД 40 и кабель 5x6 с запасом, мощность докупать пока не планируют",
+      cap: "Закладную Г-3 нужно вывести из котельной 1.5 до заливки пола и устройства отмостки.",
       svg: `<svg viewBox="0 0 360 165" aria-label="Схема закладной зарядки электромобиля">
         <rect x="24" y="28" width="120" height="108" class="s-room"/>
-        <text x="84" y="48" text-anchor="middle" class="s-txt">Холл 1.4</text>
+        <text x="84" y="48" text-anchor="middle" class="s-txt">Котельная 1.5</text>
         <rect x="44" y="64" width="36" height="44" class="s-box"/>
-        <text x="62" y="90" text-anchor="middle" class="s-txt">Щит</text>
+        <text x="62" y="90" text-anchor="middle" class="s-txt">ЩР-1</text>
         <rect x="144" y="28" width="16" height="108" class="s-wall"/>
         <rect x="160" y="28" width="176" height="108" fill="#15171A" stroke="#7D8490" stroke-dasharray="4 3"/>
         <text x="248" y="48" text-anchor="middle" class="s-txt">Навес и парковка</text>
         <path d="M 80 94 L 174 94" class="s-meas" stroke-width="2.6"/>
         <rect x="174" y="68" width="34" height="44" rx="4" class="s-acc-box"/>
         <text x="191" y="94" text-anchor="middle" class="s-acc-tx">EV</text>
-        <text x="122" y="114" class="s-acc-tx">ПНД E128</text>
+        <text x="122" y="114" class="s-acc-tx">ПНД Г-3</text>
         <rect x="234" y="70" width="76" height="40" rx="8" class="s-box"/>
         <text x="272" y="94" text-anchor="middle" class="s-mut">Авто</text>
       </svg>`
@@ -694,6 +694,37 @@ svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1
         <circle cx="306" cy="126" r="12" class="s-box" stroke="#F2F3F5"/>
         <text x="284" y="130" text-anchor="end" class="s-txt">Ввод воды 32</text>
         <text x="180" y="164" text-anchor="middle" class="s-mut">369 x 150 см</text>
+      </svg>`
+    },
+    {
+      id: "q_septic_place",
+      group: "На объекте (замер и котельная)",
+      badge: "Септик / ЛОС",
+      urgent: true,
+      title: "Где именно закопают септик (ЛОС) и куда пойдёт сброс?",
+      desc: "Септик уже привезли на участок и оставили у входа, но точное место закапывания ещё не определено. Нужно уточнить у Умара и заказчика: 1) где и на каком расстоянии от северной стены котельной 1.5 (выпуск D110) и от забора его закопают, 2) куда пойдёт отвод очищенной воды (в северную придорожную канаву или дренажный колодец), 3) нужен ли принудительный насос в септике (отдельная неотключаемая линия Г-4 из ЩР-1).",
+      placeholder: "Например: закопаем в 4 м к северу от котельной, сброс принудительным насосом в придорожную канаву",
+      cap: "Точное положение септика задаёт трассу канализации D110 и отдельной линии питания Г-4 из котельной 1.5.",
+      svg: `<svg viewBox="0 0 360 175" aria-label="Схема выбора места закопки септика и сброса">
+        <defs>
+          <marker id="a_sep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80"/>
+          </marker>
+        </defs>
+        <rect x="20" y="14" width="320" height="22" rx="4" fill="#1D2024" stroke="#7D8490" stroke-dasharray="4 3"/>
+        <text x="180" y="29" text-anchor="middle" class="s-mut">Северный забор / придорожная канава</text>
+        <rect x="115" y="56" width="130" height="44" rx="6" class="s-acc-box" stroke-dasharray="5 3"/>
+        <text x="180" y="75" text-anchor="middle" class="s-acc-tx">Септик / ЛОС</text>
+        <text x="180" y="90" text-anchor="middle" class="s-mut">место = ?</text>
+        <line x1="180" y1="56" x2="180" y2="38" class="s-meas" marker-end="url(#a_sep)"/>
+        <text x="242" y="49" class="s-mut">сброс?</text>
+        <rect x="70" y="122" width="220" height="40" rx="6" class="s-room"/>
+        <text x="180" y="141" text-anchor="middle" class="s-bold">Котельная 1.5</text>
+        <text x="180" y="155" text-anchor="middle" class="s-mut">выпуск D110 + ЩР-1 (Г-4)</text>
+        <line x1="150" y1="122" x2="150" y2="102" class="s-meas" marker-end="url(#a_sep)"/>
+        <line x1="210" y1="122" x2="210" y2="102" class="s-dash" marker-end="url(#a_sep)"/>
+        <text x="118" y="114" class="s-mut">D110</text>
+        <text x="224" y="114" class="s-acc-tx">Г-4</text>
       </svg>`
     },
     {
