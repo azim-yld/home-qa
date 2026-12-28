@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#121419">
+<title>3D-разбор электрики дома FH-177</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="viewport"></div>
+<div id="labels-layer"></div>
+<div id="hover-tip" hidden></div>
+
+<header class="topbar">
+  <div class="bar-group">
+    <button class="tgl-btn mobile-menu-btn" id="btn-toggle-sidebar" title="Комнаты и вопросы">Комнаты</button>
+    <button class="seg-btn active" data-floor="1">1 этаж</button>
+    <button class="seg-btn" data-floor="2">2 этаж</button>
+    <button class="seg-btn" data-floor="all">Весь дом</button>
+    <button class="seg-btn" data-floor="0">Улица</button>
+  </div>
+
+  <div class="bar-group">
+    <button class="seg-btn" data-walls="full">Полные стены</button>
+    <button class="seg-btn active" data-walls="glass">Прозрачные</button>
+    <button class="seg-btn" data-walls="low">Низкие</button>
+  </div>
+
+  <div class="bar-group">
+    <button class="tgl-btn active" id="btn-furn">Мебель</button>
+    <button class="tgl-btn" id="btn-cables">Кабели: выкл</button>
+    <button class="tgl-btn is-warn" id="btn-vlad-only">Позиция Владу</button>
+    <button class="tgl-btn" id="btn-reset-cam">Общий вид</button>
+  </div>
+
+  <div class="topbar-spacer"></div>
+
+  <div class="bar-group">
+    <button class="tgl-btn is-primary" id="btn-guide">Справочник и щит</button>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sb-tabs">
+    <button class="sb-tab active" data-sbtab="rooms">Комнаты</button>
+    <button class="sb-tab" data-sbtab="vlad">Позиция Владу (<span id="vlad-count">0</span>)</button>
+  </div>
+  <div class="sb-search">
+    <input type="search" id="search-input" placeholder="Поиск: чайник, лестница, щит, В11...">
+  </div>
+  <div class="progress-row">
+    <span id="progress-text">Разобрано 0 из 17</span>
+    <span id="filter-hint"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="sb-scroll" id="sb-content"></div>
+</aside>
+
+<section class="inspector" id="inspector" hidden></section>
+
+<div class="legend">
+  <span><i class="dot" style="background:#FACC15"></i>Выключатель</span>
+  <span><i class="dot" style="background:#60A5FA"></i>Розетка</span>
+  <span><i class="dot" style="background:#FEF08A"></i>Свет</span>
+  <span><i class="dot" style="background:#FB923C"></i>Вывод техники / КЗТО</span>
+  <span><i class="dot" style="background:#C084FC"></i>Интернет / ТВ / камера</span>
+  <span><i class="dot" style="background:#22C55E"></i>Щит / безопасность</span>
+  <span><i class="dot" style="background:#EF4444"></i>Спросить Влада</span>
+</div>
+
+<div class="modal-backdrop" id="guide-modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Справочник электрики для встречи с Владом</h2>
+      <button class="insp-close" id="guide-close" aria-label="Закрыть">x</button>
+    </div>
+    <nav class="modal-nav" id="guide-nav">
+      <button class="m-tab active" data-gtab="vlad">Твоя позиция</button>
+      <button class="m-tab" data-gtab="shield">Щит ЩР-1</button>
+      <button class="m-tab" data-gtab="dict">Простой словарь</button>
+      <button class="m-tab" data-gtab="conduits">Гофры и штробы</button>
+      <button class="m-tab" data-gtab="order">Порядок работ</button>
+      <button class="m-tab" data-gtab="roles">Кто за что отвечает</button>
+    </nav>
+    <div class="modal-body" id="guide-body"></div>
+  </div>
+</div>
+
+<div class="webgl-fallback" id="webgl-fallback" hidden>
+  <div>
+    <h3>Не удалось загрузить 3D-движок</h3>
+    <p id="webgl-fallback-text">Нужен интернет для загрузки Three.js с CDN или локальная копия библиотеки.</p>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var primary = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  var fallback = "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js";
+  function loadScript(src, onload, onerror) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.onload = onload;
+    s.onerror = onerror;
+    document.head.appendChild(s);
+  }
+  function bootApp() {
+    loadScript("app.js", function () {}, function () {
+      var fb = document.getElementById("webgl-fallback");
+      document.getElementById("webgl-fallback-text").textContent = "Ошибка загрузки файла app.js.";
+      fb.hidden = false;
+    });
+  }
+  loadScript(primary, bootApp, function () {
+    loadScript(fallback, bootApp, function () {
+      document.getElementById("webgl-fallback").hidden = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>
