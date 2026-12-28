@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#121419">
+<title>3D-разбор сантехники и отопления дома FH-177</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="viewport"></div>
+<div id="labels-layer"></div>
+<div id="hover-tip" hidden></div>
+
+<header class="topbar">
+  <div class="bar-group">
+    <a class="tgl-btn standalone-back" id="btn-back-hub" href="../../../15_пульт_проекта/index.html" hidden>← Пульт</a>
+    <button class="tgl-btn mobile-menu-btn" id="btn-toggle-sidebar" title="Комнаты и решения">Комнаты</button>
+    <button class="seg-btn active" data-floor="1"><span class="lbl-full">1 этаж</span><span class="lbl-short">1 эт</span></button>
+    <button class="seg-btn" data-floor="2"><span class="lbl-full">2 этаж</span><span class="lbl-short">2 эт</span></button>
+    <button class="seg-btn" data-floor="all"><span class="lbl-full">Весь дом</span><span class="lbl-short">Все</span></button>
+    <button class="seg-btn" data-floor="0"><span class="lbl-full">Улица</span><span class="lbl-short">Ул.</span></button>
+  </div>
+
+  <div class="view-popover" id="view-popover">
+    <div class="vp-title">Стены</div>
+    <div class="bar-group vp-walls-group">
+      <button class="seg-btn" data-walls="full"><span class="lbl-full">Полные стены</span><span class="lbl-short">Полные</span></button>
+      <button class="seg-btn active" data-walls="glass">Прозрачные</button>
+      <button class="seg-btn" data-walls="low">Низкие</button>
+    </div>
+
+    <div class="vp-title">Слои и вид</div>
+    <div class="bar-group vp-layers-group">
+      <button class="tgl-btn active" id="btn-pipes">Трубы: все</button>
+      <button class="tgl-btn" id="btn-ufh">Тёплый пол</button>
+      <button class="tgl-btn active" id="btn-subfloor">Подполье</button>
+      <button class="tgl-btn active" id="btn-furn">Мебель</button>
+      <button class="tgl-btn is-warn" id="btn-decisions-only">Решения</button>
+      <button class="tgl-btn" id="btn-reset-cam">Общий вид</button>
+    </div>
+  </div>
+
+  <div class="topbar-spacer"></div>
+
+  <div class="bar-group topbar-right">
+    <button class="tgl-btn mobile-view-btn" id="btn-view-menu" type="button">Вид<i class="vp-dot" id="vp-dot" hidden></i></button>
+    <button class="tgl-btn is-primary" id="btn-guide"><span class="lbl-full">Справочник и котельная</span><span class="lbl-short">Узлы</span></button>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sb-tabs">
+    <button class="sb-tab active" data-sbtab="rooms">Комнаты</button>
+    <button class="sb-tab" data-sbtab="decisions">Решения (<span id="dec-count">0</span>)</button>
+  </div>
+  <div class="sb-search">
+    <input type="search" id="search-input" placeholder="Поиск: трап, бойлер, СТ-1, P03, H10...">
+  </div>
+  <div class="progress-row">
+    <span id="progress-text">Разобрано 0 из 17</span>
+    <span id="filter-hint"></span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="sb-scroll" id="sb-content"></div>
+</aside>
+
+<section class="inspector" id="inspector" hidden></section>
+
+<div class="legend">
+  <span><i class="dot" style="background:#38BDF8"></i>ХВС</span>
+  <span><i class="dot" style="background:#EF4444"></i>ГВС</span>
+  <span><i class="dot" style="background:#FB7185"></i>Рециркуляция</span>
+  <span><i class="dot" style="background:#F59E0B"></i>Канализация</span>
+  <span><i class="dot" style="background:#FB923C"></i>Отопление КЗТО</span>
+  <span><i class="dot" style="background:#2DD4BF"></i>Датчик протечки</span>
+  <span><i class="dot" style="background:#22C55E"></i>Оборудование</span>
+</div>
+
+<div class="modal-backdrop" id="guide-modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Справочник сантехники и котельной</h2>
+      <button class="insp-close" id="guide-close" aria-label="Закрыть">x</button>
+    </div>
+    <nav class="modal-nav" id="guide-nav">
+      <button class="m-tab active" data-gtab="decisions">Решения</button>
+      <button class="m-tab" data-gtab="boiler">Котельная 1.5</button>
+      <button class="m-tab" data-gtab="pie">Пирог пола</button>
+      <button class="m-tab" data-gtab="dict">Простой словарь</button>
+      <button class="m-tab" data-gtab="order">Порядок работ</button>
+      <button class="m-tab" data-gtab="check">До стяжки</button>
+    </nav>
+    <div class="modal-body" id="guide-body"></div>
+  </div>
+</div>
+
+<div class="webgl-fallback" id="webgl-fallback" hidden>
+  <div>
+    <h3>Не удалось загрузить 3D-движок</h3>
+    <p id="webgl-fallback-text">Нужен интернет для загрузки Three.js с CDN или локальная копия библиотеки.</p>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var primary = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  var fallback = "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js";
+  function loadScript(src, onload, onerror) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.onload = onload;
+    s.onerror = onerror;
+    document.head.appendChild(s);
+  }
+  function bootApp() {
+    loadScript("app.js", function () {}, function () {
+      var fb = document.getElementById("webgl-fallback");
+      document.getElementById("webgl-fallback-text").textContent = "Ошибка загрузки файла app.js.";
+      fb.hidden = false;
+    });
+  }
+  loadScript(primary, bootApp, function () {
+    loadScript(fallback, bootApp, function () {
+      document.getElementById("webgl-fallback").hidden = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -139,7 +139,6 @@
   var cableObjects = {};     // cid -> { group, lineMeshes, hitMeshes, cable }
   var cableHitMeshes = [];
   var activeLabels = [];     // { el, pos3D }
-  var roomLabels = [];       // { el, pos3D, floor, roomId }
 
   // === Вспомогательные функции геометрии ===
   function addEdgeOutline(mesh, color, opacity) {
@@ -187,21 +186,6 @@
       new THREE.MeshStandardMaterial({ color: 0xC8C4BC, roughness: 0.9, transparent: true, opacity: 0.42, depthWrite: false }));
     addEdgeOutline(shell, 0xE2E0DA, 0.45);
     gRooms[0].add(shell);
-
-    // Компасные подписи вокруг дома
-    var compassPts = [
-      { txt: "ВОСТОК (вход)", p: to3D(4625, -3400, 0), baseX: 4625, baseY: -3400 },
-      { txt: "ЗАПАД (терраса)", p: to3D(4625, 13800, 0), baseX: 4625, baseY: 13800 },
-      { txt: "ЮГ (солнце)", p: to3D(-2500, 5500, 0), baseX: -2500, baseY: 5500 },
-      { txt: "СЕВЕР (котельная и улица)", p: to3D(11900, 5500, 0), baseX: 11900, baseY: 5500 },
-    ];
-    compassPts.forEach(function (cp) {
-      var el = document.createElement("div");
-      el.className = "dim-label is-room";
-      el.textContent = cp.txt;
-      labelsLayer.appendChild(el);
-      roomLabels.push({ el: el, pos3D: cp.p, floor: "compass", roomId: null, baseX: cp.baseX, baseY: cp.baseY });
-    });
   })();
 
   // Единые бездублевые стены 1 и 2 этажей из DATA.floorWalls
@@ -272,20 +256,6 @@
       fMesh.userData = { roomId: room.id };
       fGrp.add(fMesh);
       gFloors[room.id] = fMesh;
-
-      // Центр подписи комнаты (для 2.7 смещён вправо от проёма лестницы)
-      var cx = 0, cy = 0;
-      if (room.id === "2.7") { cx = 4450; cy = 5050; }
-      else if (room.id === "1.4") { cx = 4400; cy = 2100; }
-      else {
-        room.polygon.forEach(function (pt) { cx += pt[0]; cy += pt[1]; });
-        cx /= room.polygon.length; cy /= room.polygon.length;
-      }
-      var rEl = document.createElement("div");
-      rEl.className = "dim-label is-room";
-      rEl.textContent = room.shortName;
-      labelsLayer.appendChild(rEl);
-      roomLabels.push({ el: rEl, pos3D: to3D(cx, cy, z0 + 25), floor: room.floor, roomId: room.id });
     }
 
     // 2. Мебель и оборудование
@@ -488,6 +458,9 @@
 
   dom.addEventListener("contextmenu", function (e) { e.preventDefault(); });
   dom.addEventListener("pointerdown", function (e) {
+    document.body.classList.remove("view-menu-open");
+    var vmBtn = document.getElementById("btn-view-menu");
+    if (vmBtn) vmBtn.classList.remove("active");
     if (e.pointerType === "touch") return;
     animCam = null;
     dragging = true;
@@ -534,6 +507,7 @@
   // Touch events для iPhone
   var tapStart = null;
   dom.addEventListener("touchstart", function (e) {
+    closeViewMenu();
     animCam = null;
     if (e.touches.length === 1) {
       var t = e.touches[0];
@@ -737,17 +711,6 @@
         l.material.opacity = highlight ? 0.98 : (state.selectedCableId ? 0.14 : 0.52);
         l.material.color.setHex(highlight ? 0xFFFFFF : co.baseColor);
       });
-    });
-
-    // Обновляем подписи комнат
-    var compassZ = (f === "2") ? DATA.meta.zFloor2 : 0;
-    roomLabels.forEach(function (rl) {
-      if (rl.floor === "compass") {
-        rl.el.style.display = "block";
-        if (rl.baseX != null) rl.pos3D.copy(to3D(rl.baseX, rl.baseY, compassZ));
-      } else {
-        rl.el.style.display = (f === "all" || String(rl.floor) === f) ? "block" : "none";
-      }
     });
   }
 
@@ -1415,7 +1378,39 @@
     cabBtn.classList.toggle("active", state.cableMode !== "off");
     cabBtn.textContent = state.cableMode === "off" ? "Кабели: выкл" : (state.cableMode === "active" ? "Кабели: актив." : "Кабели: все");
     document.getElementById("btn-vlad-only").classList.toggle("active", state.vladOnly);
+    var vpDot = document.getElementById("vp-dot");
+    if (vpDot) {
+      vpDot.hidden = !(state.cableMode !== "off" || state.vladOnly || !state.showFurn);
+    }
   }
+
+  function closeViewMenu() {
+    document.body.classList.remove("view-menu-open");
+    var btn = document.getElementById("btn-view-menu");
+    if (btn) btn.classList.remove("active");
+  }
+
+  function toggleViewMenu() {
+    var open = !document.body.classList.contains("view-menu-open");
+    if (open && window.innerWidth <= 900) {
+      document.body.classList.add("sidebar-closed");
+    }
+    document.body.classList.toggle("view-menu-open", open);
+    var btn = document.getElementById("btn-view-menu");
+    if (btn) btn.classList.toggle("active", open);
+  }
+
+  // Standalone-ссылка возврата в Пульт (скрыта внутри iframe)
+  (function initStandaloneBack() {
+    var back = document.getElementById("btn-back-hub");
+    if (!back) return;
+    var inFrame = false;
+    try { inFrame = (window.self !== window.top); } catch (e) { inFrame = true; }
+    if (!inFrame) {
+      back.href = (window.location.href.indexOf("/hub/3d/") !== -1) ? "../../index.html" : "../../../15_пульт_проекта/index.html";
+      back.hidden = false;
+    }
+  })();
 
   // === События интерфейса ===
   document.querySelectorAll("[data-floor]").forEach(function (btn) {
@@ -1453,11 +1448,30 @@
     applySceneVisibility();
   };
 
-  document.getElementById("btn-reset-cam").onclick = resetCameraForFloor;
+  document.getElementById("btn-reset-cam").onclick = function () {
+    closeViewMenu();
+    resetCameraForFloor();
+  };
+
+  var viewMenuBtn = document.getElementById("btn-view-menu");
+  if (viewMenuBtn) {
+    viewMenuBtn.onclick = function (e) {
+      e.stopPropagation();
+      toggleViewMenu();
+    };
+  }
 
   document.getElementById("btn-toggle-sidebar").onclick = function () {
+    closeViewMenu();
     document.body.classList.toggle("sidebar-closed");
   };
+
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeViewMenu();
+      document.getElementById("guide-modal").hidden = true;
+    }
+  });
 
   document.querySelectorAll(".sb-tab").forEach(function (tab) {
     tab.onclick = function () {
@@ -1496,9 +1510,8 @@
   var tmpV = new THREE.Vector3();
   function projectLabels() {
     var w = window.innerWidth, h = window.innerHeight;
-    var all = activeLabels.concat(roomLabels);
-    for (var i = 0; i < all.length; i++) {
-      var item = all[i];
+    for (var i = 0; i < activeLabels.length; i++) {
+      var item = activeLabels[i];
       if (item.el.style.display === "none") continue;
       tmpV.copy(item.pos3D).project(camera);
       if (tmpV.z > 1 || tmpV.z < -1) {
@@ -1583,6 +1596,8 @@
     closeGuide: function () {
       document.getElementById("guide-modal").hidden = true;
     },
+    toggleViewMenu: toggleViewMenu,
+    closeViewMenu: closeViewMenu,
   };
 
   requestAnimationFrame(animate);

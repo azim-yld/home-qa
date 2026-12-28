@@ -1705,13 +1705,53 @@ a { color: inherit; text-decoration: none; }
 .model3d-stub-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .model3d-open-link {
   font-size: 12.5px;
-  color: var(--muted);
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: var(--surface-2);
   white-space: nowrap;
+  font-weight: 600;
 }
-.model3d-open-link:hover { color: var(--ink); }
+.model3d-open-link:hover { background: var(--surface-3); }
+.model3d-fs-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(6px + var(--safe-t)) 10px 6px;
+  background: #0F1116;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+.model3d-fs-exit {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: #F4F4F6;
+  color: #09090B;
+  font-size: 12.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.model3d-fs-bar .seg button { height: 28px; padding: 0 9px; font-size: 12px; }
+body.m3d-fullscreen { overflow: hidden; }
+body.m3d-fullscreen .context-bar,
+body.m3d-fullscreen .bottombar,
+body.m3d-fullscreen .model3d-bar { display: none !important; }
+body.m3d-fullscreen .app-main { padding: 0; max-width: none; }
+body.m3d-fullscreen .model3d-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  height: 100dvh;
+  min-height: 0;
+  background: #121419;
+}
+body.m3d-fullscreen .model3d-fs-bar { display: flex; }
+body.m3d-fullscreen .model3d-frame { border-radius: 0; box-shadow: none; }
 
 /* Десктоп */
 @media (min-width: 820px) {
@@ -2003,6 +2043,7 @@ a { color: inherit; text-decoration: none; }
     activeRoom: null,
     roomSubtab: "all",
     model3dSubtab: "electric",
+    model3dFull: false,
     searchQuery: "",
     collapsedFloors: { 1: false, 2: false, 3: false },
     lbItems: [],
@@ -2381,6 +2422,10 @@ a { color: inherit; text-decoration: none; }
   function setTab(tab) {
     state.tab = tab;
     state.filterMenuOpen = false;
+    if (tab !== "model3d") {
+      state.model3dFull = false;
+      document.body.classList.remove("m3d-fullscreen");
+    }
     if (tab !== "rooms") state.activeRoom = null;
     syncNavButtons();
     render();
@@ -2396,31 +2441,53 @@ a { color: inherit; text-decoration: none; }
   }
 
   /* ---- 3D-МОДЕЛЬ (ЭЛЕКТРИКА / САНТЕХНИКА) ---- */
+  function setModel3dFullscreen(on) {
+    state.model3dFull = !!on;
+    document.body.classList.toggle("m3d-fullscreen", state.model3dFull);
+  }
+
   function renderModel3dView() {
     const main = document.getElementById("appMain");
     const sub = state.model3dSubtab || "electric";
-    const bodyHtml = sub === "electric"
-      ? `<iframe class="model3d-frame" src="./3d/electric/index.html" title="3D-модель электрики" allow="fullscreen"></iframe>`
-      : `<div class="model3d-stub"><div class="model3d-stub-card"><h3>3D-сантехника и отопление</h3><p>Раздел сантехники, тёплых полов, котельной и лучей КЗТО добавим сюда следующим этапом. Архитектура вкладки уже готова.</p></div></div>`;
+    const src = sub === "electric" ? "./3d/electric/index.html" : "./3d/plumbing/index.html";
+    const ttl = sub === "electric" ? "3D-модель электрики" : "3D-модель сантехники и отопления";
     main.innerHTML = `
       <div class="model3d-wrap">
+        <div class="model3d-fs-bar">
+          <button type="button" class="model3d-fs-exit" id="btnM3dExitFull">← Назад в Пульт</button>
+          <div class="seg">
+            <button type="button" data-m3d="electric" class="${sub === "electric" ? "active" : ""}">Электрика</button>
+            <button type="button" data-m3d="plumbing" class="${sub === "plumbing" ? "active" : ""}">Сантехника</button>
+          </div>
+        </div>
         <div class="model3d-bar">
           <div class="seg">
             <button type="button" data-m3d="electric" class="${sub === "electric" ? "active" : ""}">Электрика</button>
             <button type="button" data-m3d="plumbing" class="${sub === "plumbing" ? "active" : ""}">Сантехника</button>
           </div>
-          ${sub === "electric" ? `<a class="model3d-open-link" href="./3d/electric/index.html" target="_blank" rel="noopener">На весь экран</a>` : ``}
+          <button type="button" class="model3d-open-link" id="btnM3dFullscreen">На весь экран</button>
         </div>
-        ${bodyHtml}
+        <iframe class="model3d-frame" src="${src}" title="${ttl}" allow="fullscreen"></iframe>
       </div>
     `;
+    document.body.classList.toggle("m3d-fullscreen", !!state.model3dFull);
     main.querySelectorAll("[data-m3d]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.model3dSubtab = btn.dataset.m3d;
         renderModel3dView();
       });
     });
+    const fsBtn = document.getElementById("btnM3dFullscreen");
+    if (fsBtn) fsBtn.addEventListener("click", () => setModel3dFullscreen(true));
+    const exitBtn = document.getElementById("btnM3dExitFull");
+    if (exitBtn) exitBtn.addEventListener("click", () => setModel3dFullscreen(false));
   }
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.model3dFull) {
+      setModel3dFullscreen(false);
+    }
+  });
 
   /* ---- 1. ЧЕРТЕЖИ ---- */
   function buildPackLightboxItems(pack, pages) {

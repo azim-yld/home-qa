@@ -14,30 +14,36 @@
 
 <header class="topbar">
   <div class="bar-group">
+    <a class="tgl-btn standalone-back" id="btn-back-hub" href="../../../15_пульт_проекта/index.html" hidden>← Пульт</a>
     <button class="tgl-btn mobile-menu-btn" id="btn-toggle-sidebar" title="Комнаты и вопросы">Комнаты</button>
-    <button class="seg-btn active" data-floor="1">1 этаж</button>
-    <button class="seg-btn" data-floor="2">2 этаж</button>
-    <button class="seg-btn" data-floor="all">Весь дом</button>
-    <button class="seg-btn" data-floor="0">Улица</button>
+    <button class="seg-btn active" data-floor="1"><span class="lbl-full">1 этаж</span><span class="lbl-short">1 эт</span></button>
+    <button class="seg-btn" data-floor="2"><span class="lbl-full">2 этаж</span><span class="lbl-short">2 эт</span></button>
+    <button class="seg-btn" data-floor="all"><span class="lbl-full">Весь дом</span><span class="lbl-short">Все</span></button>
+    <button class="seg-btn" data-floor="0"><span class="lbl-full">Улица</span><span class="lbl-short">Ул.</span></button>
   </div>
 
-  <div class="bar-group">
-    <button class="seg-btn" data-walls="full">Полные стены</button>
-    <button class="seg-btn active" data-walls="glass">Прозрачные</button>
-    <button class="seg-btn" data-walls="low">Низкие</button>
-  </div>
+  <div class="view-popover" id="view-popover">
+    <div class="vp-title">Стены</div>
+    <div class="bar-group vp-walls-group">
+      <button class="seg-btn" data-walls="full"><span class="lbl-full">Полные стены</span><span class="lbl-short">Полные</span></button>
+      <button class="seg-btn active" data-walls="glass">Прозрачные</button>
+      <button class="seg-btn" data-walls="low">Низкие</button>
+    </div>
 
-  <div class="bar-group">
-    <button class="tgl-btn active" id="btn-furn">Мебель</button>
-    <button class="tgl-btn" id="btn-cables">Кабели: выкл</button>
-    <button class="tgl-btn is-warn" id="btn-vlad-only">Позиция Владу</button>
-    <button class="tgl-btn" id="btn-reset-cam">Общий вид</button>
+    <div class="vp-title">Слои и вид</div>
+    <div class="bar-group vp-layers-group">
+      <button class="tgl-btn active" id="btn-furn">Мебель</button>
+      <button class="tgl-btn" id="btn-cables">Кабели: выкл</button>
+      <button class="tgl-btn is-warn" id="btn-vlad-only">Позиция Владу</button>
+      <button class="tgl-btn" id="btn-reset-cam">Общий вид</button>
+    </div>
   </div>
 
   <div class="topbar-spacer"></div>
 
-  <div class="bar-group">
-    <button class="tgl-btn is-primary" id="btn-guide">Справочник и щит</button>
+  <div class="bar-group topbar-right">
+    <button class="tgl-btn mobile-view-btn" id="btn-view-menu" type="button">Вид<i class="vp-dot" id="vp-dot" hidden></i></button>
+    <button class="tgl-btn is-primary" id="btn-guide"><span class="lbl-full">Справочник и щит</span><span class="lbl-short">Щит</span></button>
   </div>
 </header>
 
