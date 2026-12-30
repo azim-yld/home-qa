@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Второй круг брифа дома FH-177</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --snow: #F5F3EE;
+  --paper: #FDFBF7;
+  --raised: #EFECE6;
+  --ink: #1F1D1A;
+  --secondary: #534E47;
+  --muted: #706A61;
+  --oak: #8E5A28;
+  --oak-hover: #74491F;
+  --oak-soft: #F4ECE2;
+  --moss: #4B5E49;
+  --moss-soft: #EAEFE9;
+  --hairline: rgba(31, 29, 26, 0.08);
+  --line: #DCD7CE;
+  --frame: #E8E4DC;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --display: "Jost", "Segoe UI", system-ui, sans-serif;
+  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background: var(--snow);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+body { display: flex; flex-direction: column; }
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: 0;
+}
+p { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--oak); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: var(--ink);
+  color: #FDFBF7;
+  font: 500 14px/1 var(--body);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), opacity 150ms var(--ease), transform 120ms var(--ease);
+}
+.btn:hover { background: #0D0C0A; }
+.btn:active { transform: scale(0.98); }
+.btn.oak { background: var(--oak); color: #FDFBF7; }
+.btn.oak:hover { background: var(--oak-hover); }
+.btn.ghost { background: var(--raised); color: var(--ink); border-color: var(--hairline); }
+.btn.ghost:hover { background: #E6E2DA; }
+.btn.small { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper);
+  border-bottom: 1px solid var(--hairline);
+}
+.topbar-inner {
+  width: min(1320px, 100% - 32px);
+  margin-inline: auto;
+  min-height: 56px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.top-center { text-align: center; min-width: 0; }
+.step-kicker {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.step-heading {
+  font: 500 17px/1.25 var(--display);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+.progress-track { height: 2px; background: var(--hairline); width: 100%; overflow: hidden; }
+.progress-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--oak);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 320ms var(--ease);
+}
+
+.stage {
+  flex: 1;
+  width: min(1320px, 100% - 32px);
+  margin-inline: auto;
+  padding: 24px 0 96px;
+  display: flex;
+  flex-direction: column;
+}
+
+.intro-box {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: clamp(24px, 4vw, 48px);
+  box-shadow: 0 8px 24px rgba(31, 29, 26, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 960px;
+  margin: auto;
+}
+.intro-kicker {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--moss);
+}
+.intro-box h1 {
+  font-size: clamp(32px, 4.2vw, 48px);
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  max-width: 20ch;
+}
+.intro-lead {
+  max-width: 60ch;
+  color: var(--secondary);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.intro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+.intro-cell strong {
+  display: block;
+  font: 500 18px/1.3 var(--display);
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.intro-cell span { font-size: 14px; color: var(--secondary); line-height: 1.45; }
+.intro-note {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.step-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(340px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.visual-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.visual-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--frame);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 4px 16px rgba(31, 29, 26, 0.05);
+  cursor: zoom-in;
+}
+.visual-frame.is-plan {
+  aspect-ratio: 4 / 3;
+  background: #FFFFFF;
+}
+.visual-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.visual-frame.is-plan .visual-img { object-fit: contain; }
+
+.visual-dual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dual-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dual-item .visual-frame {
+  aspect-ratio: 16 / 10;
+}
+.dual-cap {
+  font-size: 13px;
+  color: var(--secondary);
+  line-height: 1.4;
+}
+.dual-cap strong { color: var(--ink); font-weight: 500; }
+
+.gallery-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tab-btn {
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+}
+.tab-btn:hover { background: var(--oak-soft); }
+.tab-btn:active { transform: scale(0.98); }
+.tab-btn.is-active { background: var(--ink); color: #FDFBF7; border-color: var(--ink); }
+.visual-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.visual-caption strong { color: var(--secondary); font-weight: 500; }
+
+.control-col {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(31, 29, 26, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.step-ref {
+  font-size: 14px;
+  color: var(--secondary);
+  line-height: 1.5;
+}
+.step-story {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--secondary);
+  line-height: 1.5;
+}
+.step-story p.lead {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.q-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.q-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.q-hint {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.choice-btn {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--hairline);
+  background: var(--snow);
+  color: var(--ink);
+  padding: 12px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+}
+.choice-btn:hover { background: var(--raised); }
+.choice-btn:active { transform: scale(0.99); }
+.choice-btn.is-active {
+  background: var(--oak-soft);
+  border-color: var(--oak);
+}
+.choice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.rec-tag {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  background: var(--moss-soft);
+  color: var(--moss);
+  padding: 2px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.choice-desc {
+  font-size: 13px;
+  color: var(--secondary);
+  line-height: 1.45;
+}
+.pros-cons {
+  margin-top: 4px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.42;
+}
+.pros-cons .pro { color: #2D5234; }
+.pros-cons .con { color: #7C3D24; }
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip-btn {
+  border: 1px solid var(--hairline);
+  background: var(--snow);
+  color: var(--ink);
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+}
+.chip-btn:hover { background: var(--raised); }
+.chip-btn:active { transform: scale(0.98); }
+.chip-btn.is-active { background: var(--ink); color: #FDFBF7; border-color: var(--ink); }
+
+.floor-switch-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.floor-switch-bar .tab-btn {
+  background: var(--raised);
+  min-height: 36px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+.floor-switch-bar .tab-btn.is-active {
+  background: var(--oak);
+  border-color: var(--oak);
+  color: #FDFBF7;
+}
+
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background: var(--snow);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.4;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+}
+.check-item.is-checked { background: var(--moss-soft); border-color: rgba(75, 94, 73, 0.35); }
+.check-item input { margin-top: 2px; accent-color: var(--moss); }
+
+.text-input, .text-area {
+  width: 100%;
+  border: 1px solid var(--hairline);
+  background: var(--snow);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--ink);
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+}
+.text-input:focus, .text-area:focus { background: var(--paper); border-color: var(--oak); outline: none; }
+.text-input::placeholder, .text-area::placeholder { color: var(--muted); }
+.text-area { resize: vertical; min-height: 72px; }
+
+.summary-shell {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: clamp(20px, 3vw, 32px);
+  box-shadow: 0 4px 16px rgba(31, 29, 26, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 960px;
+  margin-inline: auto;
+  width: 100%;
+}
+.sum-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hairline);
+  align-items: start;
+}
+.sum-row:last-child { border-bottom: 0; }
+.sum-title { font-weight: 500; font-size: 15px; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.sum-val { font-size: 14px; color: var(--secondary); line-height: 1.45; }
+.sum-extra { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.sum-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.sum-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.status-line {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--moss-soft);
+  color: #243823;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bottombar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: var(--paper);
+  border-top: 1px solid var(--hairline);
+}
+.bottombar-inner {
+  width: min(1320px, 100% - 32px);
+  margin-inline: auto;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bottom-right { display: flex; gap: 8px; }
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 29, 26, 0.36);
+  z-index: 40;
+}
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 88vw);
+  background: var(--paper);
+  border-right: 1px solid var(--hairline);
+  z-index: 50;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  box-shadow: 8px 0 24px rgba(31, 29, 26, 0.10);
+}
+.sb-head { display: flex; justify-content: space-between; align-items: center; }
+.sb-item {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 140ms var(--ease);
+}
+.sb-item:hover { background: var(--raised); }
+.sb-item.is-active { background: var(--oak-soft); }
+.sb-name { font-size: 14px; font-weight: 500; display: block; font-variant-numeric: tabular-nums; }
+.sb-sub { font-size: 12px; color: var(--muted); display: block; }
+.sb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+  flex-shrink: 0;
+}
+.sb-dot.is-done { background: var(--moss); }
+
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(440px, calc(100% - 32px));
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: 24px;
+  z-index: 60;
+  box-shadow: 0 16px 40px rgba(31, 29, 26, 0.14);
+  display: grid;
+  gap: 16px;
+}
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.modal-head h2 { font-size: 20px; font-weight: 500; }
+.contact-links { display: grid; gap: 8px; }
+.contact-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background: var(--snow);
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 500;
+  transition: background-color 140ms var(--ease);
+}
+.contact-card:hover { background: var(--oak-soft); }
+.contact-card span { font-size: 13px; font-weight: 400; color: var(--secondary); font-variant-numeric: tabular-nums; }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(20, 19, 17, 0.94);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+}
+.lb-bar {
+  width: 100%;
+  max-width: 1440px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: #F5F3EE;
+}
+.lb-title {
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-btns { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.lb-vp {
+  width: min(96vw, 1440px);
+  height: calc(100dvh - 120px);
+  overflow: hidden;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+}
+.lb-vp img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.lb-hint { color: #C9C4BC; font-size: 12px; text-align: center; }
+
+@media (max-width: 960px) {
+  .step-layout { grid-template-columns: 1fr; gap: 16px; }
+  .intro-grid { grid-template-columns: 1fr; gap: 12px; }
+  .sum-fields { grid-template-columns: 1fr; }
+  .stage { padding-top: 16px; padding-bottom: 88px; }
+  .control-col { padding: 20px; }
+  .step-heading { font-size: 16px; }
+}
+@media (max-width: 640px) {
+  .visual-dual { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .topbar-inner { width: calc(100% - 24px); }
+  .stage { width: calc(100% - 24px); }
+  .bottombar-inner { width: calc(100% - 24px); }
+  .btn { padding: 0 12px; min-height: 40px; font-size: 13px; }
+  .visual-frame.is-plan { aspect-ratio: 4 / 3; }
+  .check-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button type="button" class="btn ghost small" id="menuBtn">Шаги</button>
+    <div class="top-center">
+      <div class="step-kicker" id="topKicker">Дом FH-177</div>
+      <div class="step-heading" id="topHeading">Второй круг брифа</div>
+    </div>
+    <button type="button" class="btn ghost small" id="discussBtn">Обсудить</button>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<footer class="bottombar" id="bottombar" hidden>
+  <div class="bottombar-inner">
+    <button type="button" class="btn ghost" id="prevBtn">Назад</button>
+    <div class="bottom-right">
+      <button type="button" class="btn oak" id="nextBtn">Далее</button>
+    </div>
+  </div>
+</footer>
+
+<div class="backdrop" id="backdrop" hidden></div>
+<aside class="sidebar" id="sidebar" hidden>
+  <div class="sb-head">
+    <strong style="font-family:var(--display);font-size:1.15rem;font-weight:500;">Разделы</strong>
+    <button type="button" class="btn ghost small" id="closeSidebarBtn">Закрыть</button>
+  </div>
+  <div id="sbList" style="display:flex;flex-direction:column;gap:4px;"></div>
+</aside>
+
+<div class="modal" id="discussModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-head">
+    <h2 id="modalTitle">Обсудить детали</h2>
+    <button type="button" class="btn ghost small" id="closeModalBtn">Закрыть</button>
+  </div>
+  <p style="font-size:0.9rem;color:var(--muted);">Если что-то непонятно, позвоните или напишите.</p>
+  <div class="contact-links">
+    <a class="contact-card" href="tel:+79134742078">
+      <strong>Позвонить</strong>
+      <span class="num">+7 913 474-20-78</span>
+    </a>
+    <a class="contact-card" href="sms:+79134742078">
+      <strong>Написать СМС</strong>
+      <span class="num">+7 913 474-20-78</span>
+    </a>
+    <a class="contact-card" href="https://t.me/helirxn" target="_blank" rel="noopener">
+      <strong>Telegram</strong>
+      <span>@helirxn</span>
+    </a>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lb-bar">
+    <div class="lb-title" id="lbTitle"></div>
+    <div class="lb-btns">
+      <button type="button" class="btn ghost small" id="lbOut">−</button>
+      <button type="button" class="btn ghost small" id="lbReset">100%</button>
+      <button type="button" class="btn ghost small" id="lbIn">+</button>
+      <button type="button" class="btn oak small" id="lbClose">Закрыть</button>
+    </div>
+  </div>
+  <div class="lb-vp" id="lbVp"><img id="lbImg" alt=""></div>
+  <div class="lb-hint">Колесо мыши, двойной клик или щипок пальцами для приближения</div>
+</div>
+
+<script>
+const CONFIG = {
+  previewMode: false,
+  tuqoFormUrl: "https://api.tuqo.ru/f/bd2fe08a-7d77-4add-b38b-70a4e039fd96",
+  tuqoHoneypotField: "_hp_d43f3aa876",
+  sendTimeoutMs: 15000
+};
+const STORE_KEY = "fh177-brief-round2-v8";
+const PAGE_LOADED_AT = Date.now();
+const PURE_3D_NOTE = "Точная 3D-модель дома в масштабе 1:1. Геометрия и размеры совпадают с чертежами";
+const AI_NOTE = "ИИ-визуализация поверх точной 3D-модели дома: размеры и расположение совпадают с чертежами, финальный дизайн утвердим в третьем брифе";
+
+const STEPS = [
+  {
+    id: "plans",
+    group: "Планы",
+    shortTitle: "Планы мебели",
+    title: "Обновлённые планы мебели 1 и 2 этажей",
+    isPlan: true,
+    mediaKind: "plan",
+    floorControlsInRight: true,
+    ref: "На планах показаны обновлённое положение дверей в детские комнаты (в упор к холлу 2 этажа), когтеточка в гостиной, клетка для крыс в спальне родителей, лестница 11+7 и лоточек для кошки в санузле 1 этажа.",
+    views: [
+      { id: "p1", label: "1 этаж", img: "./img/plan_1f.png", cap: "1 этаж" },
+      { id: "p2", label: "2 этаж", img: "./img/plan_2f.png", cap: "2 этаж" }
+    ],
+    questions: [
+      {
+        id: "status",
+        kind: "chips",
+        label: "",
+        options: ["Всё подходит", "Есть правки"]
+      }
+    ]
+  },
+  {
+    id: "kitchen_pilon",
+    group: "Кухня 1.3",
+    shortTitle: "Лёгкий простенок 60×15 см",
+    title: "Лёгкий простенок 60×15 см между кухней и гостиной",
+    mediaKind: "ai",
+    ref: "Сейчас этого простенка на объекте нет. Электрик может поставить выключатели и на бетонную колонну, но предлагает собрать рядом лёгкий недорогой простенок (например, из гипсокартона). На нём удобно разместить выключатели света кухни и столовой (споты, подвес над столом и свет над барной стойкой).",
+    variantMode: true,
+    variants: [
+      {
+        id: "wall",
+        label: "С простенком",
+        title: "Сделать лёгкий простенок 60×15 см под выключатели",
+        rec: true,
+        pros: "Аккуратно закрывает торец кухни, все выключатели кухни и столовой удобно встают на нём без врезки в бетонную колонну, конструкция лёгкая и недорогая.",
+        cons: "Нужно собрать и отделать небольшой участок стены, проём станет визуально чуть уже.",
+        views: [
+          { id: "v_wall", label: "С простенком 60×15 см", img: "./img/pilon_wall.webp", cap: "С лёгким простенком 60×15 см: торец пенала закрыт, выключатели удобно стоят на простенке" }
+        ]
+      },
+      {
+        id: "open",
+        label: "Без простенка",
+        title: "Без простенка, выключатели на бетонной колонне",
+        rec: false,
+        pros: "Больше света и полностью открытый проход, ничего не нужно достраивать.",
+        cons: "Виден боковой торец пенала с холодильником, а выключатели придётся монтировать в твёрдую бетонную колонну.",
+        views: [
+          { id: "v_open", label: "Открытый проход", img: "./img/pilon_open.webp", cap: "Без простенка: боковина пенала открыта в сторону гостиной" }
+        ]
+      }
+    ],
+    questions: []
+  },
+  {
+    id: "kitchen_column",
+    group: "Кухня 1.3",
+    shortTitle: "Пенал кухни",
+    title: "Техника в пенале кухни (духовка, СВЧ, кофемашина)",
+    mediaKind: "ai",
+    ref: "Три отдельных прибора не помещаются в один пенал на удобной высоте. Выберите схему по точным 3D-кадрам кухни.",
+    variantMode: true,
+    variants: [
+      {
+        id: "combo",
+        label: "1 пенал: 2-в-1 + кофе",
+        title: "Один пенал: духовка 2-в-1 с СВЧ + встроенная кофемашина",
+        rec: true,
+        pros: "Сохраняется вся рабочая столешница рядом с варочной панелью, оба прибора на уровне глаз.",
+        cons: "Духовка и микроволновка объединены в одном приборе.",
+        views: [
+          { id: "c1", label: "1 пенал (2-в-1)", img: "./img/kcol_combo.webp", cap: "Один пенал: духовка 2-в-1 с СВЧ внизу и встроенная кофемашина над ней" }
+        ]
+      },
+      {
+        id: "two_cols",
+        label: "2 пенала",
+        title: "Добавить второй пенал для отдельной кофемашины",
+        rec: false,
+        pros: "У каждого прибора своя ниша: отдельные духовка, СВЧ и встроенная кофемашина.",
+        cons: "Уменьшается рабочая столешница рядом с варочной панелью на 55 см.",
+        views: [
+          { id: "c2", label: "2 пенала", img: "./img/kcol_two.webp", cap: "Два пенала: в одном духовка и СВЧ, во втором встроенная кофемашина" }
+        ]
+      },
+      {
+        id: "countertop",
+        label: "Кофемашина на столе",
+        title: "Отдельная кофемашина на столешнице",
+        rec: false,
+        pros: "В пенале остаются стандартные отдельные духовка и СВЧ, проще обслуживание и ремонт кофемашины.",
+        cons: "Кофемашина занимает часть столешницы рядом с варочной панелью.",
+        views: [
+          { id: "c3", label: "На столешнице", img: "./img/kcol_countertop.webp", cap: "В пенале отдельные духовка и СВЧ, кофемашина стоит на столешнице" }
+        ]
+      }
+    ],
+    questions: []
+  },
+  {
+    id: "guest_11",
+    group: "Гостевая 1.1",
+    shortTitle: "Гостевая спальня 1.1",
+    title: "Гостевая спальня 1.1: зеркало, комод и свет у кровати",
+    mediaKind: "ai",
+    ref: "Уточняем три детали для электрики в гостевой комнате: как включать подсветку зеркала, нужна ли розетка у комода и какие светильники вешать над прикроватными тумбами.",
+    views: [
+      { id: "g_dresser", label: "Комод и зеркало", img: "./img/guest11_dresser.webp", cap: "Зона комода, зеркала с подсветкой и выключателей у входа" },
+      { id: "g_bed", label: "Кровать и тумбы", img: "./img/guest11_bed.webp", cap: "Кровать 140 см, тумбы по 40 см и настенные бра над ними" }
+    ],
+    questions: [
+      {
+        id: "mirror_switch",
+        kind: "choices",
+        label: "Как включать подсветку зеркала над комодом",
+        options: [
+          { id: "wall_entry", title: "Выключателем на стене у входа", desc: "Удобно включать свет зеркала сразу, как заходите в комнату." },
+          { id: "builtin", title: "Кнопкой или сенсором на самом зеркале", desc: "Меньше клавиш у двери, подсветка включается прямо на зеркале." }
+        ]
+      },
+      {
+        id: "dresser_socket",
+        kind: "choices",
+        label: "Нужна ли розетка у комода и где её поставить",
+        options: [
+          { id: "above_dresser", title: "Да, над столешницей комода", desc: "Удобно включать фен, отпариватель, настольную лампу или зарядку." },
+          { id: "beside_dresser", title: "Да, сбоку от комода внизу у пола", desc: "Розетка не бросается в глаза, подойдёт для напольной техники и уборки." },
+          { id: "none", title: "Нет, достаточно розеток у кровати и у входа", desc: "Стена рядом с комодом останется полностью чистой." }
+        ]
+      },
+      {
+        id: "bedside_light",
+        kind: "choices",
+        label: "Свет над прикроватными тумбами",
+        options: [
+          { id: "sconces", title: "Настенные бра", rec: true, desc: "Компактно, не мешают в проходе и удобно направлять свет для чтения." },
+          { id: "pendants", title: "Подвесные светильники с потолка", desc: "Более заметный акцент, но провода нужно заранее вывести на потолке." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "bath16_cat",
+    group: "Санузел 1.6",
+    shortTitle: "Лоток кошки 1.6",
+    title: "Санузел 1 этажа: место лотка и лаз в двери",
+    mediaKind: "ai",
+    ref: "Дизайн санузла пока не утверждаем, это сделаем в третьем брифе. Сейчас выбираем два независимых решения: куда поставить лоток и нужен ли лаз в цвет двери.",
+    dualVisual: true,
+    dualResolve: (a) => {
+      const underTowel = a.litter_pos === "under_towel";
+      const isAjar = a.cat_door === "ajar";
+      const doorImg = underTowel
+        ? (isAjar ? "./img/cat16_door_ajar_t.webp" : "./img/cat16_door_flap_t.webp")
+        : (isAjar ? "./img/cat16_door_ajar.webp" : "./img/cat16_door_flap.webp");
+      return [
+        underTowel
+          ? { img: "./img/cat16_loc_towel.webp", label: "Место лотка", cap: "Лоток под полотенцесушителем, у тумбы 2 ящика" }
+          : { img: "./img/cat16_loc_vanity.webp", label: "Место лотка", cap: "Лоток под раковиной, тумба поднята до 1 ящика" },
+        isAjar
+          ? { img: doorImg, label: "Дверь", cap: "Без лаза: дверь приоткрыта на напольном стопоре" }
+          : { img: doorImg, label: "Дверь", cap: "Аккуратный лаз в цвет белой двери" }
+      ];
+    },
+    questions: [
+      {
+        id: "litter_pos",
+        kind: "choices",
+        label: "Где расположить лоток",
+        options: [
+          { id: "under_vanity", title: "Под раковиной (тумба на 1 ящик)", rec: true, desc: "Пол под полотенцесушителем полностью свободен, лоток спрятан с прохода." },
+          { id: "under_towel", title: "Под полотенцесушителем (тумба на 2 ящика)", desc: "Сохраняются два выдвижных ящика в тумбе, лоток стоит в углу." }
+        ]
+      },
+      {
+        id: "cat_door",
+        kind: "choices",
+        label: "Устанавливать ли лаз в двери",
+        options: [
+          { id: "white_flap", title: "Да, сделать лаз в цвет белой двери", rec: true, desc: "Дверь всегда закрыта, лаз почти незаметен на белом полотне." },
+          { id: "ajar", title: "Нет, оставлять дверь приоткрытой", desc: "Полотно остаётся цельным, на полу ставится аккуратный стопор." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "stair",
+    group: "Лестница 11+7",
+    shortTitle: "Лестница и робот",
+    title: "Предлагаем схему лестницы 11 + 7",
+    mediaKind: "ai",
+    story: [
+      "Предлагаем схему 11 + 7",
+      "Вы хотели полностью закрытую лестницу. Но при двух маршах по 9 ступеней двери внизу и наверху оказываются вплотную к ступеням, а это небезопасно. Нужна площадка от двери до первой ступени.",
+      "Поэтому начало лестницы мы сдвинули ближе к коридору, а площадку между маршами подняли, теперь под лестницей ~180см вместо ~160см. Высота ступеней не изменилась, зато наверху между дверью и первой ступенью появились ~60 см пространства.",
+      "Внизу оставляем открытый вход на лестницу, дверь не поместится.",
+      "Наверху ставим дверь со вставкой из безопасного стекла: ступени видно ещё до того, как её откроешь.",
+      "Перегородку между маршами предлагаем довести не до потолка, а только до второго марша. Она скроет кладовую, но сохранит свет из окна и не помешает поднимать крупную мебель.",
+      "Под лестницей, как вы и просили, будет кладовая с дверью. В углу разместим робот-пылесос: сделаем для него внизу двери вырез высотой 14–16 см со шторкой и подведём розетку."
+    ],
+    views: [
+      { id: "s1", label: "1 этаж, вход", img: "./img/stair11_1f.webp", cap: "1 этаж: открытый вход на лестницу 11+7 и дверь склада слева" },
+      { id: "s2", label: "Сбоку из холла", img: "./img/stair11_1f_s.webp", cap: "Вид из холла: естественный свет и подход к ступеням" },
+      { id: "s3", label: "Подъём вверх", img: "./img/stair11_up.webp", cap: "Подъём к двери второго этажа со вставкой безопасного стекла" },
+      { id: "s4", label: "2 этаж (закрыта)", img: "./img/stair11_2f.webp", cap: "2 этаж: дверь с петлями на новой перегородке (со стороны детских)" },
+      { id: "s5", label: "2 этаж (открыта)", img: "./img/stair11_2f_open.webp", cap: "2 этаж: дверь полностью ложится на новую перегородку" },
+      { id: "s6", label: "Вид вниз", img: "./img/stair11_down.webp", cap: "Спуск со второго этажа" },
+      { id: "robot", label: "Схема робота", img: "./img/stair_robot_corners.webp", cap: "План под лестницей: перегородка заканчивается у площадки, позиции 1 и 2", isPlan: true }
+    ],
+    questions: [
+      {
+        id: "stair_decision",
+        kind: "chips",
+        label: "Решение по лестнице 11+7",
+        options: ["Утверждаю", "Нужны правки"]
+      },
+      {
+        id: "robot_corner",
+        kind: "choices",
+        label: "Куда ставим станцию робота-пылесоса",
+        hint: "Позиции 1 и 2 показаны на вкладке «Схема робота».",
+        options: [
+          { id: "corner_1", title: "Позиция 1 (дальний угол под площадкой)", rec: true, desc: "Текущий вариант в глубине кладовой." },
+          { id: "corner_2", title: "Позиция 2 (угол со стороны первого марша)", desc: "Перегородка не идёт до окна, угол доступен из кладовой." },
+          { id: "other", title: "Другое место (напишу в комментарии)", desc: "Укажите удобный угол или комнату ниже." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "pantry",
+    group: "Кладовая 1.7",
+    shortTitle: "Кладовая при кухне",
+    title: "Кладовая 1.7: дверь в проёме или дверцы-купе на стеллажах",
+    mediaKind: "ai",
+    ref: "Мы помним, что вы не хотите открытые полки. Поэтому два варианта: либо ставим дверь в проём и сами стеллажи внутри остаются открытыми, либо дверь не ставим и закрываем оба стеллажа раздвижными белыми дверями-купе (по 2 створки на каждый стеллаж, верхний подвес без порожка на полу, врезные ручки по двум внешним краям). В левой нижней части дальнего стеллажа оставлена ниша по высоте (~58 см) под табуретку для быстрого доступа к верхним полкам.",
+    variantMode: true,
+    variants: [
+      {
+        id: "2",
+        label: "Без двери + купе",
+        title: "Открытый проём и 2-дверные купе на стеллажах",
+        rec: true,
+        pros: "Полки закрыты от пыли, нет распашной двери в проход кухни, нет порожка на полу (табуретка выдвигается свободно). У дальнего стеллажа правая створка всегда в углу, левая сдвигается вправо.",
+        cons: "Чтобы достать вещи с полки или табуретку, нужно сдвинуть створку в сторону.",
+        views: [
+          { id: "v2_bar", label: "Вид от барного стола", img: "./img/pantry_v2_bar.webp", cap: "Камера от барного стола: свободный проём без двери, внутри белые фасады купе" },
+          { id: "v2_in", label: "Внутри (ниша табуретки)", img: "./img/pantry_v2_in.webp", cap: "Левая створка дальнего стеллажа сдвинута вправо, ниша под табуретку с вертикальной опорой" }
+        ]
+      },
+      {
+        id: "1",
+        label: "Дверь + открытые полки",
+        title: "Белая распашная дверь в проём и открытые стеллажи",
+        rec: false,
+        pros: "При открытой двери сразу видны все полки и табуретка без сдвигания створок.",
+        cons: "Узкая дверь 60 см открывается наружу в кухню и занимает часть прохода, внутри стеллажи открыты.",
+        views: [
+          { id: "v1_bar", label: "Вид от барного стола", img: "./img/pantry_v1_bar.webp", cap: "Камера от барного стола: белая гладкая дверь в проёме кладовой" },
+          { id: "v1_in", label: "Внутри кладовой", img: "./img/pantry_v1_in.webp", cap: "Открытые стеллажи, ниша под табуретку с вертикальной опорой" }
+        ]
+      }
+    ],
+    questions: []
+  },
+  {
+    id: "bath26_choice",
+    group: "Санузел 2.6",
+    shortTitle: "Ванна и смеситель 2.6",
+    title: "Детский санузел 2.6: форма ванны и смеситель",
+    mediaKind: "ai",
+    ref: "Предварительно обсудили пристенную ванну по центру и смеситель на стене рядом с окном. Подтвердите этот вариант или выберите другой, картинка сразу обновится.",
+    dynamicImage: (a) => {
+      const t = a.tub || "wall";
+      const m = a.mixer || "window";
+      const tn = { wall: "Пристенная по центру вдоль стены с окном", free: "Отдельностоящая чаша", corner: "Пристенная в углу" }[t];
+      const mn = { window: "настенный смеситель на стене рядом с окном", side: "настенный смеситель сбоку", floor: "напольный смеситель спереди" }[m];
+      return { img: "./img/bath26_" + t + "_" + m + ".webp", cap: tn + ", " + mn };
+    },
+    questions: [
+      {
+        id: "tub",
+        kind: "choices",
+        label: "Форма ванны (без стеклянной шторки)",
+        options: [
+          { id: "wall", title: "Пристенная по центру вдоль стены с окном", desc: "Ровная спинка к стене, оба передних угла скруглены." },
+          { id: "free", title: "Отдельностоящая чаша", desc: "Овальная чаша с отступом от всех стен." },
+          { id: "corner", title: "Пристенная в углу (к двум стенам)", desc: "Примыкает к восточной и северной стенам, без щелей." }
+        ]
+      },
+      {
+        id: "mixer",
+        kind: "choices",
+        label: "Смеситель",
+        options: [
+          { id: "window", title: "Настенный на стене рядом с окном", desc: "На глухом простенке 77 см рядом с окном ОК-9." },
+          { id: "side", title: "Настенный сбоку (на торцевой стене)", desc: "Классический смеситель на торцевой стене." },
+          { id: "floor", title: "Напольный спереди", desc: "Отдельная стойка ближе к стене и краю ванны." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "headboard23",
+    group: "Спальня 2.3",
+    shortTitle: "Изголовье и кровать 2.3",
+    title: "Спальня родителей 2.3: подсветка изголовья и размер кровати",
+    mediaKind: "ai",
+    ref: "",
+    variantMode: true,
+    variants: [
+      {
+        id: "var1",
+        label: "Вариант 1",
+        title: "Вариант 1: симметричная волна и рейки с подсветкой",
+        rec: false,
+        pros: "Выразительный симметричный рельеф по центру кровати.",
+        cons: "Более сложный монтаж криволинейного контура.",
+        views: [{ id: "h1", label: "Вариант 1", img: "./img/head23_v1.webp", cap: "Вариант 1: симметричные рейки и ровная волна с тёплым светом" }]
+      },
+      {
+        id: "var2",
+        label: "Вариант 2",
+        title: "Вариант 2: рейки и симметричные линии LED",
+        rec: true,
+        pros: "Ритм реек и эффектная зеркальная подсветка каскадом от потолка.",
+        cons: "Нужна аккуратная прокладка проводов за каждой линией LED.",
+        views: [{ id: "h2", label: "Вариант 2", img: "./img/head23_v2.webp", cap: "Вариант 2: симметричные рейки и каскад вертикальных линий LED" }]
+      },
+      {
+        id: "var3",
+        label: "Вариант 3",
+        title: "Вариант 3: минимализм с двумя линиями LED",
+        rec: false,
+        pros: "Самый чистый, спокойный и бюджетный вариант без лишних деталей.",
+        cons: "Меньше фактуры по сравнению со сплошной панелью.",
+        views: [{ id: "h3", label: "Вариант 3", img: "./img/head23_v3.webp", cap: "Вариант 3: минимализм, две тонкие вертикальные линии подсветки" }]
+      },
+      {
+        id: "var4",
+        label: "Вариант 4",
+        title: "Вариант 4: подсветка изголовья, картины и подвесы над тумбами",
+        rec: false,
+        pros: "Мягкий направленный свет прямо на тумбы от подвесов, тёплая подсветка изголовья и живой акцент с картинами.",
+        cons: "Нужно заранее вывести потолочные точки под два подвеса.",
+        views: [{ id: "h4", label: "Вариант 4", img: "./img/head23_v4.webp", cap: "Вариант 4: подсветка изголовья, три картины и подвесные шары над тумбами" }]
+      }
+    ],
+    questions: [
+      {
+        id: "bed_size",
+        kind: "chips",
+        label: "Какого размера кровать вы предпочитаете?",
+        options: ["160×200 см", "180×200 см", "200×200 см", "Другой размер"]
+      },
+      {
+        id: "bed_size_custom",
+        kind: "text",
+        showIf: (a) => a.bed_size === "Другой размер",
+        label: "Напишите удобный размер кровати",
+        placeholder: "Например: 170×200 см"
+      }
+    ]
+  },
+  {
+    id: "kids_desk",
+    group: "Детские и кабинет",
+    shortTitle: "Детские и розетки у стола",
+    title: "Детские 2.1, 2.2 и кабинет 2.8: розетки у стола и кровати",
+    mediaKind: "ai",
+    ref: "Мы решили сделать у стола одну сплошную панель розеток без разрывов. Выберите, где удобнее её расположить, картинка сразу обновится. Такое же положение розеток у стола сделаем во второй детской 2.2 и в кабинете 2.8; если для другой комнаты нужен другой вариант, напишите в комментарии.",
+    dynamicImage: (a) => {
+      const m = a.desk_sockets || "both";
+      const caps = {
+        both: "Сплошная панель розеток и над столом, и под столом (на рендере кровать 120×200 см)",
+        above: "Одна сплошная панель розеток над столом (на рендере кровать 120×200 см)",
+        below: "Одна сплошная панель розеток под столом, стена сверху чистая (кровать 120×200 см)"
+      };
+      return { img: "./img/kids_desk_" + m + ".webp", cap: caps[m] || caps.both };
+    },
+    questions: [
+      {
+        id: "desk_sockets",
+        kind: "choices",
+        label: "Где разместить сплошную панель розеток у стола",
+        hint: "Во второй детской 2.2 и в кабинете 2.8 поставим розетки точно так же (если не согласны, напишите в комментарии)",
+        options: [
+          { id: "both", title: "И над столом, и под столом", rec: true, desc: "Сверху сплошная панель под лампу и зарядки, снизу спрятаны провода от компьютера" },
+          { id: "above", title: "Только над столом", desc: "Одна сплошная панель без разрывов прямо над столешницей" },
+          { id: "below", title: "Только под столом", desc: "Стена над столом остаётся чистой, вся панель розеток спрятана снизу" }
+        ]
+      },
+      {
+        id: "kids_bed_size",
+        kind: "text",
+        label: "Какого размера кровати предпочитаете в детские?",
+        hint: "На картинке показана кровать 120×200 см",
+        placeholder: "Например: 120×200 см в обе детские или 90×200 см"
+      },
+      {
+        id: "kids_bed_rail",
+        kind: "chips",
+        label: "Детские кровати с бортиком или без бортика?",
+        options: ["С бортиком", "Без бортика", "Только в одной детской"]
+      }
+    ]
+  },
+  {
+    id: "windows_climate",
+    group: "Окна и климат",
+    shortTitle: "Шторы, гирлянды и пол",
+    title: "Электрокарнизы, розетки для гирлянд и тёплый пол",
+    mediaKind: "ai",
+    ref: "Уточняем три вопроса по дому, чтобы электрик сразу заложил нужные провода до отделки стен и потолков.",
+    views: [
+      { id: "w_open", label: "Гостиная и кухня", img: "./img/open_windows.webp", cap: "Окна в пол в гостиной и столовой со шторами в потолочных нишах" },
+      { id: "w_master", label: "Спальня 2 этажа", img: "./img/master23_windows.webp", cap: "Спальня родителей 2.3: окна со шторами и конвектором в полу" }
+    ],
+    questions: [
+      {
+        id: "ecurtains_need",
+        kind: "choices",
+        label: "Нужны ли электрокарнизы для штор (управление с кнопки или пульта)",
+        options: [
+          { id: "none", title: "Нет, везде обычные ручные шторы", desc: "Без электромоторов и лишних проводов в потолке" },
+          { id: "selected", title: "Да, только в выбранных комнатах", desc: "Отметьте ниже, где именно нужны электрокарнизы" },
+          { id: "all", title: "Да, на всех жилых окнах в доме", desc: "Подведём питание для электрокарнизов ко всем окнам со шторами" }
+        ]
+      },
+      {
+        id: "ecurtains_rooms",
+        kind: "multicheck",
+        showIf: (a) => a.ecurtains_need === "selected",
+        label: "В каких комнатах нужны электрокарнизы",
+        hint: "Если в комнате нужно закрыть не все окна, уточните это строкой ниже",
+        options: [
+          "Гостиная 1.2",
+          "Кухня-столовая 1.3",
+          "Гостевая 1.1",
+          "Спальня родителей 2.3",
+          "Детская девочки 2.1",
+          "Детская мальчика 2.2",
+          "Кабинет 2.8"
+        ]
+      },
+      {
+        id: "ecurtains_detail",
+        kind: "text",
+        showIf: (a) => a.ecurtains_need === "selected",
+        label: "Уточнение по конкретным окнам (если нужно)",
+        placeholder: "Например: в гостиной только на большом окне во двор"
+      },
+      {
+        id: "garland_sockets",
+        kind: "choices",
+        label: "Розетки в верхней части оконных откосов для гирлянд",
+        hint: "Ставятся аккуратно сверху на боковом откосе, чтобы провода от гирлянд не тянулись вниз по стене",
+        options: [
+          { id: "all", title: "Да, сделать на всех окнах", desc: "Удобно вешать гирлянды и подсветку в любой комнате" },
+          { id: "selected", title: "Только на отдельных окнах (укажу в комментарии)", desc: "Например, только в гостиной, столовой и детских" },
+          { id: "none", title: "Нет, в откосах розетки не нужны", desc: "Откосы останутся гладкими без лишних рамок" }
+        ]
+      },
+      {
+        id: "floor_heat",
+        kind: "choices",
+        label: "Как управлять тёплым полом в доме (1 и 2 этажи)",
+        hint: "Если выбрать управление через приложение, настенные термостаты тёплого пола не ставим ни на первом, ни на втором этаже",
+        options: [
+          { id: "wall", title: "Настенные термостаты в комнатах (1 и 2 этажи)", desc: "Ставим рядом с регуляторами конвекторов, температуру удобно менять прямо на стене" },
+          { id: "app", title: "Управление через приложение на телефоне (1 и 2 этажи)", desc: "Настенные термостаты тёплого пола не ставим вообще, управление только со смартфона" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "night_master",
+    group: "Свет и удобство",
+    shortTitle: "Ночной свет и мастер-кнопка",
+    title: "Ночная подсветка и выключение света со 2 этажа",
+    mediaKind: "ai",
+    ref: "Решаем, как сделать ночной свет в санузлах, спальнях и прихожей, и нужна ли общая кнопка выключения всего первого этажа наверху перед сном.",
+    views: [
+      { id: "n_hall", label: "Прихожая 1 этажа", img: "./img/hall14_entry.webp", cap: "Холл 1.4: слева шкаф с зеркалом, впереди проход к гостевой и санузлу 1.6" },
+      { id: "n_stair2", label: "Выход на 2 этаж", img: "./img/stair11_2f.webp", cap: "Холл 2 этажа у двери лестницы: здесь можно поставить второй мастер-выключатель" }
+    ],
+    questions: [
+      {
+        id: "night_sensors",
+        kind: "choices",
+        label: "Ночная подсветка в санузлах и под кроватями",
+        hint: "Скрытые датчики движения под кроватями и в санузлах сложно размещать и обслуживать. Выберите удобный вариант:",
+        options: [
+          { id: "remove", title: "Убрать ночную подсветку по датчикам", desc: "Оставить только обычные выключатели без лишних датчиков." },
+          { id: "key", title: "Оставить мягкую подсветку, но включать её отдельной клавишей", desc: "Включаете вручную при необходимости, без ложных срабатываний." },
+          { id: "wall_sensor", title: "Сделать датчик движения в обычной рамке выключателя на стене", desc: "Аккуратный стандартный датчик в стене, его легко настроить и заменить." }
+        ]
+      },
+      {
+        id: "hall14_night",
+        kind: "choices",
+        label: "Ночной свет в холле 1 этажа для гостей из комнаты 1.1",
+        hint: "Если гости выйдут ночью из гостевой спальни в санузел 1.6, основной датчик у входной двери их не увидит и в коридоре будет темно.",
+        options: [
+          { id: "wardrobe_glow", title: "Оставлять на ночь мягкую подсветку шкафа в прихожей", rec: true, desc: "Спокойный приглушённый свет: видно дорогу в санузел и не слепит глаза." },
+          { id: "night_switch", title: "Сделать отдельный ночной выключатель рядом с гостевой и санузлом", desc: "Свет в коридоре включается вручную при выходе из комнаты." },
+          { id: "none", title: "Ничего не добавлять, достаточно обычного света", desc: "Оставляем стандартную схему без ночного режима." }
+        ]
+      },
+      {
+        id: "master_2f",
+        kind: "choices",
+        label: "Второй мастер-выключатель на 2 этаже",
+        hint: "У входной двери уже есть общая кнопка выключения света. Можно добавить такую же наверху, чтобы перед сном одной клавишей погасить весь 1 этаж и коридоры.",
+        options: [
+          { id: "yes", title: "Да, добавить мастер-выключатель на 2 этаже", rec: true, desc: "Не нужно спускаться вниз, если забыли выключить свет на кухне или в холле." },
+          { id: "no", title: "Нет, достаточно одной общей кнопки у входной двери", desc: "Без дополнительного выключателя на 2 этаже." }
+        ]
+      }
+    ]
+  }
+];
+
+function defaultState() {
+  const answers = {};
+  const comments = {};
+  const views = {};
+  for (const s of STEPS) {
+    answers[s.id] = {};
+    if (s.variantMode) answers[s.id].variant = s.variants[0].id;
+    for (const q of (s.questions || [])) {
+      if (q.kind === "choices") answers[s.id][q.id] = q.options[0].id;
+      else if (q.kind === "chips") answers[s.id][q.id] = q.options[0];
+      else if (q.kind === "check") answers[s.id][q.id] = false;
+      else if (q.kind === "multicheck") answers[s.id][q.id] = [];
+      else answers[s.id][q.id] = "";
+    }
+    comments[s.id] = "";
+    views[s.id] = 0;
+  }
+  return {
+    screen: "intro",
+    stepIndex: 0,
+    visited: {},
+    answers,
+    comments,
+    views,
+    finalComment: ""
+  };
+}
+
+let state = loadState();
+function loadState() {
+  const def = defaultState();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return def;
+    const saved = JSON.parse(raw);
+    if (saved && typeof saved === "object") {
+      if (saved.screen === "intro" || saved.screen === "step" || saved.screen === "summary") def.screen = saved.screen;
+      if (typeof saved.stepIndex === "number" && saved.stepIndex >= 0 && saved.stepIndex < STEPS.length) def.stepIndex = saved.stepIndex;
+      if (saved.visited && typeof saved.visited === "object") def.visited = saved.visited;
+      if (saved.comments && typeof saved.comments === "object") Object.assign(def.comments, saved.comments);
+      if (saved.views && typeof saved.views === "object") Object.assign(def.views, saved.views);
+      if (saved.answers && typeof saved.answers === "object") {
+        for (const s of STEPS) {
+          if (saved.answers[s.id] && typeof saved.answers[s.id] === "object") {
+            for (const [k, v] of Object.entries(saved.answers[s.id])) {
+              const qMeta = (s.questions || []).find(x => x.id === k);
+              if (qMeta && qMeta.kind === "multicheck") {
+                def.answers[s.id][k] = Array.isArray(v) ? v.filter(x => typeof x === "string") : [];
+              } else {
+                def.answers[s.id][k] = v;
+              }
+            }
+          }
+        }
+      }
+      if (typeof saved.finalComment === "string") def.finalComment = saved.finalComment;
+    }
+  } catch (_) {}
+  return def;
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+}
+
+function el(tag, attrs, children) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "text") node.textContent = v;
+      else if (k === "class") node.className = v;
+      else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === "checked" || k === "disabled" || k === "hidden") node[k] = Boolean(v);
+      else node.setAttribute(k, String(v));
+    }
+  }
+  if (Array.isArray(children)) {
+    for (const c of children) {
+      if (!c) continue;
+      node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    }
+  }
+  return node;
+}
+
+function activeViews(step) {
+  if (step.dynamicImage) {
+    const r = step.dynamicImage(state.answers[step.id] || {});
+    return [{ id: "dyn", label: "", img: r.img, cap: r.cap }];
+  }
+  if (step.variantMode) {
+    const vid = state.answers[step.id].variant;
+    const vObj = step.variants.find(x => x.id === vid) || step.variants[0];
+    return vObj.views;
+  }
+  return step.views;
+}
+
+function buildReport() {
+  const lines = [
+    "2-й круг брифа FH-177 (решение открытых вопросов)",
+    ""
+  ];
+  STEPS.forEach((s, i) => {
+    const a = state.answers[s.id] || {};
+    const parts = [];
+    if (s.variantMode) {
+      const v = s.variants.find(x => x.id === a.variant) || s.variants[0];
+      parts.push("Выбран: " + v.title);
+    }
+    for (const q of (s.questions || [])) {
+      if (q.showIf && !q.showIf(a)) continue;
+      const val = a[q.id];
+      const ql = q.label ? q.label + ": " : "";
+      if (q.kind === "chips" && val) parts.push(ql + val);
+      else if (q.kind === "choices") {
+        const opt = q.options.find(o => o.id === val);
+        if (opt) parts.push(ql + opt.title);
+      } else if (q.kind === "check") {
+        parts.push(ql + (val ? "Да" : "Нет"));
+      } else if (q.kind === "multicheck") {
+        const list = Array.isArray(val) ? val : [];
+        parts.push(ql + (list.length ? list.join(", ") : "не выбрано"));
+      } else if (q.kind === "text" && val && val.trim()) {
+        parts.push(ql + val.trim());
+      }
+    }
+    const c = (state.comments[s.id] || "").trim();
+    lines.push((i + 1) + ". " + s.shortTitle);
+    lines.push("   " + (parts.join(" | ") || "Просмотрено"));
+    if (c) lines.push("   Комментарий: " + c);
+  });
+  if ((state.finalComment || "").trim()) {
+    lines.push("");
+    lines.push("Общий комментарий: " + state.finalComment.trim());
+  }
+  return lines.join("\n");
+}
+
+function makeRequestId() {
+  return "r2_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9);
+}
+
+const lb = { scale: 1, tx: 0, ty: 0, ptrs: new Map(), drag: null, pinch: null };
+function applyLb() {
+  const img = document.getElementById("lbImg");
+  if (img) img.style.transform = `translate(${lb.tx}px, ${lb.ty}px) scale(${lb.scale})`;
+  const rst = document.getElementById("lbReset");
+  if (rst) rst.textContent = Math.round(lb.scale * 100) + "%";
+}
+function openLb(src, title) {
+  lb.scale = 1; lb.tx = 0; lb.ty = 0;
+  document.getElementById("lbImg").src = src;
+  document.getElementById("lbTitle").textContent = title || "";
+  document.getElementById("lightbox").hidden = false;
+  applyLb();
+}
+function closeLb() {
+  document.getElementById("lightbox").hidden = true;
+}
+
+function renderIntro() {
+  return el("section", { class: "intro-box" }, [
+    el("div", { class: "intro-kicker", text: "Дом FH-177, второй круг брифа" }),
+    el("h1", { text: "Закрываем открытые вопросы по дому" }),
+    el("p", {
+      class: "intro-lead",
+      text: "В этом брифе нет финального утверждения всего дизайна, его проведём в третьем брифе. Выберите решения по конкретным узлам на обновлённых планах и точных 3D-кадрах."
+    }),
+    el("div", { class: "intro-grid" }, [
+      el("div", { class: "intro-cell" }, [
+        el("strong", { text: "12 коротких шагов" }),
+        el("span", { text: "Около 6 минут, выбор сохраняется автоматически" })
+      ]),
+      el("div", { class: "intro-cell" }, [
+        el("strong", { text: "ИИ-визуализации поверх 3D" }),
+        el("span", { text: "Простенок, пенал, гостевая, лоток, кладовая, ванна, спальни, свет и розетки" })
+      ]),
+      el("div", { class: "intro-cell" }, [
+        el("strong", { text: "Актуальные планы" }),
+        el("span", { text: "Двери детских у холла, когтеточка, клетка, лестница 11+7 и лоток" })
+      ])
+    ]),
+    el("div", { class: "intro-note", text: "Вопросы по фасаду и участку вынесены отдельно и будут проработаны после моделирования участка." }),
+    el("div", { style: "display:flex;gap:10px;flex-wrap:wrap;" }, [
+      el("button", {
+        type: "button",
+        class: "btn oak",
+        text: "Начать",
+        onClick: () => { state.screen = "step"; state.stepIndex = 0; state.visited[STEPS[0].id] = true; saveState(); render(); }
+      })
+    ])
+  ]);
+}
+
+function renderStep(step) {
+  let visualCol;
+
+  if (step.dualVisual) {
+    const pair = step.dualResolve(state.answers[step.id] || {});
+    visualCol = el("section", { class: "visual-col" }, [
+      el("div", { class: "visual-dual" }, pair.map(item =>
+        el("div", { class: "dual-item" }, [
+          el("div", {
+            class: "visual-frame",
+            onClick: () => openLb(item.img, item.cap)
+          }, [el("img", { class: "visual-img", src: item.img, alt: item.cap })]),
+          el("div", { class: "dual-cap" }, [
+            el("strong", { text: item.label + ": " }),
+            document.createTextNode(item.cap)
+          ])
+        ])
+      )),
+      el("div", { class: "visual-caption" }, [
+        el("span", { text: "Оба решения независимы" }),
+        el("span", { text: "Нажмите на любую картинку, чтобы увеличить" })
+      ])
+    ]);
+  } else {
+    const views = activeViews(step);
+    let vIdx = state.views[step.id] || 0;
+    if (vIdx >= views.length) vIdx = 0;
+    const activeView = views[vIdx];
+    const isPlanFrame = Boolean(step.isPlan || activeView.isPlan);
+
+    const frame = el("div", {
+      class: "visual-frame" + (isPlanFrame ? " is-plan" : ""),
+      onClick: () => openLb(activeView.img, activeView.cap)
+    }, [
+      el("img", { class: "visual-img", src: activeView.img, alt: activeView.cap })
+    ]);
+
+    const gallery = (!step.floorControlsInRight && views.length > 1)
+      ? el("div", { class: "gallery-bar" }, views.map((v, idx) =>
+          el("button", {
+            type: "button",
+            class: "tab-btn" + (idx === vIdx ? " is-active" : ""),
+            text: v.label,
+            onClick: () => { state.views[step.id] = idx; saveState(); render(); }
+          })
+        ))
+      : null;
+
+    const caption = el("div", { class: "visual-caption" }, [
+      el("strong", { text: activeView.cap }),
+      el("span", { text: "Нажмите на картинку, чтобы увеличить" })
+    ]);
+
+    visualCol = el("section", { class: "visual-col" }, [frame, gallery, caption]);
+  }
+
+  const ctrlChildren = [];
+  if (step.story && step.story.length) {
+    ctrlChildren.push(el("div", { class: "step-story" },
+      step.story.map((line, i) => el("p", { class: i === 0 ? "lead" : "", text: line }))
+    ));
+  } else if (step.ref) {
+    ctrlChildren.push(el("p", { class: "step-ref", text: step.ref }));
+  }
+
+  if (step.floorControlsInRight && step.views && step.views.length > 1) {
+    const vIdx = Math.min(state.views[step.id] || 0, step.views.length - 1);
+    ctrlChildren.push(el("div", { class: "floor-switch-bar" }, step.views.map((v, idx) =>
+      el("button", {
+        type: "button",
+        class: "tab-btn" + (idx === vIdx ? " is-active" : ""),
+        text: v.label,
+        onClick: () => { state.views[step.id] = idx; saveState(); render(); }
+      })
+    )));
+  }
+
+  if (step.variantMode) {
+    const curVid = state.answers[step.id].variant;
+    ctrlChildren.push(el("div", { class: "q-block" }, [
+      el("div", { class: "q-title", text: "Выберите вариант" }),
+      el("div", { class: "choice-list" }, step.variants.map(v => {
+        const active = curVid === v.id;
+        return el("button", {
+          type: "button",
+          class: "choice-btn" + (active ? " is-active" : ""),
+          onClick: () => {
+            state.answers[step.id].variant = v.id;
+            state.views[step.id] = 0;
+            state.visited[step.id] = true;
+            saveState();
+            render();
+          }
+        }, [
+          el("div", { class: "choice-head" }, [
+            el("span", { text: v.title }),
+            v.rec ? el("span", { class: "rec-tag", text: "Рекомендуем" }) : null
+          ]),
+          el("div", { class: "pros-cons" }, [
+            el("div", { class: "pro", text: "Плюсы: " + v.pros }),
+            el("div", { class: "con", text: "Минусы: " + v.cons })
+          ])
+        ]);
+      }))
+    ]));
+  }
+
+  const stepAnswers = state.answers[step.id] || {};
+  for (const q of (step.questions || [])) {
+    if (q.showIf && !q.showIf(stepAnswers)) continue;
+    const curVal = stepAnswers[q.id];
+    if (q.kind === "chips") {
+      ctrlChildren.push(el("div", { class: "q-block" }, [
+        q.label ? el("div", { class: "q-title", text: q.label }) : null,
+        el("div", { class: "chip-row" }, q.options.map(opt =>
+          el("button", {
+            type: "button",
+            class: "chip-btn" + (curVal === opt ? " is-active" : ""),
+            text: opt,
+            onClick: () => { state.answers[step.id][q.id] = opt; state.visited[step.id] = true; saveState(); render(); }
+          })
+        ))
+      ]));
+    } else if (q.kind === "choices") {
+      ctrlChildren.push(el("div", { class: "q-block" }, [
+        q.label ? el("div", { class: "q-title", text: q.label }) : null,
+        q.hint ? el("div", { class: "q-hint", text: q.hint }) : null,
+        el("div", { class: "choice-list" }, q.options.map(opt =>
+          el("button", {
+            type: "button",
+            class: "choice-btn" + (curVal === opt.id ? " is-active" : ""),
+            onClick: () => { state.answers[step.id][q.id] = opt.id; state.visited[step.id] = true; saveState(); render(); }
+          }, [
+            el("div", { class: "choice-head" }, [
+              el("span", { text: opt.title }),
+              opt.rec ? el("span", { class: "rec-tag", text: "Рекомендуем" }) : null
+            ]),
+            opt.desc ? el("div", { class: "choice-desc", text: opt.desc }) : null
+          ])
+        ))
+      ]));
+    } else if (q.kind === "multicheck") {
+      const selected = Array.isArray(curVal) ? curVal : [];
+      ctrlChildren.push(el("div", { class: "q-block" }, [
+        q.label ? el("div", { class: "q-title", text: q.label }) : null,
+        q.hint ? el("div", { class: "q-hint", text: q.hint }) : null,
+        el("div", { class: "check-grid" }, q.options.map(opt => {
+          const on = selected.includes(opt);
+          return el("label", { class: "check-item" + (on ? " is-checked" : "") }, [
+            el("input", {
+              type: "checkbox",
+              checked: on,
+              onChange: () => {
+                const prev = Array.isArray(state.answers[step.id][q.id]) ? state.answers[step.id][q.id] : [];
+                state.answers[step.id][q.id] = prev.includes(opt)
+                  ? prev.filter(x => x !== opt)
+                  : prev.concat(opt);
+                state.visited[step.id] = true;
+                saveState();
+                render();
+              }
+            }),
+            el("span", { text: opt })
+          ]);
+        }))
+      ]));
+    } else if (q.kind === "check") {
+      const on = Boolean(curVal);
+      ctrlChildren.push(el("label", { class: "check-item" + (on ? " is-checked" : "") }, [
+        el("input", {
+          type: "checkbox",
+          checked: on,
+          onChange: () => { state.answers[step.id][q.id] = !on; saveState(); render(); }
+        }),
+        el("span", { text: q.label })
+      ]));
+    } else if (q.kind === "text") {
+      ctrlChildren.push(el("div", { class: "q-block" }, [
+        q.label ? el("div", { class: "q-title", text: q.label }) : null,
+        q.hint ? el("div", { class: "q-hint", text: q.hint }) : null,
+        el("input", {
+          type: "text",
+          class: "text-input",
+          placeholder: q.placeholder || "",
+          value: curVal || "",
+          onInput: e => { state.answers[step.id][q.id] = e.target.value; saveState(); }
+        })
+      ]));
+    }
+  }
+
+  ctrlChildren.push(el("div", { class: "q-block" }, [
+    el("div", { class: "q-title", text: "Комментарий к этому шагу" }),
+    el("textarea", {
+      class: "text-area",
+      placeholder: "Комментарий или правки",
+      value: state.comments[step.id] || "",
+      onInput: e => { state.comments[step.id] = e.target.value; saveState(); }
+    })
+  ]));
+
+  if (step.mediaKind === "3d") {
+    ctrlChildren.push(el("div", { style: "font-size:12px;color:var(--muted);", text: PURE_3D_NOTE }));
+  } else if (step.mediaKind === "ai") {
+    ctrlChildren.push(el("div", { style: "font-size:12px;color:var(--muted);", text: AI_NOTE }));
+  }
+
+  return el("div", { class: "step-layout" }, [visualCol, el("section", { class: "control-col" }, ctrlChildren)]);
+}
+
+function renderSummary() {
+  const statusEl = el("div", { class: "status-line", hidden: true });
+  const rows = STEPS.map((s, i) => {
+    const a = state.answers[s.id] || {};
+    const lines = [];
+    if (s.variantMode) {
+      const v = s.variants.find(x => x.id === a.variant) || s.variants[0];
+      lines.push(v.title);
+    }
+    for (const q of (s.questions || [])) {
+      if (q.showIf && !q.showIf(a)) continue;
+      const val = a[q.id];
+      const ql = q.label ? q.label + ": " : "";
+      if (q.kind === "chips" && val) lines.push(ql + val);
+      else if (q.kind === "choices") {
+        const opt = q.options.find(o => o.id === val);
+        if (opt) lines.push(ql + opt.title);
+      } else if (q.kind === "check" && val) {
+        lines.push(ql + "да");
+      } else if (q.kind === "multicheck") {
+        const list = Array.isArray(val) ? val : [];
+        lines.push(ql + (list.length ? list.join(", ") : "не выбрано"));
+      } else if (q.kind === "text" && val && val.trim()) {
+        lines.push(ql + val.trim());
+      }
+    }
+    const c = (state.comments[s.id] || "").trim();
+    return el("div", { class: "sum-row" }, [
+      el("div", null, [
+        el("div", { class: "sum-title", text: (i + 1) + ". " + s.shortTitle }),
+        el("div", { class: "sum-val", text: lines.join(". ") || "Просмотрено" }),
+        c ? el("div", { class: "sum-extra", text: "Комментарий: " + c }) : null
+      ]),
+      el("button", {
+        type: "button",
+        class: "btn ghost small",
+        text: "Изменить",
+        onClick: () => { state.screen = "step"; state.stepIndex = i; saveState(); render(); }
+      })
+    ]);
+  });
+
+  const commentIn = el("input", {
+    type: "text",
+    class: "text-input",
+    placeholder: "Общий комментарий или вопрос",
+    value: state.finalComment,
+    onInput: e => { state.finalComment = e.target.value; saveState(); }
+  });
+
+  const copyBtn = el("button", {
+    type: "button",
+    class: "btn ghost",
+    text: "Скопировать список",
+    onClick: async () => {
+      const txt = buildReport();
+      try {
+        await navigator.clipboard.writeText(txt);
+        statusEl.textContent = "Список скопирован, его можно вставить в сообщение.";
+      } catch (_) {
+        statusEl.textContent = txt;
+      }
+      statusEl.hidden = false;
+    }
+  });
+
+  const sendBtn = el("button", {
+    type: "button",
+    class: "btn oak",
+    text: "Отправить решения",
+    onClick: async () => {
+      const txt = buildReport();
+      if (CONFIG.previewMode) {
+        statusEl.textContent = "Режим проверки: отправка отключена.";
+        statusEl.hidden = false;
+        return;
+      }
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Отправляю...";
+      statusEl.hidden = true;
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), CONFIG.sendTimeoutMs) : null;
+      try {
+        const payload = {
+          name: "2-й круг FH-177",
+          message: txt,
+          _submit_time: String(Math.min(PAGE_LOADED_AT, Date.now() - 4000)),
+          _request_id: makeRequestId()
+        };
+        payload[CONFIG.tuqoHoneypotField] = "";
+        const res = await fetch(CONFIG.tuqoFormUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        statusEl.textContent = res.ok
+          ? "Ответы отправлены, спасибо. Страницу можно закрыть."
+          : "Не получилось отправить (ошибка " + res.status + "). Нажмите «Скопировать список» и пришлите его в мессенджер.";
+      } catch (_) {
+        statusEl.textContent = "Не получилось отправить. Нажмите «Скопировать список» и пришлите его в мессенджер.";
+      } finally {
+        if (timer) clearTimeout(timer);
+        statusEl.hidden = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Отправить решения";
+      }
+    }
+  });
+
+  return el("section", { class: "summary-shell" }, [
+    el("h2", { style: "font-size:1.7rem;font-weight:400;", text: "Проверьте и отправьте ответы" }),
+    el("p", { style: "color:var(--muted);font-size:0.9rem;", text: "После ваших ответов внесём выбранные узлы в 3D и подготовим финальный третий бриф для утверждения всего дизайна." }),
+    el("div", null, rows),
+    el("div", { class: "sum-fields" }, [commentIn]),
+    el("div", { class: "sum-actions" }, [copyBtn, sendBtn]),
+    statusEl
+  ]);
+}
+
+function renderSidebar() {
+  const list = document.getElementById("sbList");
+  list.textContent = "";
+  STEPS.forEach((s, i) => {
+    const isAct = state.screen === "step" && state.stepIndex === i;
+    const isDone = Boolean(state.visited[s.id]);
+    list.appendChild(el("button", {
+      type: "button",
+      class: "sb-item" + (isAct ? " is-active" : ""),
+      onClick: () => {
+        state.screen = "step";
+        state.stepIndex = i;
+        state.visited[s.id] = true;
+        saveState();
+        closeOverlays();
+        render();
+      }
+    }, [
+      el("span", null, [
+        el("span", { class: "sb-name", text: (i + 1) + ". " + s.shortTitle }),
+        el("span", { class: "sb-sub", text: s.group })
+      ]),
+      el("span", { class: "sb-dot" + (isDone ? " is-done" : "") })
+    ]));
+  });
+  list.appendChild(el("button", {
+    type: "button",
+    class: "sb-item" + (state.screen === "summary" ? " is-active" : ""),
+    onClick: () => { state.screen = "summary"; saveState(); closeOverlays(); render(); }
+  }, [
+    el("span", null, [
+      el("span", { class: "sb-name", text: "Итог и отправка" }),
+      el("span", { class: "sb-sub", text: "Финал" })
+    ]),
+    el("span", { class: "sb-dot" })
+  ]));
+}
+
+function updateChrome() {
+  const kicker = document.getElementById("topKicker");
+  const heading = document.getElementById("topHeading");
+  const fill = document.getElementById("progressFill");
+  const bar = document.getElementById("bottombar");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+
+  if (state.screen === "intro") {
+    kicker.textContent = "Дом FH-177";
+    heading.textContent = "Второй круг брифа";
+    fill.style.transform = "scaleX(0)";
+    bar.hidden = true;
+  } else if (state.screen === "summary") {
+    kicker.textContent = "Финал";
+    heading.textContent = "Проверка и отправка ответов";
+    fill.style.transform = "scaleX(1)";
+    bar.hidden = false;
+    prevBtn.textContent = "Назад к шагу " + STEPS.length;
+    prevBtn.onclick = () => { state.screen = "step"; state.stepIndex = STEPS.length - 1; saveState(); render(); };
+    nextBtn.hidden = true;
+  } else {
+    const s = STEPS[state.stepIndex];
+    kicker.textContent = "Шаг " + (state.stepIndex + 1) + " из " + STEPS.length + ", " + s.group;
+    heading.textContent = s.title;
+    fill.style.transform = "scaleX(" + ((state.stepIndex + 1) / STEPS.length).toFixed(4) + ")";
+    bar.hidden = false;
+    prevBtn.textContent = state.stepIndex === 0 ? "К началу" : "Назад";
+    prevBtn.onclick = () => {
+      if (state.stepIndex === 0) state.screen = "intro";
+      else state.stepIndex -= 1;
+      saveState();
+      render();
+    };
+    nextBtn.hidden = false;
+    nextBtn.textContent = state.stepIndex === STEPS.length - 1 ? "К итогу" : "Далее";
+    nextBtn.onclick = () => {
+      state.visited[s.id] = true;
+      if (state.stepIndex === STEPS.length - 1) state.screen = "summary";
+      else {
+        state.stepIndex += 1;
+        state.visited[STEPS[state.stepIndex].id] = true;
+      }
+      saveState();
+      render();
+    };
+  }
+  renderSidebar();
+}
+
+function render() {
+  const stage = document.getElementById("stage");
+  stage.textContent = "";
+  if (state.screen === "intro") stage.appendChild(renderIntro());
+  else if (state.screen === "summary") stage.appendChild(renderSummary());
+  else stage.appendChild(renderStep(STEPS[state.stepIndex]));
+  updateChrome();
+}
+
+function openSidebar() {
+  document.getElementById("discussModal").hidden = true;
+  document.getElementById("backdrop").hidden = false;
+  document.getElementById("sidebar").hidden = false;
+}
+function openDiscussModal() {
+  document.getElementById("sidebar").hidden = true;
+  document.getElementById("backdrop").hidden = false;
+  document.getElementById("discussModal").hidden = false;
+}
+function closeOverlays() {
+  document.getElementById("backdrop").hidden = true;
+  document.getElementById("sidebar").hidden = true;
+  document.getElementById("discussModal").hidden = true;
+}
+
+document.getElementById("menuBtn").addEventListener("click", openSidebar);
+document.getElementById("discussBtn").addEventListener("click", openDiscussModal);
+document.getElementById("closeSidebarBtn").addEventListener("click", closeOverlays);
+document.getElementById("closeModalBtn").addEventListener("click", closeOverlays);
+document.getElementById("backdrop").addEventListener("click", closeOverlays);
+
+const lbVp = document.getElementById("lbVp");
+document.getElementById("lbClose").addEventListener("click", closeLb);
+document.getElementById("lightbox").addEventListener("click", e => { if (e.target.id === "lightbox") closeLb(); });
+document.getElementById("lbIn").addEventListener("click", () => { lb.scale = Math.min(4, lb.scale * 1.35); applyLb(); });
+document.getElementById("lbOut").addEventListener("click", () => { lb.scale = Math.max(1, lb.scale / 1.35); if (lb.scale === 1) { lb.tx = 0; lb.ty = 0; } applyLb(); });
+document.getElementById("lbReset").addEventListener("click", () => { lb.scale = 1; lb.tx = 0; lb.ty = 0; applyLb(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeLb(); closeOverlays(); } });
+
+lbVp.addEventListener("wheel", e => {
+  e.preventDefault();
+  const next = e.deltaY < 0 ? lb.scale * 1.2 : lb.scale / 1.2;
+  lb.scale = Math.max(1, Math.min(4, next));
+  if (lb.scale === 1) { lb.tx = 0; lb.ty = 0; }
+  applyLb();
+}, { passive: false });
+
+lbVp.addEventListener("dblclick", () => {
+  if (lb.scale > 1.1) { lb.scale = 1; lb.tx = 0; lb.ty = 0; }
+  else { lb.scale = 2.2; }
+  applyLb();
+});
+
+lbVp.addEventListener("pointerdown", e => {
+  lbVp.setPointerCapture(e.pointerId);
+  lb.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (lb.ptrs.size === 1) {
+    lb.drag = { sx: e.clientX, sy: e.clientY, tx: lb.tx, ty: lb.ty };
+  } else if (lb.ptrs.size === 2) {
+    const [a, b] = Array.from(lb.ptrs.values());
+    lb.pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), scale: lb.scale };
+    lb.drag = null;
+  }
+});
+lbVp.addEventListener("pointermove", e => {
+  if (!lb.ptrs.has(e.pointerId)) return;
+  lb.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (lb.ptrs.size === 2 && lb.pinch) {
+    const [a, b] = Array.from(lb.ptrs.values());
+    const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    lb.scale = Math.max(1, Math.min(4, lb.pinch.scale * (d / lb.pinch.dist)));
+    if (lb.scale === 1) { lb.tx = 0; lb.ty = 0; }
+    applyLb();
+  } else if (lb.drag && lb.scale > 1) {
+    lb.tx = lb.drag.tx + (e.clientX - lb.drag.sx);
+    lb.ty = lb.drag.ty + (e.clientY - lb.drag.sy);
+    applyLb();
+  }
+});
+function endPtr(e) {
+  lb.ptrs.delete(e.pointerId);
+  if (lb.ptrs.size < 2) lb.pinch = null;
+  if (lb.ptrs.size === 0) lb.drag = null;
+}
+lbVp.addEventListener("pointerup", endPtr);
+lbVp.addEventListener("pointercancel", endPtr);
+
+render();
+</script>
+</body>
+</html>
