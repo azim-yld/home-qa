@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0B0C0F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0C0F'/%3E%3Crect x='7' y='7' width='18' height='18' rx='2' fill='none' stroke='%2322C55E' stroke-width='2.5'/%3E%3Cpath d='M7 16h10M17 7v18' stroke='%23F3F4F6' stroke-width='2'/%3E%3C/svg%3E">
+<title>Интерактивный 2D-план дома FH-177</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="bar-group">
+    <a class="tgl-btn standalone-back" id="btn-back-hub" href="../index.html" hidden>Пульт</a>
+    <button class="tgl-btn mobile-menu-btn" id="btn-toggle-sidebar" type="button">Комн.</button>
+    <button class="seg-btn active" data-mode="plan" type="button">План</button>
+    <button class="seg-btn" data-mode="elev" type="button"><span class="lbl-full">Развёртка</span><span class="lbl-short">Стены</span></button>
+  </div>
+
+  <div class="bar-group" id="floor-group">
+    <button class="seg-btn active" data-floor="1" type="button"><span class="lbl-full">1 этаж</span><span class="lbl-short">1 эт</span></button>
+    <button class="seg-btn" data-floor="2" type="button"><span class="lbl-full">2 этаж</span><span class="lbl-short">2 эт</span></button>
+  </div>
+
+  <div class="bar-group" id="wall-group" hidden>
+    <button class="seg-btn" data-wall="N" type="button">N</button>
+    <button class="seg-btn" data-wall="E" type="button">E</button>
+    <button class="seg-btn" data-wall="S" type="button">S</button>
+    <button class="seg-btn" data-wall="W" type="button">W</button>
+  </div>
+
+  <div class="elev-title" id="elev-room-title" hidden></div>
+
+  <div class="topbar-spacer"></div>
+
+  <div class="bar-group topbar-right">
+    <button class="tgl-btn mobile-layers-btn" id="btn-layers-popover" type="button">Слои</button>
+    <button class="tgl-btn" id="btn-fit" type="button"><span class="lbl-full">Вписать</span><span class="lbl-short">Сброс</span></button>
+  </div>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sb-section" id="layers-panel">
+    <div class="sb-title">Слои</div>
+    <div class="preset-row">
+      <button class="preset-btn active" data-preset="all" type="button">Всё</button>
+      <button class="preset-btn" data-preset="electric" type="button">Электрика</button>
+      <button class="preset-btn" data-preset="plumbing" type="button">Сантехника</button>
+      <button class="preset-btn" data-preset="furniture" type="button">Мебель</button>
+    </div>
+    <div class="layer-list" id="layer-list"></div>
+  </div>
+
+  <div class="sb-divider"></div>
+
+  <div class="sb-search">
+    <input type="search" id="search-input" placeholder="Поиск: В4, E2801, мойка, диван">
+  </div>
+
+  <div class="sb-scroll" id="sb-content"></div>
+</aside>
+
+<div class="layers-popover" id="layers-popover" hidden>
+  <div class="sb-title">Слои</div>
+  <div class="preset-row">
+    <button class="preset-btn active" data-preset="all" type="button">Всё</button>
+    <button class="preset-btn" data-preset="electric" type="button">Электрика</button>
+    <button class="preset-btn" data-preset="plumbing" type="button">Сантехника</button>
+    <button class="preset-btn" data-preset="furniture" type="button">Мебель</button>
+  </div>
+  <div class="layer-list" id="layer-list-mobile"></div>
+</div>
+
+<main class="stage" id="stage">
+  <svg id="planSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+</main>
+
+<div id="hover-tip" hidden></div>
+
+<section class="inspector" id="inspector" hidden></section>
+
+<div class="webgl-fallback" id="data-fallback" hidden>
+  <div>
+    <h3>Не найден data.js</h3>
+    <p>Запустите <code>python tools/build_2d_plan_viewer.py</code> для сборки данных 2D-плана.</p>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

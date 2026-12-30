@@ -456,43 +456,115 @@
   }, { passive: false });
 
   var tapStart = null, touchDist = 0, touchMid = { x: 0, y: 0 };
+  var multiTouchLock = false, lastMultiTouchEnd = 0, MULTITOUCH_COOLDOWN_MS = 220, activeSingleTouchId = null;
+
+  function resetTouchState(recordCooldown) {
+    multiTouchLock = false;
+    dragging = false;
+    tapStart = null;
+    activeSingleTouchId = null;
+    touchDist = 0;
+    if (recordCooldown) lastMultiTouchEnd = performance.now();
+  }
+
   dom.addEventListener("touchstart", function (e) {
     closeViewMenu();
     animCam = null;
-    if (e.touches.length === 1) {
+    var now = performance.now();
+    if (e.touches.length >= 2) {
+      multiTouchLock = true;
+      lastMultiTouchEnd = now;
+      tapStart = null;
+      activeSingleTouchId = null;
+      if (e.touches.length === 2) {
+        var a = e.touches[0], b = e.touches[1];
+        touchDist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+        touchMid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+      } else {
+        touchDist = 0;
+      }
+    } else if (e.touches.length === 1) {
       var t = e.touches[0];
       lastX = downX = t.clientX; lastY = downY = t.clientY;
-      tapStart = { x: t.clientX, y: t.clientY, t: performance.now() };
-    } else if (e.touches.length === 2) {
-      tapStart = null;
-      var a = e.touches[0], b = e.touches[1];
-      touchDist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
-      touchMid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+      if (multiTouchLock || (now - lastMultiTouchEnd < MULTITOUCH_COOLDOWN_MS)) {
+        tapStart = null;
+        activeSingleTouchId = null;
+      } else {
+        activeSingleTouchId = t.identifier;
+        tapStart = { x: t.clientX, y: t.clientY, t: now };
+      }
     }
   }, { passive: true });
   dom.addEventListener("touchmove", function (e) {
     e.preventDefault();
-    if (e.touches.length === 1) {
+    var now = performance.now();
+    if (e.touches.length >= 2) {
+      multiTouchLock = true;
+      lastMultiTouchEnd = now;
+      tapStart = null;
+      activeSingleTouchId = null;
+      if (e.touches.length === 2) {
+        var a = e.touches[0], b = e.touches[1];
+        var dist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+        var mid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+        if (touchDist > 0 && dist > 1) camSph.radius = Math.max(2.2, Math.min(48, camSph.radius * (touchDist / dist)));
+        panBy(mid.x - touchMid.x, mid.y - touchMid.y);
+        touchDist = dist; touchMid = mid;
+      }
+    } else if (e.touches.length === 1) {
       var t = e.touches[0];
+      if (multiTouchLock || (now - lastMultiTouchEnd < MULTITOUCH_COOLDOWN_MS)) {
+        lastX = t.clientX; lastY = t.clientY;
+        tapStart = null;
+        activeSingleTouchId = null;
+        return;
+      }
+      if (activeSingleTouchId === null || activeSingleTouchId !== t.identifier) {
+        activeSingleTouchId = t.identifier;
+        lastX = t.clientX; lastY = t.clientY;
+        return;
+      }
       var dx = t.clientX - lastX, dy = t.clientY - lastY;
       lastX = t.clientX; lastY = t.clientY;
       camSph.theta -= dx * 0.007;
       camSph.phi = Math.max(0.18, Math.min(Math.PI / 2 - 0.03, camSph.phi - dy * 0.007));
       applyCamera();
       if (tapStart && Math.hypot(t.clientX - tapStart.x, t.clientY - tapStart.y) > 8) tapStart = null;
-    } else if (e.touches.length === 2) {
-      var a = e.touches[0], b = e.touches[1];
-      var dist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
-      var mid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
-      if (touchDist > 0) camSph.radius = Math.max(2.2, Math.min(48, camSph.radius * (touchDist / dist)));
-      panBy(mid.x - touchMid.x, mid.y - touchMid.y);
-      touchDist = dist; touchMid = mid;
     }
   }, { passive: false });
-  dom.addEventListener("touchend", function () {
-    if (tapStart && performance.now() - tapStart.t < 420) handlePick(tapStart.x, tapStart.y);
-    tapStart = null;
+  dom.addEventListener("touchend", function (e) {
+    var now = performance.now();
+    if (e.touches.length === 0) {
+      if (multiTouchLock) {
+        multiTouchLock = false;
+        lastMultiTouchEnd = now;
+        touchDist = 0;
+        tapStart = null;
+        activeSingleTouchId = null;
+        return;
+      }
+      if (tapStart && (now - tapStart.t < 420) && (now - lastMultiTouchEnd >= MULTITOUCH_COOLDOWN_MS)) {
+        handlePick(tapStart.x, tapStart.y);
+      }
+      tapStart = null;
+      activeSingleTouchId = null;
+      touchDist = 0;
+    } else if (e.touches.length === 1) {
+      multiTouchLock = true;
+      lastMultiTouchEnd = now;
+      tapStart = null;
+      activeSingleTouchId = null;
+      touchDist = 0;
+      lastX = e.touches[0].clientX;
+      lastY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+      var a = e.touches[0], b = e.touches[1];
+      touchDist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+      touchMid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+    }
   });
+  dom.addEventListener("touchcancel", function () { resetTouchState(true); });
+  window.addEventListener("blur", function () { resetTouchState(true); });
 
   var raycaster = new THREE.Raycaster();
   var mouseNDC = new THREE.Vector2();
@@ -1090,6 +1162,14 @@
     openGuide: function (tab) { renderGuide(tab || "boiler"); document.getElementById("guide-modal").hidden = false; },
     closeGuide: function () { document.getElementById("guide-modal").hidden = true; },
     toggleViewMenu: toggleViewMenu,
+    getCameraState: function () {
+      return {
+        theta: camSph.theta,
+        phi: camSph.phi,
+        radius: camSph.radius,
+        target: [camTarget.x, camTarget.y, camTarget.z],
+      };
+    },
   };
 
   requestAnimationFrame(animate);

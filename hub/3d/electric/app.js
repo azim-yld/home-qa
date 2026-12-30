@@ -64,6 +64,31 @@
   DATA.points.forEach(function (p) { pointsById[p.id] = p; });
   var cablesById = {};
   DATA.cables.forEach(function (c) { cablesById[c.id] = c; });
+  var panelsList = Array.isArray(DATA.panels) ? DATA.panels : [];
+  var panelsById = {};
+  panelsList.forEach(function (pn) { panelsById[pn.id] = pn; });
+
+  function getSocketCount(pt) {
+    if (!pt || pt.isLight) return 0;
+    if (typeof pt.socketCount === "number" && pt.socketCount >= 1) return pt.socketCount;
+    var t = pt.rawType || "";
+    if (t !== "socket" && t !== "socket2" && t !== "socket_usb" && t !== "socket_out" && t !== "floor_box") return 0;
+    var note = ((pt.details && pt.details.rawNote) || "").toLowerCase();
+    var m = note.match(/блок\s+на\s+(\d+)\s*розет/) || note.match(/(\d+)\s*(?:розетк|пост)/) || note.match(/[×xх]\s*(\d+)/);
+    if (m) {
+      var v = parseInt(m[1], 10);
+      if (v >= 1 && v <= 8) return v;
+    }
+    if (note.indexOf("четверн") !== -1) return 4;
+    if (note.indexOf("тройн") !== -1) return 3;
+    if (note.indexOf("двойн") !== -1) return 2;
+    return t === "socket2" ? 2 : 1;
+  }
+
+  function getSocketBadge(pt) {
+    var cnt = getSocketCount(pt);
+    return cnt > 1 ? ("×" + cnt) : "";
+  }
 
   // === Состояние приложения ===
   var state = {
@@ -76,6 +101,7 @@
     search: "",
     activeRoomId: null,
     selectedPointId: null,
+    selectedPanelId: null,
     selectedCableId: null,
     doneRooms: {},
   };
@@ -124,6 +150,7 @@
   var gFurn = { 1: [], 2: [], 0: [] };
   var gFloors = {};  // roomId -> mesh
   var gPoints = new THREE.Group();
+  var gPanels = new THREE.Group();
   var gCables = new THREE.Group();
   var gOverlay = new THREE.Group(); // размерные линии и дуги связей
 
@@ -131,11 +158,14 @@
   scene.add(gRooms[2]);
   scene.add(gRooms[0]);
   scene.add(gPoints);
+  scene.add(gPanels);
   scene.add(gCables);
   scene.add(gOverlay);
 
   var pointMeshes = [];      // hit meshes для raycaster
-  var pointVisuals = {};     // pid -> { group, mainMesh, halo, baseScale, baseColor, floor, roomId }
+  var pointVisuals = {};     // pid -> { group, mainMesh, material, halo, baseColor, floor, roomId, isVlad, panelId, socketCount }
+  var panelMeshes = [];      // hit meshes для панелей
+  var panelVisuals = {};     // panelId -> { group, plateMesh, plateMat, accentMats, halo, panel }
   var cableObjects = {};     // cid -> { group, lineMeshes, hitMeshes, cable }
   var cableHitMeshes = [];
   var activeLabels = [];     // { el, pos3D }
@@ -281,10 +311,15 @@
   });
 
   // === Построение 3D-маркеров точек ===
+  function isWallAlongY(w) {
+    return w === "W" || w === "E";
+  }
+
   DATA.points.forEach(function (pt) {
     var grp = new THREE.Group();
     var colHex = CAT_COLOR[pt.category] || 0xFFFFFF;
     var isVlad = !!pt.vladFlag;
+    var sockCnt = getSocketCount(pt);
     var baseMat = new THREE.MeshStandardMaterial({
       color: colHex,
       emissive: colHex,
@@ -293,15 +328,20 @@
       metalness: 0.15,
     });
 
+    var isLineSeg = pt.line2D && pt.line2D.length === 2 && (Math.hypot(pt.line2D[1][0] - pt.line2D[0][0], pt.line2D[1][1] - pt.line2D[0][1]) > 180);
     var mainMesh;
     var hitGeo;
-    if (pt.line2D && pt.line2D.length === 2 && (Math.hypot(pt.line2D[1][0] - pt.line2D[0][0], pt.line2D[1][1] - pt.line2D[0][1]) > 180)) {
-      // LED-лента или линейный подвес
+    if (isLineSeg) {
+      // LED-лента или линейный подвес: строго по центру отрезка [a, b]
       var a = pt.line2D[0], b = pt.line2D[1];
+      var midX = (a[0] + b[0]) * 0.5;
+      var midY = (a[1] + b[1]) * 0.5;
+      pt.x = midX;
+      pt.y = midY;
       var lenM = Math.hypot(b[0] - a[0], b[1] - a[1]) * MM;
       var geoL = new THREE.BoxGeometry(Math.max(lenM, 0.2), 0.055, 0.055);
       mainMesh = new THREE.Mesh(geoL, baseMat);
-      var ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
+      var ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
       mainMesh.rotation.y = ang;
       hitGeo = new THREE.BoxGeometry(Math.max(lenM, 0.35), 0.28, 0.28);
       var hm = new THREE.Mesh(hitGeo, new THREE.MeshBasicMaterial({ visible: false }));
@@ -311,16 +351,34 @@
       pointMeshes.push(hm);
     } else if (pt.category === "switch") {
       mainMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.075), baseMat);
-      if (pt.wall === "W" || pt.wall === "E") mainMesh.rotation.y = Math.PI / 2;
+      if (isWallAlongY(pt.wall)) mainMesh.rotation.y = Math.PI / 2;
     } else if (pt.category === "panel") {
       mainMesh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.14), baseMat);
-      if (pt.wall === "W" || pt.wall === "E") mainMesh.rotation.y = Math.PI / 2;
+      if (isWallAlongY(pt.wall)) mainMesh.rotation.y = Math.PI / 2;
     } else if (pt.category === "light") {
       mainMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 18), baseMat);
+    } else if (pt.category === "socket" && sockCnt > 1) {
+      // Многопостовая розетка: плашка + несколько гнёзд рядом
+      var gangGroup = new THREE.Group();
+      var spacing = 0.115;
+      var plateW = Math.max(0.22, sockCnt * spacing + 0.05);
+      var plateMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.6, metalness: 0.2 });
+      var plate = new THREE.Mesh(new THREE.BoxGeometry(plateW, 0.14, 0.045), plateMat);
+      gangGroup.add(plate);
+      var cGeo = new THREE.CylinderGeometry(0.044, 0.044, 0.065, 14);
+      for (var gi = 0; gi < Math.min(sockCnt, 4); gi++) {
+        var gx = (gi - (Math.min(sockCnt, 4) - 1) * 0.5) * spacing;
+        var cm = new THREE.Mesh(cGeo, baseMat);
+        cm.rotation.x = Math.PI / 2;
+        cm.position.set(gx, 0, 0.015);
+        gangGroup.add(cm);
+      }
+      if (isWallAlongY(pt.wall)) gangGroup.rotation.y = Math.PI / 2;
+      mainMesh = gangGroup;
     } else if (pt.category === "socket") {
       mainMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.075, 16), baseMat);
       mainMesh.rotation.x = Math.PI / 2;
-      if (pt.wall === "W" || pt.wall === "E") mainMesh.rotation.z = Math.PI / 2;
+      if (isWallAlongY(pt.wall)) mainMesh.rotation.z = Math.PI / 2;
     } else {
       mainMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.095, 1), baseMat);
     }
@@ -329,8 +387,8 @@
     grp.add(mainMesh);
 
     // Обычный невидимый хитбокс для удобного клика/тапа
-    if (!(pt.line2D && pt.line2D.length === 2 && Math.hypot(pt.line2D[1][0] - pt.line2D[0][0], pt.line2D[1][1] - pt.line2D[0][1]) > 180)) {
-      var hit = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), new THREE.MeshBasicMaterial({ visible: false }));
+    if (!isLineSeg) {
+      var hit = new THREE.Mesh(new THREE.SphereGeometry(sockCnt > 1 ? 0.24 : 0.21, 10, 10), new THREE.MeshBasicMaterial({ visible: false }));
       hit.userData = { pointId: pt.id };
       grp.add(hit);
       pointMeshes.push(hit);
@@ -356,6 +414,75 @@
       floor: pt.floor,
       roomId: pt.roomId,
       isVlad: isVlad,
+      panelId: pt.panelId || null,
+      socketCount: sockCnt,
+    };
+  });
+
+  // === Единые маркеры настенных панелей (группировка близких точек в одной рамке) ===
+  panelsList.forEach(function (pn) {
+    var grp = new THREE.Group();
+    grp.position.copy(to3D(pn.x, pn.y, pn.zAbs));
+
+    var isVert = pn.orientation === "vertical";
+    var plateW = isVert ? 0.24 : Math.max(0.32, Math.min(0.68, pn.spanMm * MM + 0.18));
+    var plateH = isVert ? Math.max(0.38, Math.min(0.58, pn.heightSpanMm * MM + 0.18)) : 0.21;
+    var plateMat = new THREE.MeshStandardMaterial({
+      color: 0x161B24,
+      emissive: pn.hasVlad ? 0x7F1D1D : 0x0F172A,
+      emissiveIntensity: pn.hasVlad ? 0.45 : 0.35,
+      roughness: 0.42,
+      metalness: 0.25,
+    });
+    var plate = new THREE.Mesh(new THREE.BoxGeometry(plateW, plateH, 0.06), plateMat);
+    var edgeGeo = new THREE.EdgesGeometry(plate.geometry);
+    var edgeMat = new THREE.LineBasicMaterial({ color: pn.hasVlad ? 0xEF4444 : 0x94A3B8, transparent: true, opacity: 0.92 });
+    plate.add(new THREE.LineSegments(edgeGeo, edgeMat));
+    grp.add(plate);
+
+    var members = (pn.pointIds || []).map(function (id) { return pointsById[id]; }).filter(Boolean);
+    var accentMats = [];
+    members.forEach(function (m, idx) {
+      var mCol = CAT_COLOR[m.category] || 0xF8FAFC;
+      var mMat = new THREE.MeshStandardMaterial({ color: mCol, emissive: mCol, emissiveIntensity: 0.5, roughness: 0.3 });
+      accentMats.push(mMat);
+      var dot = new THREE.Mesh(
+        m.category === "switch" ? new THREE.BoxGeometry(0.085, 0.085, 0.04) : new THREE.CylinderGeometry(0.046, 0.046, 0.045, 14),
+        mMat
+      );
+      if (m.category !== "switch") dot.rotation.x = Math.PI / 2;
+      var spanStep = isVert ? (plateH - 0.14) : (plateW - 0.14);
+      var off = members.length > 1 ? ((idx / (members.length - 1)) - 0.5) * spanStep : 0;
+      if (isVert) dot.position.set(0, off, 0.032);
+      else dot.position.set(off, 0, 0.032);
+      grp.add(dot);
+    });
+
+    if (isWallAlongY(pn.wall)) grp.rotation.y = Math.PI / 2;
+
+    var hitWrap = new THREE.Mesh(new THREE.SphereGeometry(Math.max(plateW, plateH) * 0.5 + 0.1, 10, 10), new THREE.MeshBasicMaterial({ visible: false }));
+    hitWrap.userData = { panelId: pn.id };
+    grp.add(hitWrap);
+    panelMeshes.push(hitWrap);
+
+    var halo = null;
+    if (pn.hasVlad) {
+      halo = new THREE.Mesh(
+        new THREE.RingGeometry(Math.max(plateW, plateH) * 0.52, Math.max(plateW, plateH) * 0.52 + 0.055, 28),
+        new THREE.MeshBasicMaterial({ color: 0xEF4444, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+      );
+      grp.add(halo);
+    }
+
+    gPanels.add(grp);
+    panelVisuals[pn.id] = {
+      group: grp,
+      plateMesh: plate,
+      plateMat: plateMat,
+      edgeMat: edgeMat,
+      accentMats: accentMats,
+      halo: halo,
+      panel: pn,
     };
   });
 
@@ -445,6 +572,19 @@
   var downX = 0, downY = 0;
   var touchDist = 0;
   var touchMid = { x: 0, y: 0 };
+  var multiTouchLock = false;
+  var lastMultiTouchEnd = 0;
+  var MULTITOUCH_COOLDOWN_MS = 220;
+  var activeSingleTouchId = null;
+
+  function resetTouchState(recordCooldown) {
+    multiTouchLock = false;
+    dragging = false;
+    tapStart = null;
+    activeSingleTouchId = null;
+    touchDist = 0;
+    if (recordCooldown) lastMultiTouchEnd = performance.now();
+  }
 
   function panBy(dx, dy) {
     var speed = camSph.radius * 0.0014;
@@ -504,28 +644,72 @@
     applyCamera();
   }, { passive: false });
 
-  // Touch events для iPhone
+  // Touch events для iPhone (с блокировкой рывка при выходе из мультитача)
   var tapStart = null;
   dom.addEventListener("touchstart", function (e) {
     closeViewMenu();
     animCam = null;
-    if (e.touches.length === 1) {
+    var now = performance.now();
+    if (e.touches.length >= 2) {
+      multiTouchLock = true;
+      lastMultiTouchEnd = now;
+      tapStart = null;
+      activeSingleTouchId = null;
+      if (e.touches.length === 2) {
+        var a = e.touches[0], b = e.touches[1];
+        touchDist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+        touchMid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+      } else {
+        touchDist = 0;
+      }
+    } else if (e.touches.length === 1) {
       var t = e.touches[0];
       lastX = downX = t.clientX;
       lastY = downY = t.clientY;
-      tapStart = { x: t.clientX, y: t.clientY, t: performance.now() };
-    } else if (e.touches.length === 2) {
-      tapStart = null;
-      var a = e.touches[0], b = e.touches[1];
-      touchDist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
-      touchMid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+      if (multiTouchLock || (now - lastMultiTouchEnd < MULTITOUCH_COOLDOWN_MS)) {
+        tapStart = null;
+        activeSingleTouchId = null;
+      } else {
+        activeSingleTouchId = t.identifier;
+        tapStart = { x: t.clientX, y: t.clientY, t: now };
+      }
     }
   }, { passive: true });
 
   dom.addEventListener("touchmove", function (e) {
     e.preventDefault();
-    if (e.touches.length === 1) {
+    var now = performance.now();
+    if (e.touches.length >= 2) {
+      multiTouchLock = true;
+      lastMultiTouchEnd = now;
+      tapStart = null;
+      activeSingleTouchId = null;
+      if (e.touches.length === 2) {
+        var a = e.touches[0], b = e.touches[1];
+        var dist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+        var mid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+        if (touchDist > 0 && dist > 1) {
+          camSph.radius = Math.max(2.2, Math.min(48, camSph.radius * (touchDist / dist)));
+        }
+        panBy(mid.x - touchMid.x, mid.y - touchMid.y);
+        touchDist = dist;
+        touchMid = mid;
+      }
+    } else if (e.touches.length === 1) {
       var t = e.touches[0];
+      if (multiTouchLock || (now - lastMultiTouchEnd < MULTITOUCH_COOLDOWN_MS)) {
+        lastX = t.clientX;
+        lastY = t.clientY;
+        tapStart = null;
+        activeSingleTouchId = null;
+        return;
+      }
+      if (activeSingleTouchId === null || activeSingleTouchId !== t.identifier) {
+        activeSingleTouchId = t.identifier;
+        lastX = t.clientX;
+        lastY = t.clientY;
+        return;
+      }
       var dx = t.clientX - lastX;
       var dy = t.clientY - lastY;
       lastX = t.clientX; lastY = t.clientY;
@@ -533,25 +717,43 @@
       camSph.phi = Math.max(0.18, Math.min(Math.PI / 2 - 0.03, camSph.phi - dy * 0.007));
       applyCamera();
       if (tapStart && Math.hypot(t.clientX - tapStart.x, t.clientY - tapStart.y) > 8) tapStart = null;
-    } else if (e.touches.length === 2) {
-      var a = e.touches[0], b = e.touches[1];
-      var dist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
-      var mid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
-      if (touchDist > 0) {
-        camSph.radius = Math.max(2.2, Math.min(48, camSph.radius * (touchDist / dist)));
-      }
-      panBy(mid.x - touchMid.x, mid.y - touchMid.y);
-      touchDist = dist;
-      touchMid = mid;
     }
   }, { passive: false });
 
-  dom.addEventListener("touchend", function () {
-    if (tapStart && performance.now() - tapStart.t < 420) {
-      handlePick(tapStart.x, tapStart.y);
+  dom.addEventListener("touchend", function (e) {
+    var now = performance.now();
+    if (e.touches.length === 0) {
+      if (multiTouchLock) {
+        multiTouchLock = false;
+        lastMultiTouchEnd = now;
+        touchDist = 0;
+        tapStart = null;
+        activeSingleTouchId = null;
+        return;
+      }
+      if (tapStart && (now - tapStart.t < 420) && (now - lastMultiTouchEnd >= MULTITOUCH_COOLDOWN_MS)) {
+        handlePick(tapStart.x, tapStart.y);
+      }
+      tapStart = null;
+      activeSingleTouchId = null;
+      touchDist = 0;
+    } else if (e.touches.length === 1) {
+      multiTouchLock = true;
+      lastMultiTouchEnd = now;
+      tapStart = null;
+      activeSingleTouchId = null;
+      touchDist = 0;
+      lastX = e.touches[0].clientX;
+      lastY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+      var a = e.touches[0], b = e.touches[1];
+      touchDist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+      touchMid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
     }
-    tapStart = null;
   });
+
+  dom.addEventListener("touchcancel", function () { resetTouchState(true); });
+  window.addEventListener("blur", function () { resetTouchState(true); });
 
   // === Raycasting ===
   var raycaster = new THREE.Raycaster();
@@ -563,13 +765,19 @@
     mouseNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(mouseNDC, camera);
 
-    // 1. Сначала точки
+    // 1. Сначала панели на стене
+    var visPanelHits = panelMeshes.filter(function (m) { return m.parent && m.parent.visible; });
+    var pnHits = raycaster.intersectObjects(visPanelHits, false);
+    if (pnHits.length) {
+      return { kind: "panel", id: pnHits[0].object.userData.panelId };
+    }
+    // 2. Потом отдельные точки
     var visPointHits = pointMeshes.filter(function (m) { return m.parent && m.parent.visible; });
     var hits = raycaster.intersectObjects(visPointHits, false);
     if (hits.length) {
       return { kind: "point", id: hits[0].object.userData.pointId };
     }
-    // 2. Потом кабели
+    // 3. Потом кабели
     if (state.cableMode !== "off") {
       var visCabHits = cableHitMeshes.filter(function (m) { return m.parent && m.parent.visible; });
       var cHits = raycaster.intersectObjects(visCabHits, false);
@@ -588,9 +796,13 @@
       return;
     }
     dom.style.cursor = "pointer";
-    if (res.kind === "point") {
+    if (res.kind === "panel") {
+      var pn = panelsById[res.id];
+      hoverTip.innerHTML = "<strong>Блок: " + esc(pn.composition) + "</strong><span class='tip-sub'>" + esc(pn.roomName) + ", " + esc(pn.dims.heightLabel) + " (" + pn.pointIds.length + " шт.)</span>";
+    } else if (res.kind === "point") {
       var p = pointsById[res.id];
-      hoverTip.innerHTML = "<strong>" + esc(p.title) + "</strong><span class='tip-sub'>" + esc(p.roomName) + ", " + esc(p.dims.heightLabel) + "</span>";
+      var qb = getSocketBadge(p);
+      hoverTip.innerHTML = "<strong>" + esc(p.title) + (qb ? " <span class='tip-qty'>" + esc(qb) + "</span>" : "") + "</strong><span class='tip-sub'>" + esc(p.roomName) + ", " + esc(p.dims.heightLabel) + "</span>";
     } else {
       var c = cablesById[res.id];
       hoverTip.innerHTML = "<strong>" + esc(c.title) + "</strong><span class='tip-sub'>" + esc(c.cableSpec) + ", ~" + c.lengthM + " м</span>";
@@ -603,7 +815,8 @@
   function handlePick(cx, cy) {
     var res = pickAt(cx, cy);
     if (!res) return;
-    if (res.kind === "point") selectPoint(res.id, true);
+    if (res.kind === "panel") selectPanel(res.id, true);
+    else if (res.kind === "point") selectPoint(res.id, true);
     else selectCable(res.id);
   }
 
@@ -667,23 +880,53 @@
     if (state.selectedCableId && cablesById[state.selectedCableId]) {
       cablesById[state.selectedCableId].pointIds.forEach(function (id) { forceVisibleIds[id] = true; });
     }
+    if (state.selectedPanelId && panelsById[state.selectedPanelId]) {
+      (panelsById[state.selectedPanelId].pointIds || []).forEach(function (id) { forceVisibleIds[id] = true; });
+    }
 
-    // Видимость точек
+    var hasSelection = !!(state.selectedPointId || state.selectedCableId || state.selectedPanelId);
+    var activePanelId = state.selectedPanelId || (state.selectedPointId && pointsById[state.selectedPointId] ? pointsById[state.selectedPointId].panelId : null);
+
+    // Видимость отдельных точек (члены сгруппированной панели скрыты за общим маркером)
     DATA.points.forEach(function (pt) {
       var v = pointVisuals[pt.id];
+      if (v.panelId) {
+        v.group.visible = false;
+        if (v.halo) v.halo.visible = false;
+        return;
+      }
       var floorOk = (f === "all") || (String(pt.floor) === f) || (f === "0" && pt.roomId === "1.8");
       var vladOk = !state.vladOnly || v.isVlad || !!forceVisibleIds[pt.id];
       v.group.visible = (floorOk && vladOk) || !!forceVisibleIds[pt.id];
 
       // Приглушаем несвязанные при выделении
-      var dim = false;
-      if (state.selectedPointId || state.selectedCableId) {
-        dim = !forceVisibleIds[pt.id];
-      }
+      var dim = hasSelection && !forceVisibleIds[pt.id];
       v.material.transparent = dim;
       v.material.opacity = dim ? 0.22 : 1.0;
       v.material.emissiveIntensity = (pt.id === state.selectedPointId) ? 0.95 : (dim ? 0.05 : (pt.category === "light" ? 0.55 : 0.22));
       if (v.halo) v.halo.visible = v.group.visible && (!dim || v.isVlad);
+    });
+
+    // Видимость объединённых настенных панелей
+    panelsList.forEach(function (pn) {
+      var pv = panelVisuals[pn.id];
+      if (!pv) return;
+      var anyForced = (pn.pointIds || []).some(function (id) { return !!forceVisibleIds[id]; });
+      var floorOk = (f === "all") || (String(pn.floor) === f);
+      var vladOk = !state.vladOnly || pn.hasVlad || anyForced;
+      pv.group.visible = (floorOk && vladOk) || anyForced;
+
+      var isSel = activePanelId === pn.id;
+      var dim = hasSelection && !isSel && !anyForced;
+      pv.plateMat.transparent = dim;
+      pv.plateMat.opacity = dim ? 0.24 : 0.96;
+      pv.edgeMat.color.setHex(isSel ? 0xFFFFFF : (pn.hasVlad ? 0xEF4444 : 0x94A3B8));
+      pv.edgeMat.opacity = dim ? 0.25 : 0.95;
+      pv.accentMats.forEach(function (m) {
+        m.transparent = dim;
+        m.opacity = dim ? 0.22 : 1.0;
+      });
+      if (pv.halo) pv.halo.visible = pv.group.visible && (!dim || pn.hasVlad);
     });
 
     // Видимость кабелей
@@ -786,6 +1029,10 @@
     ring.rotation.x = Math.PI / 2;
     gOverlay.add(ring);
 
+    if (getSocketCount(pt) > 1) {
+      addLabel(p3.clone().add(new THREE.Vector3(0, 0.28, 0)), pt.id + " (" + getSocketCount(pt) + " шт.)", "is-pin");
+    }
+
     // 2. Вертикальная размерная линия к полу (или к отмостке для улицы)
     var floor3 = to3D(pt.x, pt.y, zFloor);
     addDimLine(p3, floor3, 0xFACC15, pt.dims.heightLabel, "is-height");
@@ -858,11 +1105,106 @@
     }
   }
 
-  // === Выбор точки, кабеля, комнаты ===
+  // === Выбор точки, панели, кабеля, комнаты ===
+  function rebuildOverlayForPanel(pn) {
+    clearOverlay();
+    if (!pn) return;
+    var p3 = to3D(pn.x, pn.y, pn.zAbs);
+    var room = roomsById[pn.roomId];
+    var zFloor = room ? room.zBase : 0;
+
+    var ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.28, 0.024, 8, 28),
+      new THREE.MeshBasicMaterial({ color: 0xFFFFFF })
+    );
+    ring.position.copy(p3);
+    ring.rotation.x = Math.PI / 2;
+    gOverlay.add(ring);
+
+    addLabel(p3.clone().add(new THREE.Vector3(0, 0.32, 0)), pn.composition, "is-pin");
+
+    addDimLine(p3, to3D(pn.x, pn.y, zFloor), 0xFACC15, pn.dims.heightLabel, "is-height");
+    if (pn.dims.wallRef && pn.dims.wallRef.anchor) {
+      var anc = pn.dims.wallRef.anchor;
+      addDimLine(p3, to3D(anc[0], anc[1], zFloor + anc[2]), 0x38BDF8, pn.dims.wallRef.label, "is-wall");
+    }
+  }
+
+  function renderInspectorForPanel(pn) {
+    var insp = document.getElementById("inspector");
+    var html = [];
+    html.push("<div class='insp-head'><div>");
+    html.push("<div class='insp-badges'>");
+    html.push("<span class='badge'>" + esc(pn.roomName) + "</span>");
+    html.push("<span class='badge'>Блок (" + pn.pointIds.length + " шт.)</span>");
+    if (pn.hasVlad) html.push("<span class='badge is-vlad'>Спросить Влада</span>");
+    html.push("</div>");
+    html.push("<h3 class='insp-title'>" + esc(pn.composition) + "</h3>");
+    html.push("</div><button class='insp-close' id='insp-close-btn' aria-label='Закрыть'>x</button></div>");
+
+    html.push("<div class='insp-body'>");
+    html.push("<div class='insp-block'><div class='insp-label'>Центр панели</div><div class='insp-loc'>" + esc(pn.dims.locationText) + "</div></div>");
+    html.push("<div class='insp-block'><div class='insp-label'>Состав блока</div><div class='panel-members'>");
+    (pn.pointIds || []).forEach(function (id) {
+      var m = pointsById[id];
+      if (!m) return;
+      var qb = getSocketBadge(m);
+      html.push("<button class='pt-item' data-member-pt='" + esc(m.id) + "'>" +
+        "<i class='dot' style='background:" + (m.vladFlag ? "#EF4444" : CAT_HEX[m.category]) + "'></i>" +
+        "<span class='pt-title'>" + esc(m.title) + "</span>" +
+        (qb ? "<span class='pt-qty'>" + esc(qb) + "</span>" : "") +
+        "<span class='pt-code'>" + esc(m.id) + "</span></button>");
+    });
+    html.push("</div></div>");
+    html.push("</div>");
+
+    insp.innerHTML = html.join("");
+    insp.hidden = false;
+
+    insp.querySelector("#insp-close-btn").onclick = function () {
+      state.selectedPanelId = null;
+      insp.hidden = true;
+      clearOverlay();
+      applySceneVisibility();
+      renderSidebar();
+    };
+    insp.querySelectorAll("[data-member-pt]").forEach(function (btn) {
+      btn.onclick = function () { selectPoint(btn.getAttribute("data-member-pt"), false); };
+    });
+  }
+
+  function selectPanel(panelId, doFly) {
+    var pn = panelsById[panelId];
+    if (!pn) return;
+    state.selectedPanelId = panelId;
+    state.selectedPointId = null;
+    state.selectedCableId = null;
+    state.activeRoomId = pn.roomId;
+
+    if (state.floor !== "all" && String(pn.floor) !== state.floor) {
+      state.floor = String(pn.floor);
+      syncTopbarButtons();
+    }
+
+    rebuildOverlayForPanel(pn);
+    applySceneVisibility();
+    renderInspectorForPanel(pn);
+    renderSidebar();
+
+    if (doFly) {
+      var target = to3D(pn.x, pn.y, pn.zAbs);
+      var isMob = window.innerWidth <= 900;
+      if (isMob) target.y -= 0.75;
+      flyTo(target, isMob ? 7.8 : 6.4, 0.90, camSph.theta);
+    }
+    if (window.innerWidth <= 900) document.body.classList.add("sidebar-closed");
+  }
+
   function selectPoint(pid, doFly) {
     var pt = pointsById[pid];
     if (!pt) return;
     state.selectedPointId = pid;
+    state.selectedPanelId = null;
     state.selectedCableId = null;
     state.activeRoomId = pt.roomId;
 
@@ -935,6 +1277,7 @@
     if (!cab) return;
     state.selectedCableId = cid;
     state.selectedPointId = null;
+    state.selectedPanelId = null;
     if (state.cableMode === "off") state.cableMode = "active";
     if (state.floor !== "all" && String(cab.floor) !== state.floor) {
       state.floor = String(cab.floor);
@@ -951,6 +1294,7 @@
     if (!room) return;
     state.activeRoomId = rid;
     state.selectedPointId = null;
+    state.selectedPanelId = null;
     state.selectedCableId = null;
     clearOverlay();
     document.getElementById("inspector").hidden = true;
@@ -978,8 +1322,12 @@
     var html = [];
     html.push("<div class='insp-head'><div>");
     html.push("<div class='insp-badges'>");
+    var sockCnt = getSocketCount(pt);
     html.push("<span class='badge'>" + esc(pt.roomName) + "</span>");
     html.push("<span class='badge' style='color:" + (CAT_HEX[pt.category] || "#fff") + "'>" + esc(CAT_LABEL[pt.category] || "Точка") + "</span>");
+    if (sockCnt > 1) {
+      html.push("<span class='badge is-qty'>" + sockCnt + " шт. (×" + sockCnt + ")</span>");
+    }
     if (pt.vladFlag) {
       html.push("<span class='badge is-vlad'>Спросить Влада</span>");
     }
@@ -988,6 +1336,10 @@
     html.push("</div><button class='insp-close' id='insp-close-btn' aria-label='Закрыть'>x</button></div>");
 
     html.push("<div class='insp-body'>");
+    if (pt.panelId && panelsById[pt.panelId]) {
+      var parentPn = panelsById[pt.panelId];
+      html.push("<div class='insp-block'><button class='chip-btn' data-open-panel='" + esc(parentPn.id) + "'>← К панели: " + esc(parentPn.shortLabel) + "</button></div>");
+    }
     if (pt.vladFlag) {
       var vfHtml = "<div class='insp-block'><div class='insp-vlad'><strong>Позиция к встрече: " + esc(pt.vladFlag.short) + "</strong>" + esc(pt.vladFlag.stance || pt.vladFlag.question || "");
       if (pt.vladFlag.stance && pt.vladFlag.question) {
@@ -1086,6 +1438,9 @@
     };
     insp.querySelectorAll("[data-jump]").forEach(function (btn) {
       btn.onclick = function () { selectPoint(btn.getAttribute("data-jump"), true); };
+    });
+    insp.querySelectorAll("[data-open-panel]").forEach(function (btn) {
+      btn.onclick = function () { selectPanel(btn.getAttribute("data-open-panel"), false); };
     });
     insp.querySelectorAll("[data-cable]").forEach(function (btn) {
       btn.onclick = function () { selectCable(btn.getAttribute("data-cable")); };
@@ -1213,9 +1568,11 @@
         if (!list.length) return;
         html.push("<div class='sb-section-title'>" + CAT_LABEL[cat] + " (" + list.length + ")</div>");
         list.forEach(function (p) {
+          var qb = getSocketBadge(p);
           html.push("<button class='pt-item" + (p.id === state.selectedPointId ? " active" : "") + "' data-pick='" + esc(p.id) + "'>" +
             "<i class='dot' style='background:" + (p.vladFlag ? "#EF4444" : CAT_HEX[cat]) + "'></i>" +
             "<span class='pt-title'>" + esc(p.title) + "</span>" +
+            (qb ? "<span class='pt-qty'>" + esc(qb) + "</span>" : "") +
             "<span class='pt-code'>" + esc(p.id) + "</span></button>");
         });
       });
@@ -1548,6 +1905,13 @@
         pv.halo.scale.set(pulse, pulse, 1);
       }
     }
+    for (var pnid in panelVisuals) {
+      var pnv = panelVisuals[pnid];
+      if (pnv.halo && pnv.halo.visible) {
+        pnv.halo.quaternion.copy(camera.quaternion);
+        pnv.halo.scale.set(pulse, pulse, 1);
+      }
+    }
 
     renderer.render(scene, camera);
     projectLabels();
@@ -1566,8 +1930,17 @@
   // Экспортируем пару методов для удобства отладки и автопроверки
   window.__ELEC_VIEWER__ = {
     selectPoint: selectPoint,
+    selectPanel: selectPanel,
     selectCable: selectCable,
     selectRoom: selectRoom,
+    getCameraState: function () {
+      return {
+        theta: camSph.theta,
+        phi: camSph.phi,
+        radius: camSph.radius,
+        target: [camTarget.x, camTarget.y, camTarget.z],
+      };
+    },
     setWalls: function (w) {
       state.walls = w;
       syncTopbarButtons();
