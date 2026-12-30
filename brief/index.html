@@ -735,9 +735,9 @@ button, input, textarea { font: inherit; color: inherit; }
 <script>
 const CONFIG = {
   previewMode: false,
-  tuqoFormUrl: "https://api.tuqo.ru/f/bd2fe08a-7d77-4add-b38b-70a4e039fd96",
-  tuqoHoneypotField: "_hp_d43f3aa876",
-  sendTimeoutMs: 15000
+  submitUrl: "https://script.google.com/macros/s/AKfycbzDyuJ28Z1e3D4X-lOZF_WB29vu3TnepdkTXmMHQVSPt0JqK60K7adN5QhQN5tZv-2UWw/exec",
+  honeypotField: "_hp",
+  sendTimeoutMs: 25000
 };
 const STORE_KEY = "fh177-brief-round2-v8";
 const PAGE_LOADED_AT = Date.now();
@@ -1777,14 +1777,24 @@ function renderSummary() {
           _submit_time: String(Math.min(PAGE_LOADED_AT, Date.now() - 4000)),
           _request_id: makeRequestId()
         };
-        payload[CONFIG.tuqoHoneypotField] = "";
-        const res = await fetch(CONFIG.tuqoFormUrl, {
+        payload[CONFIG.honeypotField] = "";
+        const res = await fetch(CONFIG.submitUrl, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload),
+          redirect: "follow",
           signal: ctrl ? ctrl.signal : undefined
         });
-        statusEl.textContent = res.ok
+        let ok = false;
+        if (res.ok) {
+          try {
+            const j = await res.json();
+            ok = Boolean(j && j.ok);
+          } catch (_) {
+            ok = true;
+          }
+        }
+        statusEl.textContent = ok
           ? "Ответы отправлены, спасибо. Страницу можно закрыть."
           : "Не получилось отправить (ошибка " + res.status + "). Нажмите «Скопировать список» и пришлите его в мессенджер.";
       } catch (_) {
