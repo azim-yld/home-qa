@@ -1108,6 +1108,19 @@ const STEPS = [
         showIf: (a) => a.bed_size === "Другой размер",
         label: "Напишите удобный размер кровати",
         placeholder: "Например: 170×200 см"
+      },
+      {
+        id: "nightstand_size",
+        kind: "chips",
+        label: "Какой ширины прикроватные тумбы планируете?",
+        options: ["40 см", "50 см", "60 см", "Другой размер"]
+      },
+      {
+        id: "nightstand_size_custom",
+        kind: "text",
+        showIf: (a) => a.nightstand_size === "Другой размер",
+        label: "Напишите удобную ширину тумб",
+        placeholder: "Например: 45 см"
       }
     ]
   },
