@@ -354,6 +354,15 @@ details.tech-box summary { cursor: pointer; font-weight: 600; color: #CBD5E1; li
 .webgl-fallback { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: var(--bg); padding: 20px; text-align: center; }
 .webgl-fallback div { max-width: 460px; padding: 20px; border-radius: 14px; background: var(--surface-2); }
 
+/* Компактный topbar для iframe Пульта на десктопе (901-1260px) */
+@media (max-width: 1260px) and (min-width: 901px) {
+  .lbl-full { display: none; }
+  .lbl-short { display: inline; }
+  .topbar { flex-wrap: nowrap; gap: 4px; overflow-x: visible; }
+  .bar-group { padding: 3px; gap: 2px; }
+  .seg-btn, .tgl-btn { height: 28px; padding: 0 6px; font-size: 11px; }
+}
+
 /* Адаптив под iPhone 12 (390px) */
 @media (max-width: 900px) {
   .mobile-menu-btn { display: inline-flex; align-items: center; }
@@ -374,9 +383,9 @@ details.tech-box summary { cursor: pointer; font-weight: 600; color: #CBD5E1; li
   }
   .topbar-spacer { display: none; }
 
-  .bar-group { flex-shrink: 1; min-width: 0; padding: 3px; gap: 2px; border-radius: 10px; }
+  .bar-group { flex-shrink: 1; min-width: 0; padding: 2px; gap: 1px; border-radius: 10px; }
   .topbar-right { flex-shrink: 0; }
-  .seg-btn, .tgl-btn { height: 30px; padding: 0 7px; font-size: 11.5px; }
+  .seg-btn, .tgl-btn { height: 29px; padding: 0 5px; font-size: 10.5px; }
 
   .view-popover {
     display: none;

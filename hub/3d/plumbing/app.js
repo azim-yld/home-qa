@@ -11,6 +11,9 @@
     fb.hidden = false;
     return;
   }
+  var Notes = window.FH177Notes || null;
+  var suppressContextEmit = false;
+  var STRUCT_RU = { window: "Окно", door: "Дверь", opening: "Проём", wall: "Стена" };
 
   var MM = 0.001;
   var CAT_COLOR = {
@@ -89,6 +92,9 @@
     activeRoomId: null,
     selectedPointId: null,
     selectedPipeId: null,
+    selectedFurnUid: null,
+    selectedStructId: null,
+    selectedRoomInfoId: null,
     doneRooms: {},
   };
 
@@ -150,6 +156,11 @@
   var pointVisuals = {};
   var pipeObjects = {};
   var pipeHitMeshes = [];
+  var furnHitMeshes = [];
+  var furnByUid = {};
+  var structHitMeshes = [];
+  var structById = {};
+  var floorHitMeshes = [];
   var activeLabels = [];
 
   function addEdgeOutline(mesh, color, opacity) {
@@ -235,7 +246,14 @@
       var edgeCol = k === "glass" ? 0x7DD3FC : (k === "column" ? 0x9CA3AF : (k === "door" ? 0xCBD5E1 : (k === "rail" ? 0x60A5FA : 0x8F96A3)));
       addEdgeOutline(m, edgeCol, k === "glass" ? 0.5 : 0.26);
       fGrp.add(m);
-      if (k === "wall" || k === "wall_top" || k === "glass" || k === "door") {
+      if (seg.id && (k === "glass" || k === "door" || k === "opening" || k === "wall" || k === "column")) {
+        var sk = k === "glass" ? "window" : (k === "door" ? "door" : (k === "opening" ? "opening" : "wall"));
+        structById[seg.id] = { id: seg.id, kind: sk, rawKind: k, mark: seg.mark || "", bbox: b, floor: fl };
+        m.userData = { kind: sk, id: seg.id };
+        structHitMeshes.push(m);
+        if (k === "opening") m.material = new THREE.MeshBasicMaterial({ visible: false });
+      }
+      if (k === "wall" || k === "wall_top" || k === "glass" || k === "door" || k === "opening") {
         gWalls[fl].push({
           mesh: m, z0: b[2], h: Math.max(b[5] - b[2], 1),
           isWall: (k === "wall" || k === "wall_top"),
@@ -272,11 +290,13 @@
       var fMesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), fMat);
       fMesh.rotation.x = -Math.PI / 2;
       fMesh.position.y = z0 * MM;
+      fMesh.userData = { kind: "room", id: room.id };
       fGrp.add(fMesh);
       gFloors[room.id] = { mesh: fMesh, floor: room.floor };
+      floorHitMeshes.push(fMesh);
     }
 
-    (room.furniture || []).forEach(function (it) {
+    (room.furniture || []).forEach(function (it, fIdx) {
       var bb = it.bbox;
       if (!bb || bb.length < 4) return;
       var col = 0x566074, op = 0.42;
@@ -289,8 +309,21 @@
       var fm = makeBoxMm(bb[0], bb[1], z0 + it.z0, bb[2], bb[3], z0 + Math.max(it.z1, it.z0 + 18),
         new THREE.MeshStandardMaterial({ color: col, roughness: 0.78, transparent: true, opacity: op, depthWrite: false }));
       addEdgeOutline(fm, cat === "convector" ? 0xFED7AA : 0xCBD5E1, cat === "convector" ? 0.6 : 0.14);
+      if (cat === "convector" && pointsById[it.id]) {
+        fm.userData = { kind: "point", id: it.id };
+      } else {
+        var fUid = it.uid || (room.id + ":" + (it.id || fIdx));
+        furnByUid[fUid] = {
+          uid: fUid, id: it.id || ("F" + (fIdx + 1)), roomId: room.id, roomName: room.fullName,
+          floor: room.floor, cat: cat, name: it.name || it.id || "Элемент",
+          bbox: bb, z0: it.z0 || 0, z1: it.z1 || 800, note: it.note || "",
+          wMm: it.wMm || Math.abs(bb[2] - bb[0]), dMm: it.dMm || Math.abs(bb[3] - bb[1]), hMm: it.hMm || Math.max(0, (it.z1 || 800) - (it.z0 || 0)),
+        };
+        fm.userData = { kind: "furn", id: fUid };
+      }
       fGrp.add(fm);
       gFurn[room.floor].push(fm);
+      furnHitMeshes.push(fm);
     });
   });
 
@@ -569,17 +602,45 @@
   var raycaster = new THREE.Raycaster();
   var mouseNDC = new THREE.Vector2();
 
+  function isMeshVisibleInScene(m) {
+    var cur = m;
+    while (cur) {
+      if (!cur.visible) return false;
+      cur = cur.parent;
+    }
+    return true;
+  }
+
   function pickAt(clientX, clientY) {
     var rect = dom.getBoundingClientRect();
     mouseNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     mouseNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(mouseNDC, camera);
-    var visPts = pointMeshes.filter(function (m) { return m.parent.visible; });
+    var visPts = pointMeshes.filter(isMeshVisibleInScene);
     var hp = raycaster.intersectObjects(visPts, false);
     if (hp.length) return hp[0].object.userData;
-    var visPipes = pipeHitMeshes.filter(function (m) { return m.parent.visible; });
+    var visPipes = pipeHitMeshes.filter(isMeshVisibleInScene);
     var hc = raycaster.intersectObjects(visPipes, false);
     if (hc.length) return hc[0].object.userData;
+    if (state.showFurn) {
+      var visFurn = furnHitMeshes.filter(isMeshVisibleInScene);
+      var hf = raycaster.intersectObjects(visFurn, false);
+      if (hf.length) return hf[0].object.userData;
+    }
+    var visOpenings = structHitMeshes.filter(function (m) {
+      var k = m.userData.kind;
+      return (k === "window" || k === "door" || k === "opening") && isMeshVisibleInScene(m);
+    });
+    var ho = raycaster.intersectObjects(visOpenings, false);
+    if (ho.length) return ho[0].object.userData;
+    var visWalls = structHitMeshes.filter(function (m) {
+      return m.userData.kind === "wall" && isMeshVisibleInScene(m);
+    });
+    var hw = raycaster.intersectObjects(visWalls, false);
+    if (hw.length) return hw[0].object.userData;
+    var visFloors = floorHitMeshes.filter(isMeshVisibleInScene);
+    var hfl = raycaster.intersectObjects(visFloors, false);
+    if (hfl.length) return hfl[0].object.userData;
     return null;
   }
 
@@ -590,9 +651,18 @@
     if (hit.kind === "point") {
       var pt = pointsById[hit.id];
       hoverTip.innerHTML = esc(pt.title) + "<span class='tip-sub'>" + esc(pt.roomId + " " + pt.id + " (" + pt.dims.heightLabel + ")") + "</span>";
-    } else {
+    } else if (hit.kind === "pipe") {
       var pipe = pipesById[hit.id];
       hoverTip.innerHTML = esc(pipe.label) + "<span class='tip-sub'>" + esc(PIPE_LABEL[pipe.system] + ", Ø" + pipe.diameter + " мм, ~" + pipe.lengthM + " м") + "</span>";
+    } else if (hit.kind === "furn") {
+      var f = furnByUid[hit.id];
+      hoverTip.innerHTML = esc(f.name) + "<span class='tip-sub'>" + esc(f.roomName + ", " + f.wMm + "×" + f.dMm + "×" + f.hMm + " мм") + "</span>";
+    } else if (hit.kind === "window" || hit.kind === "door" || hit.kind === "opening" || hit.kind === "wall") {
+      var s = structById[hit.id];
+      hoverTip.innerHTML = esc((STRUCT_RU[hit.kind] || "Стена") + (s && s.mark ? " " + s.mark : "")) + "<span class='tip-sub'>Этаж " + (s ? s.floor : "") + "</span>";
+    } else if (hit.kind === "room") {
+      var r = roomsById[hit.id];
+      hoverTip.innerHTML = esc(r.fullName) + "<span class='tip-sub'>Кликните для описания и правок</span>";
     }
     hoverTip.style.left = Math.min(window.innerWidth - 270, cx + 14) + "px";
     hoverTip.style.top = Math.min(window.innerHeight - 60, cy + 14) + "px";
@@ -604,6 +674,9 @@
     if (!hit) return;
     if (hit.kind === "point") selectPoint(hit.id, true);
     else if (hit.kind === "pipe") selectPipe(hit.id);
+    else if (hit.kind === "furn") selectFurn(hit.id, false);
+    else if (hit.kind === "window" || hit.kind === "door" || hit.kind === "opening" || hit.kind === "wall") selectStruct(hit.kind, hit.id, false);
+    else if (hit.kind === "room") selectRoom(hit.id);
   }
 
   function applySceneVisibility() {
@@ -801,15 +874,72 @@
 
     insp.innerHTML = html.join("");
     insp.hidden = false;
+    attachNotesToInspector(insp, {
+      mode: "3D", viewer: "3d-plumbing", floor: pt.floor, roomId: pt.roomId, roomName: room ? room.fullName : "",
+      targetKey: "plumb:" + pt.id, itemKind: "plumb", itemTypeRu: CAT_LABEL[pt.category] || "Сантехника",
+      itemId: pt.id, itemTitle: pt.title, coords: { x: pt.x, y: pt.y, z: pt.z }, wall: "",
+    });
 
     document.getElementById("insp-close").onclick = function () {
-      insp.hidden = true; state.selectedPointId = null; state.selectedPipeId = null;
-      clearOverlay(); applySceneVisibility(); renderSidebar();
+      insp.hidden = true; clearAllSelections();
+      clearOverlay(); applySceneVisibility(); renderSidebar(); emitContextChanged();
     };
     if (prevId) document.getElementById("insp-prev").onclick = function () { selectPoint(prevId, true); };
     if (nextId) document.getElementById("insp-next").onclick = function () { selectPoint(nextId, true); };
     insp.querySelectorAll("[data-pick-pt]").forEach(function (b) { b.onclick = function () { selectPoint(b.getAttribute("data-pick-pt"), true); }; });
     insp.querySelectorAll("[data-pick-pipe]").forEach(function (b) { b.onclick = function () { selectPipe(b.getAttribute("data-pick-pipe")); }; });
+  }
+
+  function clearAllSelections() {
+    state.selectedPointId = null;
+    state.selectedPipeId = null;
+    state.selectedFurnUid = null;
+    state.selectedStructId = null;
+    state.selectedRoomInfoId = null;
+  }
+
+  function attachNotesToInspector(insp, meta) {
+    if (!Notes || !insp || !meta) return;
+    var body = insp.querySelector(".insp-body");
+    if (body) Notes.renderInspectorBlock(body, meta);
+  }
+
+  function highlightBBoxOverlay(bb) {
+    clearOverlay();
+    if (!bb || bb.length < 6) return;
+    var w = Math.max(Math.abs(bb[3] - bb[0]) * MM, 0.04);
+    var h = Math.max(Math.abs(bb[5] - bb[2]) * MM, 0.04);
+    var d = Math.max(Math.abs(bb[4] - bb[1]) * MM, 0.04);
+    var edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.04, h + 0.04, d + 0.04));
+    var line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xFFFFFF }));
+    line.position.set((bb[0] + bb[3]) * 0.5 * MM, (bb[2] + bb[5]) * 0.5 * MM, -(bb[1] + bb[4]) * 0.5 * MM);
+    gOverlay.add(line);
+  }
+
+  function emitContextChanged() {
+    if (suppressContextEmit) return;
+    var itemId = null, itemKind = null;
+    if (state.selectedPointId) { itemId = state.selectedPointId; itemKind = "plumb"; }
+    else if (state.selectedPipeId) { itemId = state.selectedPipeId; itemKind = "pipe"; }
+    else if (state.selectedFurnUid) { itemId = state.selectedFurnUid; itemKind = "furn"; }
+    else if (state.selectedStructId && structById[state.selectedStructId]) {
+      itemId = state.selectedStructId;
+      itemKind = structById[state.selectedStructId].kind;
+    } else if (state.selectedRoomInfoId) {
+      itemId = state.selectedRoomInfoId;
+      itemKind = "room";
+    }
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: "fh177:contextChanged",
+          floor: state.floor === "all" ? "all" : Number(state.floor),
+          roomId: state.activeRoomId || null,
+          itemId: itemId,
+          itemKind: itemKind,
+        }, "*");
+      }
+    } catch (e) {}
   }
 
   function renderInspectorForPipe(pipe) {
@@ -831,8 +961,14 @@
     html.push("</div>");
     insp.innerHTML = html.join("");
     insp.hidden = false;
+    attachNotesToInspector(insp, {
+      mode: "3D", viewer: "3d-plumbing", floor: (pipe.floors && pipe.floors[0]) || state.floor,
+      roomId: state.activeRoomId || "", roomName: (roomsById[state.activeRoomId] || {}).fullName || "",
+      targetKey: "pipe:" + pipe.id, itemKind: "pipe", itemTypeRu: "Труба",
+      itemId: pipe.id, itemTitle: pipe.label, coords: null, wall: "",
+    });
     document.getElementById("insp-close").onclick = function () {
-      insp.hidden = true; state.selectedPipeId = null; applySceneVisibility();
+      insp.hidden = true; clearAllSelections(); applySceneVisibility(); emitContextChanged();
     };
     insp.querySelectorAll("[data-pick-pt]").forEach(function (b) { b.onclick = function () { selectPoint(b.getAttribute("data-pick-pt"), true); }; });
   }
@@ -840,8 +976,8 @@
   function selectPoint(pid, moveCamera) {
     var pt = pointsById[pid];
     if (!pt) return;
+    clearAllSelections();
     state.selectedPointId = pid;
-    state.selectedPipeId = null;
     state.activeRoomId = pt.roomId;
     if (state.floor !== "all" && String(pt.floor) !== state.floor) {
       state.floor = String(pt.floor);
@@ -853,13 +989,14 @@
     renderInspectorForPoint(pt);
     renderSidebar();
     if (moveCamera) animateCameraTo(to3D(pt.x, pt.y, pt.zAbs), 5.6, 0.92, camSph.theta, 460);
+    emitContextChanged();
   }
 
   function selectPipe(pipeId) {
     var pipe = pipesById[pipeId];
     if (!pipe) return;
+    clearAllSelections();
     state.selectedPipeId = pipeId;
-    state.selectedPointId = null;
     clearOverlay();
     if (state.floor !== "all" && pipe.floors.indexOf(Number(state.floor)) === -1) {
       state.floor = String(pipe.floors[0]);
@@ -871,20 +1008,103 @@
       var mid = pipe.pts[Math.floor(pipe.pts.length / 2)];
       animateCameraTo(to3D(mid[0], mid[1], mid[2]), 10.0, 0.85, camSph.theta, 460);
     }
+    emitContextChanged();
+  }
+
+  function selectFurn(uid, moveCamera) {
+    var f = furnByUid[uid];
+    if (!f) return;
+    clearAllSelections();
+    state.selectedFurnUid = uid;
+    state.activeRoomId = f.roomId;
+    var room = roomsById[f.roomId];
+    var zBase = room ? room.zBase : 0;
+    if (state.floor !== "all" && String(f.floor) !== state.floor) {
+      state.floor = String(f.floor);
+      syncTopbarButtons();
+    }
+    applySceneVisibility();
+    highlightBBoxOverlay([f.bbox[0], f.bbox[1], zBase + f.z0, f.bbox[2], f.bbox[3], zBase + f.z1]);
+    var insp = document.getElementById("inspector");
+    insp.innerHTML =
+      "<div class='insp-head'><div><div class='insp-meta'><span class='insp-chip'>" + esc(f.roomName) + "</span><span class='insp-chip'>Мебель</span></div><h3>" + esc(f.name) + "</h3></div><button class='insp-close' id='insp-close'>x</button></div>" +
+      "<div class='insp-body'>" +
+      "<div class='tech-grid'><span class='tech-k'>Код</span><span class='tech-v'>" + esc(f.id) + "</span><span class='tech-k'>Габарит</span><span class='tech-v'>" + f.wMm + "×" + f.dMm + "×" + f.hMm + " мм</span><span class='tech-k'>От пола</span><span class='tech-v'>" + f.z0 + " .. " + f.z1 + " мм</span></div>" +
+      (f.note ? "<p class='insp-text'>" + esc(f.note) + "</p>" : "") +
+      "</div>";
+    insp.hidden = false;
+    attachNotesToInspector(insp, {
+      mode: "3D", viewer: "3d-plumbing", floor: f.floor, roomId: f.roomId, roomName: f.roomName,
+      targetKey: "furn:" + f.uid, itemKind: "furn", itemTypeRu: "Мебель",
+      itemId: f.id, itemTitle: f.name, coords: { x: (f.bbox[0] + f.bbox[2]) * 0.5, y: (f.bbox[1] + f.bbox[3]) * 0.5, z: f.z1 }, wall: "",
+    });
+    document.getElementById("insp-close").onclick = function () {
+      insp.hidden = true; clearAllSelections(); clearOverlay(); applySceneVisibility(); emitContextChanged();
+    };
+    if (moveCamera) animateCameraTo(to3D((f.bbox[0] + f.bbox[2]) * 0.5, (f.bbox[1] + f.bbox[3]) * 0.5, zBase + (f.z0 + f.z1) * 0.5), 7.2, 0.85, camSph.theta, 440);
+    if (window.innerWidth <= 900) document.body.classList.add("sidebar-closed");
+    emitContextChanged();
+  }
+
+  function selectStruct(kind, segId, moveCamera) {
+    var s = structById[segId];
+    if (!s) return;
+    clearAllSelections();
+    state.selectedStructId = segId;
+    if (state.floor !== "all" && String(s.floor) !== state.floor) {
+      state.floor = String(s.floor);
+      syncTopbarButtons();
+    }
+    applySceneVisibility();
+    highlightBBoxOverlay(s.bbox);
+    var lbl = STRUCT_RU[kind] || "Стена";
+    var bw = s.bbox[3] - s.bbox[0], bd = s.bbox[4] - s.bbox[1], bh = s.bbox[5] - s.bbox[2];
+    var insp = document.getElementById("inspector");
+    insp.innerHTML =
+      "<div class='insp-head'><div><div class='insp-meta'><span class='insp-chip'>" + s.floor + " этаж</span><span class='insp-chip'>" + esc(lbl) + "</span></div><h3>" + esc(lbl + (s.mark ? " " + s.mark : " " + s.id)) + "</h3></div><button class='insp-close' id='insp-close'>x</button></div>" +
+      "<div class='insp-body'><div class='tech-grid'><span class='tech-k'>Код</span><span class='tech-v'>" + esc(s.id) + "</span><span class='tech-k'>Габарит</span><span class='tech-v'>" + Math.max(bw, bd) + "×" + Math.min(bw, bd) + "×" + bh + " мм</span><span class='tech-k'>Высота</span><span class='tech-v'>" + s.bbox[2] + " .. " + s.bbox[5] + " мм</span></div></div>";
+    insp.hidden = false;
+    attachNotesToInspector(insp, {
+      mode: "3D", viewer: "3d-plumbing", floor: s.floor, roomId: state.activeRoomId || "", roomName: (roomsById[state.activeRoomId] || {}).fullName || "",
+      targetKey: kind + ":" + s.id, itemKind: kind, itemTypeRu: lbl,
+      itemId: s.mark || s.id, itemTitle: lbl + (s.mark ? " " + s.mark : ""),
+      coords: { x: (s.bbox[0] + s.bbox[3]) * 0.5, y: (s.bbox[1] + s.bbox[4]) * 0.5, z: s.bbox[5] }, wall: "",
+    });
+    document.getElementById("insp-close").onclick = function () {
+      insp.hidden = true; clearAllSelections(); clearOverlay(); applySceneVisibility(); emitContextChanged();
+    };
+    if (moveCamera) animateCameraTo(to3D((s.bbox[0] + s.bbox[3]) * 0.5, (s.bbox[1] + s.bbox[4]) * 0.5, (s.bbox[2] + s.bbox[5]) * 0.5), 7.8, 0.85, camSph.theta, 440);
+    if (window.innerWidth <= 900) document.body.classList.add("sidebar-closed");
+    emitContextChanged();
   }
 
   function selectRoom(rid) {
     var r = roomsById[rid];
     if (!r) return;
+    clearAllSelections();
     state.activeRoomId = rid;
-    state.selectedPointId = null;
-    state.selectedPipeId = null;
+    state.selectedRoomInfoId = rid;
     clearOverlay();
-    document.getElementById("inspector").hidden = true;
     state.floor = r.floor === 0 ? "0" : String(r.floor);
     syncTopbarButtons();
     applySceneVisibility();
     renderSidebar();
+    var insp = document.getElementById("inspector");
+    insp.innerHTML =
+      "<div class='insp-head'><div><div class='insp-meta'><span class='insp-chip'>" + (r.floor === 0 ? "Улица" : r.floor + " этаж") + "</span><span class='insp-chip'>" + r.pointIds.length + " точек</span></div><h3>" + esc(r.fullName) + "</h3></div><button class='insp-close' id='insp-close'>x</button></div>" +
+      "<div class='insp-body'>" +
+      (r.summary && r.summary.logic ? "<div><div class='insp-lbl'>Схема</div><p class='insp-text'>" + esc(r.summary.logic) + "</p></div>" : "") +
+      (r.summary && r.summary.focus ? "<div><div class='insp-lbl'>Внимание</div><p class='insp-text'>" + esc(r.summary.focus) + "</p></div>" : "") +
+      "</div>";
+    insp.hidden = false;
+    attachNotesToInspector(insp, {
+      mode: "3D", viewer: "3d-plumbing", floor: r.floor, roomId: r.id, roomName: r.fullName,
+      targetKey: "room:" + r.id, itemKind: "room", itemTypeRu: "Комната",
+      itemId: r.id, itemTitle: r.fullName, coords: null, wall: "",
+    });
+    document.getElementById("insp-close").onclick = function () {
+      state.selectedRoomInfoId = null; insp.hidden = true; emitContextChanged();
+    };
     if (r.polygon && r.polygon.length) {
       var cx = 0, cy = 0;
       r.polygon.forEach(function (p) { cx += p[0]; cy += p[1]; });
@@ -893,6 +1113,7 @@
     } else {
       resetCameraForFloor();
     }
+    emitContextChanged();
   }
 
   function renderSidebar() {
@@ -1064,13 +1285,67 @@
     var inFrame = false;
     try { inFrame = (window.self !== window.top); } catch (e) { inFrame = true; }
     if (!inFrame) {
-      back.href = (window.location.href.indexOf("/hub/3d/") !== -1) ? "../../index.html" : "../../../15_пульт_проекта/index.html";
+      back.href = "../../index.html";
       back.hidden = false;
     }
   })();
 
+  function openNotesModal() {
+    if (!Notes) return;
+    Notes.openModal({
+      getFloor: function () { return state.floor; },
+      onJump: function (rec) {
+        if (!rec) return;
+        if ((rec.itemKind === "plumb" || rec.itemKind === "conv") && pointsById[rec.itemId]) { selectPoint(rec.itemId, true); return; }
+        if (rec.itemKind === "pipe" && pipesById[rec.itemId]) { selectPipe(rec.itemId); return; }
+        if (rec.itemKind === "furn" && rec.roomId && furnByUid[rec.roomId + ":" + rec.itemId]) {
+          selectFurn(rec.roomId + ":" + rec.itemId, true); return;
+        }
+        if ((rec.itemKind === "window" || rec.itemKind === "door" || rec.itemKind === "opening" || rec.itemKind === "wall") && rec.targetKey) {
+          var rawId = rec.targetKey.slice(rec.targetKey.indexOf(":") + 1);
+          if (structById[rawId]) { selectStruct(rec.itemKind, rawId, true); return; }
+        }
+        if (rec.roomId && roomsById[rec.roomId]) { selectRoom(rec.roomId); return; }
+        if (rec.floor != null) {
+          state.floor = String(rec.floor);
+          syncTopbarButtons(); applySceneVisibility(); resetCameraForFloor();
+        }
+      },
+    });
+  }
+  var notesBtn = document.getElementById("btn-notes");
+  if (notesBtn) notesBtn.onclick = openNotesModal;
+
+  function applyExternalContext(msg) {
+    if (!msg) return;
+    suppressContextEmit = true;
+    try {
+      if (msg.floor != null && (msg.floor === "all" || msg.floor === 0 || msg.floor === 1 || msg.floor === 2 || msg.floor === "0" || msg.floor === "1" || msg.floor === "2")) {
+        state.floor = String(msg.floor);
+        syncTopbarButtons();
+        applySceneVisibility();
+      }
+      if (msg.itemId) {
+        if ((msg.itemKind === "plumb" || msg.itemKind === "conv" || msg.itemKind === "point") && pointsById[msg.itemId]) { selectPoint(msg.itemId, true); return; }
+        if (msg.itemKind === "pipe" && pipesById[msg.itemId]) { selectPipe(msg.itemId); return; }
+        if (msg.itemKind === "furn" && furnByUid[msg.itemId]) { selectFurn(msg.itemId, true); return; }
+        if (structById[msg.itemId]) { selectStruct(structById[msg.itemId].kind, msg.itemId, true); return; }
+      }
+      if (msg.roomId && roomsById[msg.roomId]) { selectRoom(msg.roomId); return; }
+      resetCameraForFloor();
+    } finally {
+      suppressContextEmit = false;
+    }
+  }
+  window.addEventListener("message", function (e) {
+    var msg = e && e.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "fh177:setContext") applyExternalContext(msg);
+    else if (msg.type === "fh177:openNotes") openNotesModal();
+  });
+
   document.querySelectorAll("[data-floor]").forEach(function (btn) {
-    btn.onclick = function () { state.floor = btn.getAttribute("data-floor"); syncTopbarButtons(); applySceneVisibility(); resetCameraForFloor(); };
+    btn.onclick = function () { state.floor = btn.getAttribute("data-floor"); syncTopbarButtons(); applySceneVisibility(); resetCameraForFloor(); emitContextChanged(); };
   });
   document.querySelectorAll("[data-walls]").forEach(function (btn) {
     btn.onclick = function () { state.walls = btn.getAttribute("data-walls"); syncTopbarButtons(); applySceneVisibility(); };
@@ -1150,11 +1425,15 @@
   applySceneVisibility();
   renderSidebar();
   resetCameraForFloor();
+  if (Notes) Notes.updateBadges();
 
   window.__PLUMB_VIEWER__ = {
     selectPoint: selectPoint,
     selectPipe: selectPipe,
+    selectFurn: selectFurn,
+    selectStruct: selectStruct,
     selectRoom: selectRoom,
+    openNotes: openNotesModal,
     setFloor: function (fl) { state.floor = String(fl); syncTopbarButtons(); applySceneVisibility(); resetCameraForFloor(); },
     setUfh: function (v) { state.showUfh = !!v; syncTopbarButtons(); applySceneVisibility(); },
     setSubfloor: function (v) { state.showSubfloor = !!v; syncTopbarButtons(); applySceneVisibility(); },

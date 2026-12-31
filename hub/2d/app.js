@@ -9,6 +9,7 @@
     document.getElementById("data-fallback").hidden = false;
     return;
   }
+  var Notes = window.FH177Notes || null;
 
   var NS = "http://www.w3.org/2000/svg";
   var EL_COLOR = {
@@ -31,6 +32,14 @@
     equipment: "#22C55E",
     sensor: "#2DD4BF",
   };
+  var STRUCT_COLOR = {
+    window: "#38BDF8",
+    door: "#D5DAE3",
+    opening: "#CBD5E1",
+    wall: "#94A3B8",
+    column: "#94A3B8",
+    pin: "#F59E0B",
+  };
   var CAT_RU = {
     switch: "Выключатель",
     socket: "Розетка",
@@ -46,6 +55,11 @@
     riser: "Стояк",
     heating: "Отопление",
     equipment: "Оборудование",
+    window: "Окно",
+    door: "Дверь",
+    opening: "Проём",
+    wall: "Стена",
+    pin: "Метка",
   };
   var LAYER_DEFS = [
     { key: "dims", label: "Размеры и площади", color: "#94A3B8" },
@@ -81,6 +95,49 @@
   var convById = {};
   DATA.plumbing.convectors.forEach(function (c) { convById[c.id] = c; });
 
+  var wallByUid = {};
+  var roomWallsList = Array.isArray(DATA.roomWalls) ? DATA.roomWalls : [];
+  roomWallsList.forEach(function (w) {
+    if (!wallByUid[w.uid]) {
+      wallByUid[w.uid] = {
+        uid: w.uid,
+        roomId: w.roomId,
+        roomName: w.roomName,
+        floor: w.floor,
+        side: w.side,
+        label: w.label,
+        lengthMm: 0,
+        clearHeight: w.clearHeight,
+        pointCount: w.pointCount || 0,
+        openingsCount: w.openingsCount || 0,
+        segments: [],
+      };
+    }
+    wallByUid[w.uid].lengthMm += (w.lengthMm || 0);
+    wallByUid[w.uid].segments.push(w);
+  });
+
+  var structById = {};
+  [1, 2].forEach(function (fl) {
+    (DATA.floorWalls[fl] || []).forEach(function (seg) {
+      if (!seg.id) return;
+      var k = seg.kind === "glass" ? "window"
+        : (seg.kind === "door" ? "door"
+        : (seg.kind === "opening" ? "opening"
+        : (seg.kind === "column" ? "wall" : null)));
+      if (!k) return;
+      structById[seg.id] = {
+        id: seg.id,
+        kind: k,
+        rawKind: seg.kind,
+        floor: fl,
+        mark: seg.mark || (k === "window" ? "Окно" : (k === "door" ? "Дверь" : (k === "opening" ? "Проём" : "Колонна"))),
+        bbox: seg.bbox,
+        orient: seg.orient || "H",
+      };
+    });
+  });
+
   var state = {
     mode: "plan",      // "plan" | "elev"
     floor: 1,          // 1 | 2
@@ -90,12 +147,19 @@
     preset: "all",
     selected: null,    // { kind, id }
     search: "",
+    pinMode: false,
+    pendingPin: null,  // { pinId, floor, roomId, roomName, x, y, z, wall, extraLocation }
     vb: { x: -1200, y: -12400, w: 12000, h: 14000 },
   };
+  var suppressContextEmit = false;
+  var hitItems = []; // актуальные видимые кликабельные элементы текущего вида (план или развёртка)
+  var elevStructById = {};
 
   var svg = document.getElementById("planSvg");
   var stage = document.getElementById("stage");
   var hoverTip = document.getElementById("hover-tip");
+  var hitPicker = document.getElementById("hit-picker");
+  var pinBanner = document.getElementById("pin-banner");
   var inspector = document.getElementById("inspector");
 
   function esc(s) {
@@ -233,7 +297,7 @@
     if (e.pointerType === "touch" || !dragging) return;
     dragging = false;
     if (movedPx < 6) {
-      handleHitAtTarget(e.target);
+      handleStageClick(e.clientX, e.clientY);
     }
   });
   stage.addEventListener("wheel", function (e) {
@@ -307,8 +371,7 @@
       }
       if (movedPx < 8 && now - lastMultiTouchEnd >= MULTITOUCH_COOLDOWN_MS && e.changedTouches.length) {
         var ct = e.changedTouches[0];
-        var el = document.elementFromPoint(ct.clientX, ct.clientY);
-        handleHitAtTarget(el);
+        handleStageClick(ct.clientX, ct.clientY);
       }
       activeSingleId = null; touchDist = 0;
     } else if (e.touches.length === 1) {
@@ -321,14 +384,354 @@
   stage.addEventListener("touchcancel", function () { resetTouch(true); });
   window.addEventListener("blur", function () { resetTouch(true); });
 
-  function handleHitAtTarget(el) {
-    while (el && el !== svg && el !== document.body) {
-      if (el.getAttribute && el.getAttribute("data-hit-kind")) {
-        selectItem(el.getAttribute("data-hit-kind"), el.getAttribute("data-hit-id"), false);
-        return;
+  // === Геометрия попаданий и выбор наложенных объектов ===
+  function pointInPolygon(px, py, poly) {
+    if (!poly || poly.length < 3) return false;
+    var inside = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      var xi = poly[i][0], yi = poly[i][1];
+      var xj = poly[j][0], yj = poly[j][1];
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi)) {
+        inside = !inside;
       }
-      el = el.parentNode;
     }
+    return inside;
+  }
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var len2 = dx * dx + dy * dy;
+    if (len2 < 1e-6) return Math.hypot(px - x1, py - y1);
+    var t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function distToRect(px, py, x0, y0, x1, y1) {
+    var minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
+    var minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
+    var dx = px < minX ? minX - px : (px > maxX ? px - maxX : 0);
+    var dy = py < minY ? minY - py : (py > maxY ? py - maxY : 0);
+    return Math.hypot(dx, dy);
+  }
+
+  function distToHitItem(sx, sy, it) {
+    if (it.geom === "point") {
+      return Math.max(0, Math.hypot(sx - it.cx, sy - it.cy) - (it.r || 0));
+    }
+    if (it.geom === "rect") {
+      return distToRect(sx, sy, it.x0, it.y0, it.x1, it.y1);
+    }
+    if (it.geom === "polyline") {
+      var best = Infinity;
+      var hw = it.halfW || 0;
+      (it.lines || []).forEach(function (pl) {
+        for (var i = 0; i < pl.length - 1; i++) {
+          var d = distToSegment(sx, sy, pl[i][0], -pl[i][1], pl[i + 1][0], -pl[i + 1][1]);
+          if (d < best) best = d;
+        }
+      });
+      return Math.max(0, best - hw);
+    }
+    if (it.geom === "segment") {
+      return Math.max(0, distToSegment(sx, sy, it.x1, it.y1, it.x2, it.y2) - (it.halfW || 0));
+    }
+    if (it.geom === "poly") {
+      return pointInPolygon(sx, -sy, it.polygon) ? 0 : Infinity;
+    }
+    return Infinity;
+  }
+
+  function hitPriority(kind) {
+    if (kind === "elec" || kind === "plumb" || kind === "pin") return 1;
+    if (kind === "panel") return 2;
+    if (kind === "conv") return 3;
+    if (kind === "cable" || kind === "pipe") return 4;
+    if (kind === "furn") return 5;
+    if (kind === "window" || kind === "door" || kind === "opening") return 6;
+    if (kind === "wall") return 7;
+    return 8;
+  }
+
+  function describeHit(kind, id) {
+    if (kind === "elec") {
+      var p = elById[id];
+      if (!p) return null;
+      return { kind: kind, id: id, shortId: p.id, title: p.title, z: p.z || 0, color: EL_COLOR[p.category] || "#60A5FA", shape: p.category === "switch" ? "sq" : "dot" };
+    }
+    if (kind === "panel") {
+      var pn = panelById[id];
+      if (!pn) return null;
+      return { kind: kind, id: id, shortId: pn.pointIds.length + " шт.", title: pn.composition, z: pn.z || 0, color: "#94A3B8", shape: "sq" };
+    }
+    if (kind === "plumb") {
+      var pp = plById[id];
+      if (!pp) return null;
+      return { kind: kind, id: id, shortId: pp.id, title: pp.title, z: pp.z || 0, color: pp.decisionFlag ? "#EF4444" : (PL_COLOR[pp.category] || "#38BDF8"), shape: "dot" };
+    }
+    if (kind === "conv") {
+      var cv = convById[id];
+      if (!cv) return null;
+      return { kind: kind, id: id, shortId: cv.id, title: "Конвектор " + cv.type, z: 0, color: "#FB923C", shape: "sq" };
+    }
+    if (kind === "cable") {
+      var cb = cabById[id];
+      if (!cb) return null;
+      return { kind: kind, id: id, shortId: cb.group || cb.id, title: cb.title, z: null, color: "#FACC15", shape: "dot" };
+    }
+    if (kind === "pipe") {
+      var pi = pipeById[id];
+      if (!pi) return null;
+      return { kind: kind, id: id, shortId: "Ø" + pi.diameter, title: pi.label, z: null, color: PL_COLOR[pi.system] || "#38BDF8", shape: "dot" };
+    }
+    if (kind === "furn") {
+      var f = furnByUid[id];
+      if (!f) return null;
+      return { kind: kind, id: id, shortId: f.id, title: f.name, z: f.z1 || 0, color: "#94A3B8", shape: "sq" };
+    }
+    if (kind === "window" || kind === "door" || kind === "opening") {
+      var st = structById[id] || elevStructById[id];
+      if (!st) return null;
+      return { kind: kind, id: id, shortId: st.mark || CAT_RU[kind], title: (CAT_RU[kind] || "Проём") + " " + (st.mark || ""), z: st.z1 != null ? st.z1 : (st.bbox ? st.bbox[5] : null), color: STRUCT_COLOR[kind] || "#CBD5E1", shape: "sq" };
+    }
+    if (kind === "wall") {
+      var wl = wallByUid[id];
+      if (wl) return { kind: kind, id: id, shortId: wl.roomId + " " + wl.side, title: wl.label, z: wl.clearHeight, color: "#94A3B8", shape: "sq" };
+      var stw = structById[id];
+      if (stw) return { kind: kind, id: id, shortId: stw.mark || "Стена", title: stw.mark || "Колонна", z: stw.bbox ? stw.bbox[5] : null, color: "#94A3B8", shape: "sq" };
+    }
+    if (kind === "pin") {
+      var pnRec = getPinNoteById(id);
+      if (!pnRec) return null;
+      return { kind: kind, id: id, shortId: pnRec.itemId, title: pnRec.text.slice(0, 36), z: pnRec.coords && pnRec.coords.z != null ? pnRec.coords.z : null, color: "#F59E0B", shape: "dot" };
+    }
+    if (kind === "room") {
+      var r = roomsById[id];
+      if (!r) return null;
+      return { kind: kind, id: id, shortId: r.id, title: r.shortName, z: r.clearHeight, color: "#60A5FA", shape: "sq" };
+    }
+    return null;
+  }
+
+  function getPinNoteById(pinId) {
+    if (!Notes) return null;
+    var all = Notes.getAll();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].itemKind === "pin" && all[i].itemId === pinId) return all[i];
+    }
+    return null;
+  }
+
+  function getPinsForFloor(fl) {
+    if (!Notes) return [];
+    return Notes.getAll().filter(function (n) {
+      return n.itemKind === "pin" && Number(n.floor) === Number(fl) && n.coords && n.coords.x != null && n.coords.y != null;
+    });
+  }
+
+  function closeHitPicker() {
+    if (hitPicker) hitPicker.hidden = true;
+  }
+
+  function showHitPicker(items, clientX, clientY) {
+    var html = [];
+    html.push("<div class='hp-head'><span>Выберите объект (" + items.length + ")</span><button type='button' class='hp-close' id='hp-close'>×</button></div>");
+    html.push("<div class='hp-list'>");
+    items.forEach(function (it) {
+      var hStr = (it.z != null && isFinite(it.z)) ? ("h=" + Math.round(it.z)) : "";
+      html.push(
+        "<button type='button' class='hp-row' data-hp-kind='" + esc(it.kind) + "' data-hp-id='" + esc(it.id) + "'>" +
+          "<i class='hp-dot" + (it.shape === "sq" ? " is-sq" : "") + "' style='background:" + it.color + "'></i>" +
+          "<span class='hp-id'>" + esc(it.shortId) + "</span>" +
+          "<span class='hp-name'>" + esc(it.title) + "</span>" +
+          (hStr ? "<span class='hp-h'>" + esc(hStr) + "</span>" : "") +
+        "</button>"
+      );
+    });
+    html.push("</div>");
+    hitPicker.innerHTML = html.join("");
+    hitPicker.hidden = false;
+
+    if (window.innerWidth > 900) {
+      var pw = 312;
+      var ph = Math.min(360, 44 + items.length * 36);
+      var left = Math.min(Math.max(8, clientX + 12), window.innerWidth - pw - 8);
+      var top = Math.min(Math.max(60, clientY + 12), window.innerHeight - ph - 8);
+      hitPicker.style.left = left + "px";
+      hitPicker.style.top = top + "px";
+    }
+    hitPicker.querySelector("#hp-close").onclick = closeHitPicker;
+    hitPicker.querySelectorAll("[data-hp-kind]").forEach(function (b) {
+      b.onclick = function () {
+        closeHitPicker();
+        selectItem(b.getAttribute("data-hp-kind"), b.getAttribute("data-hp-id"), false);
+      };
+    });
+  }
+
+  function findHitsAtSvg(sx, sy) {
+    var rect = svg.getBoundingClientRect();
+    var mmPerPx = state.vb.w / Math.max(1, rect.width);
+    var radius = Math.max(24, 16 * mmPerPx);
+
+    var foundMap = {};
+    function pushHit(kind, id, dist) {
+      var key = kind + ":" + id;
+      if (foundMap[key] == null || dist < foundMap[key].dist) {
+        var meta = describeHit(kind, id);
+        if (!meta) return;
+        meta.dist = dist;
+        foundMap[key] = meta;
+      }
+    }
+
+    hitItems.forEach(function (it) {
+      var d = distToHitItem(sx, sy, it);
+      if (d <= (it.geom === "poly" ? 0 : radius)) {
+        if (it.kind === "panel" && panelById[it.id]) {
+          // Раскрываем панель в отдельные точки, чтобы каждая точка была кликабельна в 1 клик
+          var pn = panelById[it.id];
+          (pn.pointIds || []).forEach(function (pid) {
+            pushHit("elec", pid, d);
+          });
+          pushHit("panel", it.id, d + 0.5);
+        } else {
+          pushHit(it.kind, it.id, d);
+        }
+      }
+    });
+
+    var all = Object.keys(foundMap).map(function (k) { return foundMap[k]; });
+    all.sort(function (a, b) {
+      var pa = hitPriority(a.kind), pb = hitPriority(b.kind);
+      if (pa !== pb) return pa - pb;
+      if (pa === 1 || pa === 2) {
+        var za = a.z != null ? a.z : -1, zb = b.z != null ? b.z : -1;
+        if (zb !== za) return zb - za;
+      }
+      return a.dist - b.dist;
+    });
+    return all;
+  }
+
+  function setPinMode(on) {
+    state.pinMode = !!on;
+    document.body.classList.toggle("pin-mode", state.pinMode);
+    var btn = document.getElementById("btn-pin-mode");
+    if (btn) btn.classList.toggle("active", state.pinMode);
+    if (pinBanner) pinBanner.hidden = !state.pinMode;
+    if (state.pinMode) closeHitPicker();
+  }
+
+  function startPinAtSvg(sx, sy) {
+    var xMm, yMm, zMm = 900, room = null, wallSide = "", extra = "";
+    if (state.mode === "elev") {
+      room = roomsById[state.activeRoomId];
+      var ev = room && room.elevations[state.wall];
+      if (!room || !ev) return;
+      var u = Math.max(0, Math.min(ev.lengthMm, Math.round(sx)));
+      zMm = Math.max(0, Math.min(ev.heightMm, Math.round(-sy)));
+      wallSide = state.wall;
+      var bb = room.bbox;
+      if (wallSide === "N") { xMm = bb[0] + u; yMm = bb[3]; }
+      else if (wallSide === "S") { xMm = bb[2] - u; yMm = bb[1]; }
+      else if (wallSide === "E") { xMm = bb[2]; yMm = bb[3] - u; }
+      else { xMm = bb[0]; yMm = bb[1] + u; }
+      extra = "до " + ev.leftLabel + ": " + u + " мм, до " + ev.rightLabel + ": " + (ev.lengthMm - u) + " мм";
+    } else {
+      xMm = Math.round(sx);
+      yMm = Math.round(-sy);
+      zMm = null;
+      var flRooms = DATA.rooms.filter(function (r) { return r.floor === state.floor; });
+      for (var i = 0; i < flRooms.length; i++) {
+        if (pointInPolygon(xMm, yMm, flRooms[i].polygon)) { room = flRooms[i]; break; }
+      }
+      if (!room) {
+        var bestD = Infinity;
+        flRooms.forEach(function (r) {
+          var cx = (r.bbox[0] + r.bbox[2]) * 0.5;
+          var cy = (r.bbox[1] + r.bbox[3]) * 0.5;
+          var dd = Math.hypot(xMm - cx, yMm - cy);
+          if (dd < bestD) { bestD = dd; room = r; }
+        });
+      }
+      if (room && room.polygon && room.polygon.length) {
+        var corners = room.polygon.map(function (pt, idx) {
+          return { x: pt[0], y: pt[1], d: Math.round(Math.hypot(xMm - pt[0], yMm - pt[1])), idx: idx };
+        }).sort(function (a, b) { return a.d - b.d; });
+        var cParts = corners.slice(0, 2).map(function (c) {
+          return "до угла (" + c.x + ";" + c.y + "): " + c.d + " мм";
+        });
+        extra = cParts.join(", ");
+        var rWalls = roomWallsList.filter(function (w) { return w.roomId === room.id; });
+        var minWd = Infinity;
+        rWalls.forEach(function (w) {
+          var wd = distToSegment(xMm, yMm, w.p0[0], w.p0[1], w.p1[0], w.p1[1]);
+          if (wd < minWd) { minWd = wd; wallSide = w.side; }
+        });
+        if (minWd < Infinity) {
+          extra = "до стены " + wallSide + ": " + Math.round(minWd) + " мм; " + extra;
+        }
+      }
+    }
+
+    var pinId = Notes ? Notes.nextPinId() : "PIN-1";
+    state.pendingPin = {
+      pinId: pinId,
+      floor: state.floor,
+      roomId: room ? room.id : state.activeRoomId,
+      roomName: room ? room.fullName : "",
+      x: Math.round(xMm),
+      y: Math.round(yMm),
+      z: zMm,
+      wall: wallSide,
+      extraLocation: extra,
+    };
+    state.selected = { kind: "newpin", id: pinId };
+    if (room) state.activeRoomId = room.id;
+    renderCanvas();
+    renderInspector();
+  }
+
+  function handleStageClick(clientX, clientY) {
+    closeHitPicker();
+    var sp = clientToSvg(clientX, clientY);
+    if (state.pinMode) {
+      startPinAtSvg(sp.x, sp.y);
+      return;
+    }
+    var hits = findHitsAtSvg(sp.x, sp.y);
+    if (!hits.length) return;
+
+    var fg = hits.filter(function (h) { return h.kind !== "room"; });
+    var rooms = hits.filter(function (h) { return h.kind === "room"; });
+
+    if (!fg.length) {
+      if (rooms.length) selectItem("room", rooms[0].id, false);
+      return;
+    }
+
+    // Если ровно одна точка/панель + только стена под ней, открываем сразу точку (стена доступна в "Рядом")
+    var nonWallFg = fg.filter(function (h) { return h.kind !== "wall"; });
+    if (nonWallFg.length === 1 && fg.length === 2 && (nonWallFg[0].kind === "elec" || nonWallFg[0].kind === "plumb" || nonWallFg[0].kind === "pin")) {
+      selectItem(nonWallFg[0].kind, nonWallFg[0].id, false);
+      return;
+    }
+
+    if (fg.length === 1) {
+      selectItem(fg[0].kind, fg[0].id, false);
+      return;
+    }
+
+    // Если внутри одной панели оказались точки + сама панель, не замусориваем список самой панелью при >1 точке
+    var displayHits = fg;
+    if (fg.filter(function (h) { return h.kind === "elec" || h.kind === "plumb"; }).length >= 1) {
+      displayHits = fg.filter(function (h) { return h.kind !== "panel"; });
+    }
+    if (displayHits.length === 1) {
+      selectItem(displayHits[0].kind, displayHits[0].id, false);
+      return;
+    }
+    showHitPicker(displayHits, clientX, clientY);
   }
 
   function bindHover(el, kind, id) {
@@ -384,12 +787,70 @@
       var cv = convById[id];
       return cv ? { title: "Конвектор " + cv.id, sub: cv.wMm + "×" + cv.dMm + " мм (" + cv.near + ")" } : null;
     }
+    if (kind === "window" || kind === "door" || kind === "opening") {
+      var st = structById[id] || elevStructById[id];
+      return st ? { title: (CAT_RU[kind] || "Проём") + " " + (st.mark || ""), sub: "Кликните для комментария" } : null;
+    }
+    if (kind === "wall") {
+      var wl = wallByUid[id];
+      if (wl) return { title: wl.roomId + " " + wl.label, sub: "Длина " + wl.lengthMm + " мм, точек: " + wl.pointCount };
+      var stw = structById[id];
+      return stw ? { title: stw.mark || "Колонна", sub: "Этаж " + stw.floor } : null;
+    }
+    if (kind === "pin") {
+      var pr = getPinNoteById(id);
+      return pr ? { title: pr.itemId, sub: pr.text.slice(0, 60) } : null;
+    }
     return null;
   }
 
   // === Отрисовка 2D-плана этажа ===
+  function drawStackBadges(parent, ptsList, distThreshold) {
+    var used = [];
+    for (var i = 0; i < ptsList.length; i++) {
+      if (used[i]) continue;
+      var cluster = [ptsList[i]];
+      used[i] = true;
+      for (var j = i + 1; j < ptsList.length; j++) {
+        if (used[j]) continue;
+        if (Math.hypot(ptsList[j].sx - ptsList[i].sx, ptsList[j].sy - ptsList[i].sy) <= distThreshold) {
+          cluster.push(ptsList[j]);
+          used[j] = true;
+        }
+      }
+      var totalCount = 0;
+      cluster.forEach(function (c) { totalCount += (c.count || 1); });
+      if (totalCount < 2) continue;
+      var bx = 0, by = 0;
+      cluster.forEach(function (c) { bx += c.sx; by += c.sy; });
+      bx = bx / cluster.length + 115;
+      by = by / cluster.length - 115;
+      var r = distThreshold <= 90 ? 68 : 96;
+      var fs = distThreshold <= 90 ? 86 : 118;
+      if (distThreshold <= 90) {
+        bx = bx - 45;
+        by = by + 45;
+      }
+      svgEl("circle", {
+        cx: bx, cy: by, r: r,
+        fill: "#0B0C0F", stroke: "#FACC15", "stroke-width": distThreshold <= 90 ? 12 : 18,
+        "pointer-events": "none",
+      }, parent);
+      var bt = svgEl("text", {
+        x: bx, y: by + 4,
+        "text-anchor": "middle", "dominant-baseline": "middle",
+        fill: "#FEF08A", "font-size": fs, "font-weight": 700,
+        "font-family": "ui-monospace, Consolas, monospace",
+        "pointer-events": "none",
+      }, parent);
+      bt.textContent = String(totalCount);
+    }
+  }
+
   function renderPlan() {
     svg.innerHTML = "";
+    hitItems = [];
+    var stackCandidates = [];
     var fl = state.floor;
     var defs = svgEl("defs", {}, svg);
     var pat = svgEl("pattern", { id: "noUfhPat", width: "160", height: "160", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
@@ -398,6 +859,7 @@
     var gRooms = svgEl("g", {}, svg);
     var gUfh = svgEl("g", {}, svg);
     var gWalls = svgEl("g", {}, svg);
+    var gWallHits = svgEl("g", {}, svg);
     var gFurn = svgEl("g", {}, svg);
     var gConv = svgEl("g", {}, svg);
     var gPipes = svgEl("g", {}, svg);
@@ -405,8 +867,10 @@
     var gLights = svgEl("g", {}, svg);
     var gElec = svgEl("g", {}, svg);
     var gPlumb = svgEl("g", {}, svg);
+    var gPins = svgEl("g", {}, svg);
     var gDims = svgEl("g", {}, svg);
     var gOverlay = svgEl("g", {}, svg);
+    var gBadges = svgEl("g", {}, svg);
 
     // 1. Комнаты (полигоны)
     DATA.rooms.filter(function (r) { return r.floor === fl; }).forEach(function (r) {
@@ -422,6 +886,7 @@
         class: "svg-room",
       }, gRooms);
       bindHover(poly, "room", r.id);
+      hitItems.push({ kind: "room", id: r.id, geom: "poly", polygon: r.polygon });
 
       // Подпись комнаты и площади (единственные постоянные подписи при слое dims)
       if (state.layers.dims) {
@@ -466,18 +931,52 @@
       });
     }
 
-    // 3. Стены, колонны, окна, двери
+    // 3. Стены, колонны, окна, двери, проёмы (кликабельные!)
     (DATA.floorWalls[fl] || []).forEach(function (w) {
       var b = w.bbox; // x0,y0,z0,x1,y1,z1
       var k = w.kind;
       if (k === "wall_top") return;
-      var fill = k === "column" ? "#64748B" : (k === "glass" ? "#38BDF8" : (k === "door" ? "#D5DAE3" : (k === "frame" ? "#475569" : (k === "rail" ? "#93C5FD" : "#C8CDD6"))));
-      var op = k === "glass" ? 0.55 : (k === "door" ? 0.5 : 0.92);
-      svgEl("rect", {
-        x: b[0], y: -b[4], width: Math.max(24, b[3] - b[0]), height: Math.max(24, b[4] - b[1]),
+      var rx = b[0], ry = -b[4], rw = Math.max(24, b[3] - b[0]), rh = Math.max(24, b[4] - b[1]);
+      var stKind = k === "glass" ? "window" : (k === "door" ? "door" : (k === "opening" ? "opening" : (k === "column" ? "wall" : null)));
+      var isSelSt = stKind && w.id && isSelected(stKind, w.id);
+      var fill = k === "column" ? "#64748B"
+        : (k === "glass" ? "#38BDF8"
+        : (k === "door" ? "#D5DAE3"
+        : (k === "opening" ? "rgba(203,213,225,0.22)"
+        : (k === "frame" ? "#475569"
+        : (k === "rail" ? "#93C5FD" : "#C8CDD6")))));
+      var op = isSelSt ? 0.95 : (k === "glass" ? 0.65 : (k === "door" ? 0.58 : (k === "opening" ? 0.5 : 0.92)));
+      var rectEl = svgEl("rect", {
+        x: rx, y: ry, width: rw, height: rh,
         fill: fill, "fill-opacity": op,
-        "pointer-events": "none",
+        stroke: isSelSt ? "#FFFFFF" : (k === "opening" ? "rgba(203,213,225,0.55)" : "none"),
+        "stroke-width": isSelSt ? 34 : (k === "opening" ? 14 : 0),
+        "stroke-dasharray": k === "opening" && !isSelSt ? "50 40" : "none",
+        class: stKind ? "svg-struct" : "",
+        "pointer-events": stKind ? "auto" : "none",
       }, gWalls);
+      if (stKind && w.id) {
+        bindHover(rectEl, stKind, w.id);
+        hitItems.push({ kind: stKind, id: w.id, geom: "rect", x0: rx, y0: ry, x1: rx + rw, y1: ry + rh });
+      }
+    });
+
+    // 3b. Кликабельные стороны стен комнат (N/E/S/W)
+    roomWallsList.filter(function (w) { return w.floor === fl; }).forEach(function (w) {
+      var selW = isSelected("wall", w.uid);
+      if (selW) {
+        svgEl("line", {
+          x1: w.p0[0], y1: -w.p0[1], x2: w.p1[0], y2: -w.p1[1],
+          stroke: "#38BDF8", "stroke-width": 70, "stroke-linecap": "round", "stroke-opacity": 0.85,
+          "pointer-events": "none",
+        }, gWallHits);
+      }
+      var hitLn = svgEl("line", {
+        x1: w.p0[0], y1: -w.p0[1], x2: w.p1[0], y2: -w.p1[1],
+        stroke: "transparent", "stroke-width": 120, class: "svg-wall-hit",
+      }, gWallHits);
+      bindHover(hitLn, "wall", w.uid);
+      hitItems.push({ kind: "wall", id: w.uid, geom: "segment", x1: w.p0[0], y1: -w.p0[1], x2: w.p1[0], y2: -w.p1[1], halfW: 65 });
     });
 
     // 4. Мебель и оборудование
@@ -490,14 +989,16 @@
           : (f.cat === "appliance" || f.cat === "equipment") ? "#2A4352"
           : (f.cat === "bed" || f.cat === "sofa") ? "#34423C"
           : "#303642";
+        var rw = Math.max(30, b[2] - b[0]), rh = Math.max(30, b[3] - b[1]);
         var rect = svgEl("rect", {
-          x: b[0], y: -b[3], width: Math.max(30, b[2] - b[0]), height: Math.max(30, b[3] - b[1]),
+          x: b[0], y: -b[3], width: rw, height: rh,
           fill: fill, "fill-opacity": sel ? 0.95 : 0.62,
           stroke: sel ? "#FFFFFF" : "rgba(226,232,240,0.28)",
           "stroke-width": sel ? 34 : 14,
           rx: 20, class: "svg-furn",
         }, gFurn);
         bindHover(rect, "furn", f.uid);
+        hitItems.push({ kind: "furn", id: f.uid, geom: "rect", x0: b[0], y0: -b[3], x1: b[0] + rw, y1: -b[3] + rh });
       });
     }
 
@@ -506,14 +1007,16 @@
       DATA.plumbing.convectors.filter(function (cv) { return cv.floor === fl; }).forEach(function (cv) {
         var b = cv.bbox;
         var sel = isSelected("conv", cv.id);
+        var rw = Math.max(60, b[2] - b[0]), rh = Math.max(60, b[3] - b[1]);
         var rect = svgEl("rect", {
-          x: b[0], y: -b[3], width: Math.max(60, b[2] - b[0]), height: Math.max(60, b[3] - b[1]),
+          x: b[0], y: -b[3], width: rw, height: rh,
           fill: sel ? "#FDBA74" : "rgba(251,146,60,0.65)",
           stroke: sel ? "#FFFFFF" : "#FDBA74",
           "stroke-width": sel ? 32 : 16,
           rx: 18, class: "svg-hit",
         }, gConv);
         bindHover(rect, "conv", cv.id);
+        hitItems.push({ kind: "conv", id: cv.id, geom: "rect", x0: b[0], y0: -b[3], x1: b[0] + rw, y1: -b[3] + rh });
       });
     }
 
@@ -538,6 +1041,7 @@
           "stroke-width": Math.max(150, sw * 2.5), class: "svg-pipe",
         }, gPipes);
         bindHover(hit, "pipe", pi.id);
+        hitItems.push({ kind: "pipe", id: pi.id, geom: "polyline", lines: [pi.pts2D], halfW: Math.max(60, sw) });
       });
     }
 
@@ -561,6 +1065,7 @@
           }, gCables);
           bindHover(hit, "cable", c.id);
         });
+        hitItems.push({ kind: "cable", id: c.id, geom: "polyline", lines: c.polylines, halfW: 55 });
       });
     }
 
@@ -577,6 +1082,7 @@
             class: "svg-point",
           }, gLights);
           bindHover(ln, "elec", p.id);
+          hitItems.push({ kind: "elec", id: p.id, geom: "segment", x1: l2[0][0], y1: -l2[0][1], x2: l2[1][0], y2: -l2[1][1], halfW: 45 });
           return;
         }
         var c = svgEl("circle", {
@@ -585,6 +1091,8 @@
           "stroke-width": sel ? 34 : 18, class: "svg-point",
         }, gLights);
         bindHover(c, "elec", p.id);
+        hitItems.push({ kind: "elec", id: p.id, geom: "point", cx: p.x, cy: -p.y, r: 95 });
+        stackCandidates.push({ sx: p.x, sy: -p.y, count: 1 });
       });
     }
 
@@ -616,10 +1124,12 @@
           }, gElec);
         }
         bindHover(elShape, "elec", p.id);
+        hitItems.push({ kind: "elec", id: p.id, geom: "point", cx: p.x, cy: -p.y, r: 95 });
+        stackCandidates.push({ sx: p.x, sy: -p.y, count: 1 });
       });
 
       DATA.electric.panels.filter(function (pn) { return pn.floor === fl; }).forEach(function (pn) {
-        var sel = isSelected("panel", pn.id);
+        var sel = isSelected("panel", pn.id) || (state.selected && state.selected.kind === "elec" && pn.pointIds.indexOf(state.selected.id) !== -1);
         var isVertWall = pn.wall === "W" || pn.wall === "E";
         var w = isVertWall ? 165 : Math.max(240, Math.min(420, pn.spanMm + 120));
         var h = isVertWall ? Math.max(240, Math.min(420, pn.spanMm + 120)) : 165;
@@ -640,6 +1150,8 @@
           }, g);
         }
         bindHover(g, "panel", pn.id);
+        hitItems.push({ kind: "panel", id: pn.id, geom: "rect", x0: pn.x - w * 0.5, y0: -pn.y - h * 0.5, x1: pn.x + w * 0.5, y1: -pn.y + h * 0.5 });
+        stackCandidates.push({ sx: pn.x, sy: -pn.y, count: pn.pointIds.length });
       });
     }
 
@@ -654,7 +1166,38 @@
           class: "svg-point",
         }, gPlumb);
         bindHover(shp, "plumb", pp.id);
+        hitItems.push({ kind: "plumb", id: pp.id, geom: "point", cx: pp.x, cy: -pp.y, r: 90 });
+        stackCandidates.push({ sx: pp.x, sy: -pp.y, count: 1 });
       });
+    }
+
+    // 10b. Бейджи на стеках совпадающих точек
+    drawStackBadges(gBadges, stackCandidates, 125);
+
+    // 10c. Пользовательские метки на плане
+    getPinsForFloor(fl).forEach(function (pin) {
+      var px = pin.coords.x, py = -pin.coords.y;
+      var sel = isSelected("pin", pin.itemId);
+      var gp = svgEl("g", { class: "svg-pin" }, gPins);
+      svgEl("circle", {
+        cx: px, cy: py, r: sel ? 135 : 108,
+        fill: "#F59E0B", stroke: sel ? "#FFFFFF" : "#0B0C0F", "stroke-width": sel ? 34 : 20,
+      }, gp);
+      var pt = svgEl("text", {
+        x: px, y: py + 4, "text-anchor": "middle", "dominant-baseline": "middle",
+        fill: "#111318", "font-size": 84, "font-weight": 800,
+        "font-family": "ui-monospace, Consolas, monospace", "pointer-events": "none",
+      }, gp);
+      pt.textContent = String(pin.itemId).replace("PIN-", "P");
+      bindHover(gp, "pin", pin.itemId);
+      hitItems.push({ kind: "pin", id: pin.itemId, geom: "point", cx: px, cy: py, r: 120 });
+    });
+    if (state.pendingPin && state.pendingPin.floor === fl && state.selected && state.selected.kind === "newpin") {
+      svgEl("circle", {
+        cx: state.pendingPin.x, cy: -state.pendingPin.y, r: 125,
+        fill: "rgba(245,158,11,0.35)", stroke: "#F59E0B", "stroke-width": 26, "stroke-dasharray": "50 30",
+        "pointer-events": "none",
+      }, gPins);
     }
 
     // 11. Общие габариты дома (при включённом слое размеров)
@@ -751,6 +1294,9 @@
   // === Отрисовка интерактивной развёртки стены ===
   function renderElevation() {
     svg.innerHTML = "";
+    hitItems = [];
+    elevStructById = {};
+    var stackCandidates = [];
     var r = roomsById[state.activeRoomId];
     if (!r) return;
     var ev = r.elevations[state.wall];
@@ -763,32 +1309,56 @@
     var gPts = svgEl("g", {}, svg);
     var gOver = svgEl("g", {}, svg);
 
-    // Стена
-    svgEl("rect", { x: 0, y: -H, width: L, height: H, fill: "#1A1E26", stroke: "#475569", "stroke-width": 18 }, gGrid);
+    // Стена (кликабельна!)
+    var wallUid = "WALL:" + r.id + ":" + state.wall;
+    var wallRect = svgEl("rect", {
+      x: 0, y: -H, width: L, height: H,
+      fill: "#1A1E26", stroke: isSelected("wall", wallUid) ? "#38BDF8" : "#475569",
+      "stroke-width": isSelected("wall", wallUid) ? 28 : 18,
+      class: "svg-wall-hit",
+    }, gGrid);
+    bindHover(wallRect, "wall", wallUid);
+    hitItems.push({ kind: "wall", id: wallUid, geom: "rect", x0: 0, y0: -H, x1: L, y1: 0 });
 
     // Горизонтальная сетка высот каждые 50 см
     for (var z = 500; z < H; z += 500) {
-      svgEl("line", { x1: 0, y1: -z, x2: L, y2: -z, stroke: "rgba(255,255,255,0.06)", "stroke-width": 8, "stroke-dasharray": "40 40" }, gGrid);
-      var zl = svgEl("text", { x: -45, y: -z, "text-anchor": "end", "dominant-baseline": "middle", fill: "#6E7686", "font-size": 95, "font-family": "ui-monospace, Consolas, monospace" }, gGrid);
+      svgEl("line", { x1: 0, y1: -z, x2: L, y2: -z, stroke: "rgba(255,255,255,0.06)", "stroke-width": 8, "stroke-dasharray": "40 40", "pointer-events": "none" }, gGrid);
+      var zl = svgEl("text", { x: -45, y: -z, "text-anchor": "end", "dominant-baseline": "middle", fill: "#6E7686", "font-size": 95, "font-family": "ui-monospace, Consolas, monospace", "pointer-events": "none" }, gGrid);
       zl.textContent = (z / 10);
     }
-    var fl0 = svgEl("text", { x: -45, y: 0, "text-anchor": "end", "dominant-baseline": "middle", fill: "#8E95A3", "font-size": 95, "font-family": "ui-monospace, Consolas, monospace" }, gGrid);
+    var fl0 = svgEl("text", { x: -45, y: 0, "text-anchor": "end", "dominant-baseline": "middle", fill: "#8E95A3", "font-size": 95, "font-family": "ui-monospace, Consolas, monospace", "pointer-events": "none" }, gGrid);
     fl0.textContent = "0";
-    var hl = svgEl("text", { x: -45, y: -H, "text-anchor": "end", "dominant-baseline": "middle", fill: "#8E95A3", "font-size": 95, "font-family": "ui-monospace, Consolas, monospace" }, gGrid);
+    var hl = svgEl("text", { x: -45, y: -H, "text-anchor": "end", "dominant-baseline": "middle", fill: "#8E95A3", "font-size": 95, "font-family": "ui-monospace, Consolas, monospace", "pointer-events": "none" }, gGrid);
     hl.textContent = Math.round(H / 10);
 
     // Общая ширина и углы
     var lenStr = String(L).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-    drawDimLineH(gGrid, 0, L, 150, lenStr + " мм (" + ev.leftLabel + " → " + ev.rightLabel + ")", false);
+    drawDimLineH(gGrid, 0, L, 150, lenStr + " мм (" + ev.leftLabel + " -> " + ev.rightLabel + ")", false);
 
-    // Окна, двери, колонны
-    ev.openings.forEach(function (op) {
+    // Окна, двери, колонны (кликабельные!)
+    ev.openings.forEach(function (op, opIdx) {
+      var opKind = op.kind === "window" ? "window" : (op.kind === "door" ? "door" : (op.kind === "opening" ? "opening" : "wall"));
+      var opId = "EV-" + r.id + "-" + state.wall + "-" + opIdx;
+      elevStructById[opId] = {
+        id: opId,
+        kind: opKind,
+        floor: r.floor,
+        roomId: r.id,
+        wall: state.wall,
+        mark: op.mark || CAT_RU[opKind] || opKind,
+        note: op.note || "",
+        u0: op.u0, u1: op.u1, z0: op.z0, z1: op.z1,
+      };
+      var selOp = isSelected(opKind, opId);
       var fill = op.kind === "window" ? "rgba(56,189,248,0.22)" : (op.kind === "column" ? "rgba(100,116,139,0.55)" : "rgba(213,218,227,0.14)");
-      var stroke = op.kind === "window" ? "#38BDF8" : (op.kind === "column" ? "#94A3B8" : "#CBD5E1");
-      svgEl("rect", {
-        x: op.u0, y: -op.z1, width: Math.max(20, op.u1 - op.u0), height: Math.max(20, op.z1 - op.z0),
-        fill: fill, stroke: stroke, "stroke-width": 16,
+      var stroke = selOp ? "#FFFFFF" : (op.kind === "window" ? "#38BDF8" : (op.kind === "column" ? "#94A3B8" : "#CBD5E1"));
+      var ow = Math.max(20, op.u1 - op.u0), oh = Math.max(20, op.z1 - op.z0);
+      var oRect = svgEl("rect", {
+        x: op.u0, y: -op.z1, width: ow, height: oh,
+        fill: fill, stroke: stroke, "stroke-width": selOp ? 24 : 16, class: "svg-struct",
       }, gOp);
+      bindHover(oRect, opKind, opId);
+      hitItems.push({ kind: opKind, id: opId, geom: "rect", x0: op.u0, y0: -op.z1, x1: op.u0 + ow, y1: -op.z1 + oh });
       if (op.mark) {
         var mt = svgEl("text", {
           x: (op.u0 + op.u1) * 0.5, y: -(op.z0 + op.z1) * 0.5,
@@ -803,12 +1373,14 @@
     if (state.layers.furniture) {
       ev.furniture.forEach(function (f) {
         var sel = isSelected("furn", f.uid);
+        var fw = Math.max(30, f.u1 - f.u0), fh = Math.max(30, f.z1 - f.z0);
         var rect = svgEl("rect", {
-          x: f.u0, y: -f.z1, width: Math.max(30, f.u1 - f.u0), height: Math.max(30, f.z1 - f.z0),
+          x: f.u0, y: -f.z1, width: fw, height: fh,
           fill: "rgba(100,116,139,0.24)", stroke: sel ? "#FFFFFF" : "rgba(203,213,225,0.4)",
           "stroke-width": sel ? 20 : 10, rx: 16, class: "svg-furn",
         }, gFurn);
         bindHover(rect, "furn", f.uid);
+        hitItems.push({ kind: "furn", id: f.uid, geom: "rect", x0: f.u0, y0: -f.z1, x1: f.u0 + fw, y1: -f.z1 + fh });
       });
     }
 
@@ -849,6 +1421,8 @@
           }, gp);
         }
         bindHover(gp, "panel", it.id);
+        hitItems.push({ kind: "panel", id: it.id, geom: "rect", x0: it.u - pw * 0.5, y0: -it.z - ph * 0.5, x1: it.u + pw * 0.5, y1: -it.z + ph * 0.5 });
+        stackCandidates.push({ sx: it.u, sy: -it.z, count: pn.pointIds.length });
       } else if (it.kind === "elec") {
         var ep = elById[it.id];
         if (it.u0 != null && it.u1 != null) {
@@ -858,6 +1432,7 @@
             "stroke-linecap": "round", class: "svg-point",
           }, gPts);
           bindHover(ln, "elec", it.id);
+          hitItems.push({ kind: "elec", id: it.id, geom: "segment", x1: it.u0, y1: -it.z, x2: it.u1, y2: -it.z, halfW: 36 });
         } else {
           var col = EL_COLOR[ep.category] || "#60A5FA";
           var shp;
@@ -869,6 +1444,8 @@
             shp = svgEl("circle", { cx: it.u, cy: -it.z, r: sel ? 68 : 48, fill: col, stroke: sel ? "#FFFFFF" : "#0B0C0F", "stroke-width": sel ? 22 : 12, class: "svg-point" }, gPts);
           }
           bindHover(shp, "elec", it.id);
+          hitItems.push({ kind: "elec", id: it.id, geom: "point", cx: it.u, cy: -it.z, r: 58 });
+          stackCandidates.push({ sx: it.u, sy: -it.z, count: 1 });
         }
       } else if (it.kind === "plumb") {
         var pp = plById[it.id];
@@ -879,8 +1456,12 @@
           fill: pcol, stroke: sel ? "#FFFFFF" : "#0B0C0F", "stroke-width": sel ? 22 : 12, class: "svg-point",
         }, gPts);
         bindHover(ps, "plumb", it.id);
+        hitItems.push({ kind: "plumb", id: it.id, geom: "point", cx: it.u, cy: -it.z, r: 56 });
+        stackCandidates.push({ sx: it.u, sy: -it.z, count: 1 });
       }
     });
+
+    drawStackBadges(gOver, stackCandidates, 85);
 
     // Размерные линии ТОЛЬКО для выбранного элемента на развёртке
     if (selItem) {
@@ -906,6 +1487,104 @@
   }
 
   // === Инспектор ===
+  function getNearbyItems(kind, id) {
+    var fl = state.floor;
+    var refX = null, refY = null, refWall = null;
+    if (kind === "elec" && elById[id]) { refX = elById[id].x; refY = elById[id].y; refWall = elById[id].wall; fl = elById[id].floor; }
+    else if (kind === "panel" && panelById[id]) { refX = panelById[id].x; refY = panelById[id].y; refWall = panelById[id].wall; fl = panelById[id].floor; }
+    else if (kind === "plumb" && plById[id]) { refX = plById[id].x; refY = plById[id].y; fl = plById[id].floor; }
+    else if (kind === "conv" && convById[id]) {
+      var cb = convById[id].bbox; refX = (cb[0] + cb[2]) * 0.5; refY = (cb[1] + cb[3]) * 0.5; fl = convById[id].floor;
+    } else if (kind === "pin") {
+      var pr = getPinNoteById(id);
+      if (pr && pr.coords) { refX = pr.coords.x; refY = pr.coords.y; fl = pr.floor; }
+    }
+    if (refX == null || refY == null) return [];
+    var R = 220;
+    var out = [];
+    DATA.electric.points.forEach(function (p) {
+      if (p.floor !== fl) return;
+      if (kind === "elec" && p.id === id) return;
+      if (Math.hypot(p.x - refX, p.y - refY) <= R) {
+        var m = describeHit("elec", p.id);
+        if (m) out.push(m);
+      }
+    });
+    DATA.plumbing.points.forEach(function (p) {
+      if (p.floor !== fl || p.category === "heating") return;
+      if (kind === "plumb" && p.id === id) return;
+      if (Math.hypot(p.x - refX, p.y - refY) <= R) {
+        var m = describeHit("plumb", p.id);
+        if (m) out.push(m);
+      }
+    });
+    out.sort(function (a, b) {
+      var za = a.z != null ? a.z : -1, zb = b.z != null ? b.z : -1;
+      return zb - za;
+    });
+    return out.slice(0, 12);
+  }
+
+  function buildNoteMeta(kind, id) {
+    if (kind === "room" && roomsById[id]) {
+      var r = roomsById[id];
+      return { mode: "2D", viewer: "2d", floor: r.floor, roomId: r.id, roomName: r.fullName, itemKind: "room", itemTypeRu: "Комната", itemId: r.id, itemTitle: r.fullName, coords: null, wall: "" };
+    }
+    if (kind === "furn" && furnByUid[id]) {
+      var f = furnByUid[id];
+      return { mode: "2D", viewer: "2d", floor: f.floor, roomId: f.roomId, roomName: f.roomName, targetKey: "furn:" + f.uid, itemKind: "furn", itemTypeRu: "Мебель", itemId: f.id, itemTitle: f.name, coords: { x: (f.bbox[0] + f.bbox[2]) * 0.5, y: (f.bbox[1] + f.bbox[3]) * 0.5, z: f.z1 }, wall: "" };
+    }
+    if (kind === "panel" && panelById[id]) {
+      var pn = panelById[id];
+      return { mode: "2D", viewer: "2d", floor: pn.floor, roomId: pn.roomId, roomName: pn.roomName, itemKind: "panel", itemTypeRu: "Рамка / блок", itemId: pn.id, itemTitle: pn.composition, coords: { x: pn.x, y: pn.y, z: pn.z }, wall: pn.wall || "" };
+    }
+    if (kind === "elec" && elById[id]) {
+      var p = elById[id];
+      return { mode: "2D", viewer: "2d", floor: p.floor, roomId: p.roomId, roomName: p.roomName, itemKind: "elec", itemTypeRu: CAT_RU[p.category] || "Точка электрики", itemId: p.id, itemTitle: p.title, coords: { x: p.x, y: p.y, z: p.z }, wall: p.wall || "" };
+    }
+    if (kind === "cable" && cabById[id]) {
+      var cb = cabById[id];
+      return { mode: "2D", viewer: "2d", floor: cb.floor, roomId: (cb.rooms && cb.rooms[0]) || "", roomName: "", itemKind: "cable", itemTypeRu: "Кабель", itemId: cb.id, itemTitle: cb.title, coords: null, wall: "" };
+    }
+    if (kind === "plumb" && plById[id]) {
+      var pp = plById[id];
+      var prm = roomsById[pp.roomId];
+      return { mode: "2D", viewer: "2d", floor: pp.floor, roomId: pp.roomId, roomName: prm ? prm.fullName : "", itemKind: "plumb", itemTypeRu: CAT_RU[pp.category] || "Сантехника", itemId: pp.id, itemTitle: pp.title, coords: { x: pp.x, y: pp.y, z: pp.z }, wall: "" };
+    }
+    if (kind === "pipe" && pipeById[id]) {
+      var pi = pipeById[id];
+      return { mode: "2D", viewer: "2d", floor: (pi.floors && pi.floors[0]) || state.floor, roomId: "", roomName: "", itemKind: "pipe", itemTypeRu: "Труба", itemId: pi.id, itemTitle: pi.label, coords: null, wall: "" };
+    }
+    if (kind === "conv" && convById[id]) {
+      var cv = convById[id];
+      var cx = (cv.bbox[0] + cv.bbox[2]) * 0.5, cy = (cv.bbox[1] + cv.bbox[3]) * 0.5;
+      return { mode: "2D", viewer: "2d", floor: cv.floor, roomId: cv.roomId, roomName: cv.roomName, targetKey: "plumb:" + cv.id, itemKind: "plumb", itemTypeRu: "Конвектор", itemId: cv.id, itemTitle: cv.type, coords: { x: cx, y: cy, z: 10 }, wall: "" };
+    }
+    if (kind === "wall") {
+      var wl = wallByUid[id];
+      if (wl) return { mode: "2D", viewer: "2d", floor: wl.floor, roomId: wl.roomId, roomName: wl.roomName, targetKey: "wall:" + wl.uid, itemKind: "wall", itemTypeRu: "Стена", itemId: wl.roomId + "-" + wl.side, itemTitle: wl.label, coords: null, wall: wl.side };
+      var stw = structById[id];
+      if (stw) return { mode: "2D", viewer: "2d", floor: stw.floor, roomId: state.activeRoomId, roomName: (roomsById[state.activeRoomId] || {}).fullName || "", targetKey: "wall:" + stw.id, itemKind: "wall", itemTypeRu: "Колонна / стена", itemId: stw.id, itemTitle: stw.mark, coords: stw.bbox ? { x: (stw.bbox[0] + stw.bbox[3]) * 0.5, y: (stw.bbox[1] + stw.bbox[4]) * 0.5, z: stw.bbox[5] } : null, wall: "" };
+    }
+    if (kind === "window" || kind === "door" || kind === "opening") {
+      var st = structById[id] || elevStructById[id];
+      if (st) {
+        var cObj = st.bbox ? { x: (st.bbox[0] + st.bbox[3]) * 0.5, y: (st.bbox[1] + st.bbox[4]) * 0.5, z: st.bbox[5] } : (st.z1 != null ? { x: null, y: null, z: st.z1 } : null);
+        var rm = roomsById[st.roomId || state.activeRoomId];
+        return { mode: "2D", viewer: "2d", floor: st.floor || state.floor, roomId: rm ? rm.id : "", roomName: rm ? rm.fullName : "", targetKey: kind + ":" + st.id, itemKind: kind, itemTypeRu: CAT_RU[kind] || "Проём", itemId: st.mark || st.id, itemTitle: (CAT_RU[kind] || "Проём") + " " + (st.mark || ""), coords: cObj, wall: st.wall || "" };
+      }
+    }
+    if (kind === "pin") {
+      var pr = getPinNoteById(id);
+      if (pr) return { mode: pr.mode || "2D", viewer: "2d", floor: pr.floor, roomId: pr.roomId, roomName: pr.roomName, targetKey: pr.targetKey, itemKind: "pin", itemTypeRu: "Метка на плане", itemId: pr.itemId, itemTitle: pr.itemId, coords: pr.coords, wall: pr.wall, extraLocation: pr.extraLocation };
+    }
+    if (kind === "newpin" && state.pendingPin) {
+      var np = state.pendingPin;
+      return { mode: "2D", viewer: "2d", floor: np.floor, roomId: np.roomId, roomName: np.roomName, targetKey: "pin:" + np.pinId, itemKind: "pin", itemTypeRu: "Метка на плане", itemId: np.pinId, itemTitle: np.pinId, coords: { x: np.x, y: np.y, z: np.z }, wall: np.wall, extraLocation: np.extraLocation };
+    }
+    return null;
+  }
+
   function renderInspector() {
     if (!state.selected) { inspector.hidden = true; return; }
     var k = state.selected.kind, id = state.selected.id;
@@ -972,7 +1651,7 @@
         h.push("</div></div>");
       }
       var d = p.details || {};
-      h.push("<div class='insp-kv'><span class='insp-k'>Код</span><span class='insp-v'>" + esc(p.id) + "</span>" + (d.group ? "<span class='insp-k'>Группа</span><span class='insp-v'>" + esc(d.group) + "</span>" : "") + (d.cable ? "<span class='insp-k'>Кабель</span><span class='insp-v'>" + esc(d.cable) + "</span>" : "") + (d.breaker ? "<span class='insp-k'>Автомат</span><span class='insp-v'>" + esc(d.breaker) + "</span>" : "") + "</div>");
+      h.push("<div class='insp-kv'><span class='insp-k'>Код</span><span class='insp-v'>" + esc(p.id) + "</span>" + (d.group ? "<span class='insp-k'>Группа</span><span class='insp-v'>" + esc(d.group) + "</span>" : "") + (d.cable ? "<span class='insp-k'>Кабель</span><span class='insp-v'>" + esc(d.cable) + "</span>" : "") + (d.breaker ? "<span class='insp-k'>Автомат</span><span class='insp-v'>" + esc(d.breaker) + "</span>" : "") + "<span class='insp-k'>Координаты</span><span class='insp-v'>" + Math.round(p.x) + ", " + Math.round(p.y) + ", " + Math.round(p.z) + "</span></div>");
       h.push("</div>");
     } else if (k === "cable") {
       var cb = cabById[id];
@@ -998,23 +1677,127 @@
       if (!cv) return;
       h.push("<div class='insp-head'><div><div class='insp-meta'><span class='insp-badge'>" + esc(cv.roomName) + "</span><span class='insp-badge'>Конвектор</span></div><h3 class='insp-title'>Конвектор " + esc(cv.id) + "</h3></div><button class='insp-close' id='insp-close'>×</button></div>");
       h.push("<div class='insp-body'><div class='insp-kv'><span class='insp-k'>Тип</span><span class='insp-v'>" + esc(cv.type) + "</span><span class='insp-k'>Габарит</span><span class='insp-v'>" + cv.wMm + "×" + cv.dMm + " мм</span><span class='insp-k'>У окна</span><span class='insp-v'>" + esc(cv.near) + "</span></div>" + (cv.note ? "<div class='insp-val'>" + esc(cv.note) + "</div>" : "") + "</div>");
+    } else if (k === "wall") {
+      var wl = wallByUid[id];
+      var stw = structById[id];
+      if (wl) {
+        h.push("<div class='insp-head'><div><div class='insp-meta'><span class='insp-badge'>" + esc(wl.roomName) + "</span><span class='insp-badge'>Стена " + esc(wl.side) + "</span></div><h3 class='insp-title'>" + esc(wl.label) + "</h3></div><button class='insp-close' id='insp-close'>×</button></div>");
+        h.push("<div class='insp-body'>");
+        h.push("<button class='insp-primary-btn' id='btn-open-elev-wall'>Открыть развёртку этой стены</button>");
+        h.push("<div class='insp-kv'><span class='insp-k'>Длина</span><span class='insp-v'>" + wl.lengthMm + " мм</span><span class='insp-k'>Высота</span><span class='insp-v'>" + wl.clearHeight + " мм</span><span class='insp-k'>Точек</span><span class='insp-v'>" + wl.pointCount + "</span><span class='insp-k'>Проёмов</span><span class='insp-v'>" + wl.openingsCount + "</span></div>");
+        h.push("</div>");
+      } else if (stw) {
+        h.push("<div class='insp-head'><div><div class='insp-meta'><span class='insp-badge'>" + stw.floor + " этаж</span><span class='insp-badge'>Конструкция</span></div><h3 class='insp-title'>" + esc(stw.mark) + "</h3></div><button class='insp-close' id='insp-close'>×</button></div>");
+        h.push("<div class='insp-body'><div class='insp-kv'><span class='insp-k'>Код</span><span class='insp-v'>" + esc(stw.id) + "</span><span class='insp-k'>Габарит</span><span class='insp-v'>" + (stw.bbox[3] - stw.bbox[0]) + "×" + (stw.bbox[4] - stw.bbox[1]) + "×" + (stw.bbox[5] - stw.bbox[2]) + " мм</span></div></div>");
+      } else return;
+    } else if (k === "window" || k === "door" || k === "opening") {
+      var st = structById[id] || elevStructById[id];
+      if (!st) return;
+      h.push("<div class='insp-head'><div><div class='insp-meta'><span class='insp-badge'>" + (st.floor || state.floor) + " этаж</span><span class='insp-badge'>" + esc(CAT_RU[k] || "Проём") + "</span></div><h3 class='insp-title'>" + esc(CAT_RU[k] || "Проём") + " " + esc(st.mark || "") + "</h3></div><button class='insp-close' id='insp-close'>×</button></div>");
+      h.push("<div class='insp-body'>");
+      if (st.bbox) {
+        var bw = st.bbox[3] - st.bbox[0], bd = st.bbox[4] - st.bbox[1], bh = st.bbox[5] - st.bbox[2];
+        h.push("<div class='insp-kv'><span class='insp-k'>Код</span><span class='insp-v'>" + esc(st.id) + "</span><span class='insp-k'>Ширина</span><span class='insp-v'>" + Math.max(bw, bd) + " мм</span><span class='insp-k'>Высота</span><span class='insp-v'>" + bh + " мм</span><span class='insp-k'>От пола</span><span class='insp-v'>" + st.bbox[2] + " .. " + st.bbox[5] + " мм</span></div>");
+      } else {
+        h.push("<div class='insp-kv'><span class='insp-k'>Стена</span><span class='insp-v'>" + esc(st.wall) + "</span><span class='insp-k'>Ширина</span><span class='insp-v'>" + (st.u1 - st.u0) + " мм</span><span class='insp-k'>От пола</span><span class='insp-v'>" + st.z0 + " .. " + st.z1 + " мм</span></div>");
+      }
+      if (st.note) h.push("<div><div class='insp-lbl'>Примечание</div><div class='insp-val'>" + esc(st.note) + "</div></div>");
+      h.push("</div>");
+    } else if (k === "pin") {
+      var pr = getPinNoteById(id);
+      if (!pr) return;
+      h.push("<div class='insp-head'><div><div class='insp-meta'><span class='insp-badge'>" + pr.floor + " этаж</span><span class='insp-badge'>Метка</span></div><h3 class='insp-title'>" + esc(pr.itemId) + "</h3></div><button class='insp-close' id='insp-close'>×</button></div>");
+      h.push("<div class='insp-body'><div class='insp-loc'>x=" + pr.coords.x + ", y=" + pr.coords.y + (pr.coords.z != null ? ", z=" + pr.coords.z : "") + (pr.wall ? " | стена " + esc(pr.wall) : "") + "</div>" + (pr.extraLocation ? "<div class='insp-val' style='color:#9BA3B4;font-size:12px'>" + esc(pr.extraLocation) + "</div>" : "") + "</div>");
+    } else if (k === "newpin" && state.pendingPin) {
+      var np = state.pendingPin;
+      h.push("<div class='insp-head'><div><div class='insp-meta'><span class='insp-badge'>" + np.floor + " этаж</span><span class='insp-badge' style='background:rgba(245,158,11,0.28);color:#FDE68A'>Новая метка</span></div><h3 class='insp-title'>" + esc(np.pinId) + " (" + esc(np.roomId) + ")</h3></div><button class='insp-close' id='insp-close'>×</button></div>");
+      h.push("<div class='insp-body'><div class='insp-loc'>x=" + np.x + ", y=" + np.y + (np.z != null ? ", z=" + np.z : "") + (np.wall ? " | стена " + esc(np.wall) : "") + "</div>" + (np.extraLocation ? "<div class='insp-val' style='color:#9BA3B4;font-size:12px'>" + esc(np.extraLocation) + "</div>" : "") + "</div>");
     }
 
     inspector.innerHTML = h.join("");
     inspector.hidden = false;
 
+    var bodyEl = inspector.querySelector(".insp-body");
+    if (bodyEl) {
+      // Блок "В этой же точке / рядом"
+      var nearby = getNearbyItems(k, id);
+      if (nearby.length) {
+        var nbDiv = document.createElement("div");
+        var nbHtml = ["<div class='insp-lbl'>В этой же точке / рядом (" + nearby.length + ")</div><div class='insp-nearby-list'>"];
+        nearby.forEach(function (it) {
+          nbHtml.push(
+            "<button type='button' class='insp-nearby-row' data-jump-kind='" + esc(it.kind) + "' data-jump-id='" + esc(it.id) + "'>" +
+              "<i class='hp-dot" + (it.shape === "sq" ? " is-sq" : "") + "' style='background:" + it.color + "'></i>" +
+              "<span class='hp-id'>" + esc(it.shortId) + "</span>" +
+              "<span class='hp-name'>" + esc(it.title) + "</span>" +
+              (it.z != null ? "<span class='hp-h'>h=" + Math.round(it.z) + "</span>" : "") +
+            "</button>"
+          );
+        });
+        nbHtml.push("</div>");
+        nbDiv.innerHTML = nbHtml.join("");
+        bodyEl.appendChild(nbDiv);
+      }
+
+      // Блок комментариев (универсальный для любого объекта)
+      var noteMeta = buildNoteMeta(k, id);
+      if (Notes && noteMeta) {
+        Notes.renderInspectorBlock(bodyEl, noteMeta, {
+          autoFocus: (k === "newpin"),
+          placeholder: k === "newpin" ? "Опишите правку для этой точки..." : "Комментарий или правка по этому объекту...",
+          onSaved: function (rec) {
+            if (k === "newpin") {
+              setPinMode(false);
+              state.pendingPin = null;
+              state.selected = { kind: "pin", id: rec.itemId };
+              renderCanvas();
+              renderInspector();
+            }
+          },
+          onDeleted: function () {
+            if (k === "pin" && !getPinNoteById(id)) {
+              state.selected = null;
+              renderInspector();
+            }
+            renderCanvas();
+          },
+        });
+      }
+    }
+
     document.getElementById("insp-close").onclick = function () {
       state.selected = null;
+      state.pendingPin = null;
       renderInspector();
       renderCanvas();
+      emitContextChanged();
     };
     var openElevBtn = document.getElementById("btn-open-elev");
     if (openElevBtn) {
       openElevBtn.onclick = function () { openElevation(id); };
     }
+    var openElevWallBtn = document.getElementById("btn-open-elev-wall");
+    if (openElevWallBtn && wallByUid[id]) {
+      openElevWallBtn.onclick = function () { openElevation(wallByUid[id].roomId, wallByUid[id].side); };
+    }
     inspector.querySelectorAll("[data-jump-kind]").forEach(function (b) {
       b.onclick = function () { selectItem(b.getAttribute("data-jump-kind"), b.getAttribute("data-jump-id"), false); };
     });
+  }
+
+  function emitContextChanged() {
+    if (suppressContextEmit) return;
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: "fh177:contextChanged",
+          floor: state.floor,
+          roomId: state.activeRoomId || null,
+          itemId: state.selected ? state.selected.id : null,
+          itemKind: state.selected ? state.selected.kind : null,
+        }, "*");
+      }
+    } catch (e) {}
   }
 
   // === Действия навигации ===
@@ -1039,13 +1822,26 @@
       else if (kind === "plumb" && plById[id]) targetRoomId = plById[id].roomId;
       else if (kind === "furn" && furnByUid[id]) targetRoomId = furnByUid[id].roomId;
       else if (kind === "conv" && convById[id]) targetRoomId = convById[id].roomId;
+      else if (kind === "wall" && wallByUid[id]) targetRoomId = wallByUid[id].roomId;
+      else if (kind === "pin") {
+        var pinRec = getPinNoteById(id);
+        if (pinRec) { targetRoomId = pinRec.roomId; state.floor = Number(pinRec.floor) || state.floor; }
+      } else if (kind === "window" || kind === "door" || kind === "opening") {
+        var stObj = structById[id] || elevStructById[id];
+        if (stObj && stObj.floor) state.floor = stObj.floor;
+        if (stObj && stObj.roomId) targetRoomId = stObj.roomId;
+      } else if (kind === "pipe" && pipeById[id] && pipeById[id].floors && pipeById[id].floors.length) {
+        if (pipeById[id].floors.indexOf(state.floor) === -1) state.floor = pipeById[id].floors[0];
+      } else if (kind === "cable" && cabById[id] && cabById[id].floor) {
+        state.floor = cabById[id].floor;
+      }
       if (targetRoomId && roomsById[targetRoomId]) {
         state.activeRoomId = targetRoomId;
         state.floor = roomsById[targetRoomId].floor;
       }
       if (kind === "elec" && elById[id] && elById[id].isLight) state.layers.lights = true;
       if ((kind === "elec" || kind === "panel") && !(elById[id] && elById[id].isLight)) state.layers.electric = true;
-      if (kind === "plumb") state.layers.plumbing = true;
+      if (kind === "plumb" || kind === "pipe") state.layers.plumbing = true;
       if (kind === "furn") state.layers.furniture = true;
       if (kind === "conv") state.layers.heating = true;
       if (kind === "cable") state.layers.cables = true;
@@ -1055,6 +1851,7 @@
     renderSidebar();
     renderCanvas();
     renderInspector();
+    emitContextChanged();
   }
 
   function pickDefaultWall(r) {
@@ -1184,9 +1981,47 @@
     }
   }
 
+  function openNotesModal() {
+    if (!Notes) return;
+    Notes.openModal({
+      getFloor: function () { return state.floor; },
+      onChanged: function () { renderCanvas(); renderInspector(); },
+      onJump: function (rec) {
+        if (!rec) return;
+        if (rec.itemKind === "pin") {
+          state.mode = "plan";
+          state.floor = Number(rec.floor) || state.floor;
+          state.activeRoomId = rec.roomId || state.activeRoomId;
+          selectItem("pin", rec.itemId, false);
+          if (rec.coords && rec.coords.x != null) {
+            fitBox(rec.coords.x - 1400, -rec.coords.y - 1400, 2800, 2800, 0.1);
+          }
+          return;
+        }
+        var kind = rec.itemKind;
+        var id = rec.itemId;
+        if (kind === "furn" && rec.roomId) id = rec.roomId + ":" + rec.itemId;
+        if (kind === "wall" && rec.targetKey && rec.targetKey.indexOf("wall:") === 0) id = rec.targetKey.slice(5);
+        if (kind === "plumb" && convById[rec.itemId]) { kind = "conv"; id = rec.itemId; }
+        if ((kind === "window" || kind === "door" || kind === "opening") && rec.targetKey) {
+          var rawId = rec.targetKey.slice(rec.targetKey.indexOf(":") + 1);
+          if (structById[rawId]) id = rawId;
+        }
+        if (describeHit(kind, id)) {
+          state.mode = "plan";
+          selectItem(kind, id, kind === "room");
+        } else if (rec.roomId && roomsById[rec.roomId]) {
+          state.mode = "plan";
+          selectItem("room", rec.roomId, true);
+        }
+      },
+    });
+  }
+
   function closePopovers() {
     document.getElementById("layers-popover").hidden = true;
     document.getElementById("btn-layers-popover").classList.remove("active");
+    closeHitPicker();
   }
 
   // Standalone link back to Hub (hidden when embedded in iframe)
@@ -1219,6 +2054,7 @@
       renderCanvas();
       renderInspector();
       fitCurrent();
+      emitContextChanged();
     };
   });
   document.querySelectorAll("[data-wall]").forEach(function (b) {
@@ -1240,6 +2076,10 @@
     };
   });
   document.getElementById("btn-fit").onclick = fitCurrent;
+  var pinModeBtn = document.getElementById("btn-pin-mode");
+  if (pinModeBtn) pinModeBtn.onclick = function () { setPinMode(!state.pinMode); };
+  var notesBtn = document.getElementById("btn-notes");
+  if (notesBtn) notesBtn.onclick = openNotesModal;
   document.getElementById("btn-toggle-sidebar").onclick = function () {
     closePopovers();
     document.body.classList.toggle("sidebar-open");
@@ -1256,15 +2096,59 @@
     renderSidebar();
   });
   window.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closePopovers(); document.body.classList.remove("sidebar-open"); }
+    if (e.key === "Escape") {
+      closePopovers();
+      setPinMode(false);
+      document.body.classList.remove("sidebar-open");
+    }
   });
   window.addEventListener("resize", function () { fitCurrent(); });
+  window.addEventListener("fh177:notesChanged", function () { renderCanvas(); });
+
+  // Протокол синхронизации с оболочкой Пульта
+  function applyExternalContext(msg) {
+    if (!msg) return;
+    suppressContextEmit = true;
+    try {
+      if (msg.floor === 1 || msg.floor === 2 || msg.floor === "1" || msg.floor === "2") {
+        state.floor = Number(msg.floor);
+      }
+      if (msg.itemId && msg.itemKind) {
+        var k = msg.itemKind === "point" ? (elById[msg.itemId] ? "elec" : (plById[msg.itemId] ? "plumb" : (convById[msg.itemId] ? "conv" : msg.itemKind))) : msg.itemKind;
+        if (k === "elec" && !elById[msg.itemId] && plById[msg.itemId]) k = "plumb";
+        if (describeHit(k, msg.itemId)) {
+          state.mode = "plan";
+          selectItem(k, msg.itemId, false);
+          return;
+        }
+      }
+      if (msg.roomId && roomsById[msg.roomId]) {
+        state.mode = "plan";
+        selectItem("room", msg.roomId, true);
+        return;
+      }
+      renderSidebar();
+      renderCanvas();
+      renderInspector();
+      fitCurrent();
+    } finally {
+      suppressContextEmit = false;
+    }
+  }
+
+  window.addEventListener("message", function (e) {
+    var msg = e && e.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "fh177:setContext") applyExternalContext(msg);
+    else if (msg.type === "fh177:openNotes") openNotesModal();
+  });
 
   // Инициализация
   renderLayers();
   renderSidebar();
   renderCanvas();
   fitCurrent();
+  if (Notes) Notes.updateBadges();
 
   window.__PLAN2D__ = {
     setFloor: function (fl) { state.floor = Number(fl); state.mode = "plan"; state.selected = null; renderSidebar(); renderCanvas(); renderInspector(); fitCurrent(); },
@@ -1274,6 +2158,20 @@
     setWall: function (w) { state.wall = w; renderCanvas(); fitCurrent(); },
     setLayer: function (k, v) { state.layers[k] = !!v; state.preset = ""; renderLayers(); renderCanvas(); },
     selectItem: selectItem,
-    getState: function () { return { mode: state.mode, floor: state.floor, room: state.activeRoomId, wall: state.wall, selected: state.selected }; },
+    setPinMode: setPinMode,
+    openNotes: openNotesModal,
+    svgToClient: function (sx, sy) {
+      var rect = svg.getBoundingClientRect();
+      return {
+        x: rect.left + ((sx - state.vb.x) / state.vb.w) * rect.width,
+        y: rect.top + ((sy - state.vb.y) / state.vb.h) * rect.height,
+      };
+    },
+    clickPlanPoint: function (xMm, yMm) {
+      var c = this.svgToClient(xMm, -yMm);
+      handleStageClick(c.x, c.y);
+      return c;
+    },
+    getState: function () { return { mode: state.mode, floor: state.floor, room: state.activeRoomId, wall: state.wall, selected: state.selected, pinMode: state.pinMode }; },
   };
 })();

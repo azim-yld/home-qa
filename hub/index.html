@@ -1116,6 +1116,7 @@ body.drawer-open .sidebar {
 .search-input-wrap:focus-within { border-color: var(--line-strong); }
 .search-input-wrap svg { width: 17px; height: 17px; color: var(--muted); flex-shrink: 0; }
 .search-input-wrap input { width: 100%; height: 100%; font-size: 15px; color: var(--ink); }
+.search-input-wrap input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 .search-input-wrap input::placeholder { color: var(--muted); }
 .search-clear-x {
   width: 26px;
@@ -1272,24 +1273,58 @@ body.drawer-open .sidebar {
 
 .empty-state { padding: 40px 16px; text-align: center; color: var(--muted); font-size: 14px; }
 
-/* Вкладка 3D */
+/* Вкладка Интерактивный просмотр (2D + 3D) */
 .model3d-wrap {
   display: flex;
   flex-direction: column;
   height: calc(100dvh - var(--topbar-h) - var(--safe-t) - var(--bottombar-h) - 24px - var(--safe-b));
   min-height: 420px;
 }
-.model3d-bar {
+.interactive-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   padding-bottom: 10px;
   flex-shrink: 0;
 }
+.interactive-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.interactive-notes-btn {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.interactive-notes-btn:hover { background: var(--surface-2); }
+.interactive-notes-btn.has-notes {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ADE80;
+}
+.interactive-notes-count {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .model3d-frame {
   flex: 1;
   width: 100%;
+  min-height: 0;
   border: 0;
   border-radius: 10px;
   background: #121419;
@@ -1298,6 +1333,7 @@ body.drawer-open .sidebar {
   display: none;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   padding: calc(6px + var(--safe-t)) 10px 6px;
   background: #0B0C0F;
@@ -1313,18 +1349,295 @@ body.drawer-open .sidebar {
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 body.m3d-fullscreen { overflow: hidden; }
 body.m3d-fullscreen .topbar-hub,
 body.m3d-fullscreen .sidebar,
 body.m3d-fullscreen .sidebar-backdrop,
 body.m3d-fullscreen .bottombar,
-body.m3d-fullscreen .model3d-bar { display: none !important; }
+body.m3d-fullscreen .interactive-bar { display: none !important; }
 body.m3d-fullscreen .app-shell { padding-top: 0; }
 body.m3d-fullscreen .app-main { padding: 0; margin-left: 0 !important; }
 body.m3d-fullscreen .model3d-wrap { position: fixed; inset: 0; z-index: 80; height: 100dvh; min-height: 0; }
 body.m3d-fullscreen .model3d-fs-bar { display: flex; }
 body.m3d-fullscreen .model3d-frame { border-radius: 0; }
+
+/* Полоса скачивания в разделе Чертежи */
+.drawings-packs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.drawings-dl-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.dl-chip {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background 0.14s ease;
+}
+.dl-chip:hover { background: var(--surface-2); }
+.dl-chip.primary {
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+}
+.dl-chip svg { width: 13px; height: 13px; color: var(--muted); flex-shrink: 0; }
+.dl-chip-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Встроенный Опросник */
+.survey-wrap { max-width: 820px; }
+.survey-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.survey-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.survey-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.14s ease;
+}
+.survey-btn:hover { background: var(--surface-3); }
+.survey-btn.accent {
+  background: var(--accent);
+  color: #052E16;
+}
+.survey-btn.accent:hover { background: #4ADE80; }
+.survey-group-title {
+  margin: 18px 2px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.survey-group-title:first-child { margin-top: 4px; }
+.survey-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.survey-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  scroll-margin-top: 72px;
+}
+.survey-card.is-highlight {
+  border-color: var(--accent);
+}
+.survey-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.survey-badges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.survey-badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.survey-badge.urgent {
+  background: rgba(245, 158, 11, 0.16);
+  color: #FBBF24;
+}
+.survey-badge.done {
+  background: rgba(34, 197, 94, 0.16);
+  color: #4ADE80;
+}
+.survey-toggle-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: #D5DAE3;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.survey-toggle-btn:hover { background: var(--surface-3); color: var(--ink); }
+.survey-q-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--ink);
+}
+.survey-q-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+.survey-details {
+  background: var(--surface-2);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.survey-details summary {
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #D5DAE3;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.survey-details summary::-webkit-details-marker { display: none; }
+.survey-details summary::after {
+  content: "Показать";
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.survey-details[open] summary::after { content: "Скрыть"; }
+.survey-sketch {
+  padding: 0 12px 12px;
+}
+.survey-sketch svg {
+  width: 100%;
+  max-height: 240px;
+  height: auto;
+  display: block;
+}
+.survey-sketch-cap {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.survey-answer-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.survey-answer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.survey-answer-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.survey-saved-hint {
+  font-size: 11.5px;
+  color: #4ADE80;
+  min-height: 16px;
+}
+.survey-input {
+  width: 100%;
+  min-height: 78px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.42;
+  resize: vertical;
+}
+.survey-input::placeholder { color: #6B727D; }
+.survey-input:focus { border-color: var(--accent); }
+
+/* SVG классы схем опросника */
+.survey-sketch svg .s-wall { fill: #2A2E36; stroke: #8E949E; stroke-width: 1.2; }
+.survey-sketch svg .s-room { fill: #15171A; stroke: #B8BEC8; stroke-width: 1.3; }
+.survey-sketch svg .s-hall { fill: #1B1E23; stroke: #9DA4B0; stroke-width: 1.2; }
+.survey-sketch svg .s-slab { fill: #23272E; stroke: #8E949E; stroke-width: 1.2; }
+.survey-sketch svg .s-win { fill: #1A1D22; stroke: #E5E7EB; stroke-width: 1.4; }
+.survey-sketch svg .s-box { fill: #1D2024; stroke: #8E949E; stroke-width: 1.2; }
+.survey-sketch svg .s-ok { stroke: #7D8490; stroke-width: 2.2; }
+.survey-sketch svg .s-ok-fill { fill: #1D2024; stroke: #7D8490; stroke-width: 1.3; }
+.survey-sketch svg .s-meas { stroke: #4ADE80; stroke-width: 2; fill: none; }
+.survey-sketch svg .s-dash { stroke: #7D8490; stroke-width: 1.1; stroke-dasharray: 4 3; fill: none; }
+.survey-sketch svg .s-mono { stroke: #C8CDD6; stroke-width: 2; fill: none; }
+.survey-sketch svg .s-mono-dim { stroke: #7D8490; stroke-width: 1.8; fill: none; }
+.survey-sketch svg .s-txt { fill: #F2F3F5; font-family: var(--font); font-size: 11px; }
+.survey-sketch svg .s-bold { fill: #F2F3F5; font-family: var(--font); font-size: 11px; font-weight: 700; }
+.survey-sketch svg .s-mut { fill: #8E949E; font-family: var(--font); font-size: 10px; }
+.survey-sketch svg .s-ok-tx { fill: #8E949E; font-family: var(--font); font-size: 10px; font-weight: 600; }
+.survey-sketch svg .s-tag-bg { fill: #22C55E; }
+.survey-sketch svg .s-tag-tx { fill: #07130B; font-family: var(--mono); font-size: 10px; font-weight: 700; }
+.survey-sketch svg .s-acc-tx { fill: #4ADE80; font-family: var(--font); font-size: 10.5px; font-weight: 700; }
+.survey-sketch svg .s-acc-box { fill: rgba(34, 197, 94, 0.14); stroke: #4ADE80; stroke-width: 1.8; }
+
+.sb-service-link {
+  color: var(--muted);
+  font-size: 13px;
+}
+.sb-service-link:hover { color: var(--ink); }
+
+@media (max-width: 640px) {
+  .interactive-bar .seg button,
+  .model3d-fs-bar .seg button {
+    padding: 0 8px;
+    font-size: 12px;
+    height: 28px;
+  }
+  .interactive-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .interactive-notes-btn {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .survey-card { padding: 14px 12px; }
+  .survey-q-title { font-size: 15px; }
+}
 
 /* Десктоп: постоянный sidebar слева, bottombar скрыт */
 @media (min-width: 960px) {
@@ -1417,21 +1730,21 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
 
 <nav class="bottombar" aria-label="Разделы">
   <div class="bottom-nav">
+    <button type="button" data-tab="interactive" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>
+      <span>Просмотр</span>
+    </button>
     <button type="button" data-tab="drawings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
       <span>Чертежи</span>
     </button>
-    <button type="button" data-tab="rooms" class="active">
+    <button type="button" data-tab="rooms">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.8"/><rect x="13" y="3" width="8" height="8" rx="1.8"/><rect x="3" y="13" width="8" height="8" rx="1.8"/><rect x="13" y="13" width="8" height="8" rx="1.8"/></svg>
       <span>Комнаты</span>
     </button>
-    <button type="button" data-tab="plan2d">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h9M12 3v18"/></svg>
-      <span>2D</span>
-    </button>
-    <button type="button" data-tab="model3d">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>
-      <span>3D</span>
+    <button type="button" data-tab="survey">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Опросник</span>
     </button>
     <button type="button" data-tab="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -1524,29 +1837,27 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
   const AUTH_KEY = "fh177_profile_v4";
   const RECENT_KEY = "fh177_recent_q";
   const COMMENTS_KEY = "fh177_comments_v2";
+  const INTERACTIVE_NOTES_KEY = "fh177_interactive_notes_v1";
   const SYNC_CONFIG = { endpoint: "" };
 
   const DATA = window.HUB_DATA || {
-    links: [], rooms: [], renders: [], packs: [], points: [], tables: [], docs: [], downloads: [], facts: []
+    links: [], rooms: [], renders: [], packs: [], points: [], tables: [], docs: [], downloads: [], facts: [],
+    survey: { version: "v7", storeKey: "house_qa_v7", updated: "", groups: [], questions: [] },
   };
+  const SURVEY_DATA = DATA.survey && Array.isArray(DATA.survey.questions)
+    ? DATA.survey
+    : { version: "v7", storeKey: "house_qa_v7", updated: "", groups: [], questions: [] };
+  const SURVEY_STORE_KEY = SURVEY_DATA.storeKey || "house_qa_v7";
 
   function normalizePacks(rawPacks) {
     const src = Array.isArray(rawPacks) ? rawPacks : [];
     const byId = {};
     src.forEach((p) => { byId[p.id] = p; });
-    const renum = (pages) => pages.map((pg, i) => ({ ...pg, page: i + 1 }));
     const out = [];
-
-    if (byId.album) out.push({ ...byId.album, pages: byId.album.pages.map((pg) => ({ ...pg })) });
-    if (byId.el_compact) out.push({ ...byId.el_compact, pages: byId.el_compact.pages.map((pg) => ({ ...pg })) });
-    if (byId.el_full) out.push({ ...byId.el_full, pages: byId.el_full.pages.map((pg) => ({ ...pg })) });
-    if (byId.el_3d) out.push({ ...byId.el_3d, pages: byId.el_3d.pages.map((pg) => ({ ...pg })) });
-    if (byId.outdoor) out.push({ ...byId.outdoor, pages: byId.outdoor.pages.map((pg) => ({ ...pg })) });
-    if (byId.plumbing) out.push({ ...byId.plumbing, pages: renum(byId.plumbing.pages) });
-    if (byId.stairs) out.push({ ...byId.stairs, pages: renum(byId.stairs.pages) });
-    if (byId.schemes) out.push({ ...byId.schemes, pages: renum(byId.schemes.pages) });
-
-    const handled = new Set(["album", "el_compact", "el_full", "el_3d", "outdoor", "plumbing", "stairs", "schemes"]);
+    ["album", "electric", "plumbing"].forEach((id) => {
+      if (byId[id]) out.push({ ...byId[id], pages: byId[id].pages.map((pg, i) => ({ ...pg, page: i + 1 })) });
+    });
+    const handled = new Set(["album", "electric", "plumbing"]);
     src.forEach((p) => {
       if (!handled.has(p.id)) out.push({ ...p, pages: p.pages.map((pg) => ({ ...pg })) });
     });
@@ -1560,33 +1871,44 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
       id: "azim",
       name: "Азим",
       color: "#22C55E",
-      startTab: "rooms",
+      startTab: "interactive",
       startPack: "album",
-      packOrder: ["album", "el_compact", "outdoor", "plumbing", "stairs", "el_3d", "el_full", "schemes"],
+      packOrder: ["album", "electric", "plumbing"],
     },
     umar: {
       id: "umar",
       name: "Умар",
       color: "#38BDF8",
-      startTab: "drawings",
+      startTab: "interactive",
       startPack: "plumbing",
-      packOrder: ["plumbing", "outdoor", "stairs", "album", "el_compact", "el_3d", "el_full", "schemes"],
+      packOrder: ["plumbing", "album", "electric"],
     },
     vlad: {
       id: "vlad",
       name: "Владислав",
       color: "#F59E0B",
-      startTab: "drawings",
-      startPack: "el_compact",
-      packOrder: ["el_compact", "outdoor", "el_full", "el_3d", "album", "plumbing", "stairs", "schemes"],
+      startTab: "interactive",
+      startPack: "electric",
+      packOrder: ["electric", "album", "plumbing"],
     },
   };
 
+  function readInteractiveNotesCount() {
+    try {
+      const raw = localStorage.getItem(INTERACTIVE_NOTES_KEY);
+      if (!raw) return 0;
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.length : 0;
+    } catch {
+      return 0;
+    }
+  }
+
   const state = {
     profileId: "azim",
-    tab: "rooms",
+    tab: "interactive",
     roomFilter: "all",
-    packId: (PACKS[0] && PACKS[0].id) || "el_compact",
+    packId: (PACKS[0] && PACKS[0].id) || "album",
     viewMode: "grid",
     sortMode: "order",
     filterMenuOpen: false,
@@ -1594,8 +1916,12 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
     feedFilter: "open",
     activeRoom: null,
     roomSubtab: "all",
-    model3dSubtab: "electric",
-    model3dFull: false,
+    interactiveMode: "2d",
+    interactiveFull: false,
+    interactiveCtx: { floor: 1, roomId: null, itemId: null, itemKind: null },
+    interactiveNotesCount: readInteractiveNotesCount(),
+    surveyFilter: "open",
+    surveyHighlightId: null,
     searchQuery: "",
     collapsedFloors: { 1: false, 2: false, 3: false },
     lbItems: [],
@@ -1689,7 +2015,7 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
   function syncUrlHash() {
     let h = "#" + state.tab;
     if (state.tab === "drawings" && state.packId) h += "/" + state.packId;
-    else if (state.tab === "model3d" && state.model3dSubtab) h += "/" + state.model3dSubtab;
+    else if (state.tab === "interactive" && state.interactiveMode) h += "/" + state.interactiveMode;
     if (window.location.hash !== h) {
       try { history.replaceState(null, "", window.location.pathname + window.location.search + h); } catch {}
     }
@@ -1701,13 +2027,123 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
     const parts = raw.split("/");
     const tab = parts[0];
     const sub = parts[1] || "";
-    const valid = new Set(["drawings", "rooms", "files", "plan2d", "model3d", "search"]);
+    if (tab === "plan2d") {
+      state.tab = "interactive";
+      state.interactiveMode = "2d";
+      return true;
+    }
+    if (tab === "model3d") {
+      state.tab = "interactive";
+      state.interactiveMode = sub === "plumbing" ? "3d_plumbing" : "3d_electric";
+      return true;
+    }
+    if (tab === "files") {
+      state.tab = "drawings";
+      return true;
+    }
+    const valid = new Set(["interactive", "drawings", "rooms", "survey", "search"]);
     if (!valid.has(tab)) return false;
     state.tab = tab;
     if (tab === "drawings" && sub && getPack(sub)) state.packId = sub;
-    if (tab === "model3d" && (sub === "electric" || sub === "plumbing")) state.model3dSubtab = sub;
+    if (tab === "interactive" && ["2d", "3d_electric", "3d_plumbing"].includes(sub)) state.interactiveMode = sub;
     return true;
   }
+
+  /* ---- Хранилище Опросника (единый ключ house_qa_v7) ---- */
+  function surveyDefaultAnswers() {
+    const map = {};
+    (SURVEY_DATA.questions || []).forEach((q) => {
+      if (q.closed && q.defaultAnswer) map[q.id] = q.defaultAnswer;
+    });
+    return map;
+  }
+
+  const surveyState = {
+    index: 0,
+    answers: surveyDefaultAnswers(),
+    closedOverrides: {},
+  };
+
+  function loadSurveyState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SURVEY_STORE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        if (typeof saved.index === "number" && saved.index >= 0) surveyState.index = saved.index;
+        if (saved.answers && typeof saved.answers === "object") {
+          const base = surveyDefaultAnswers();
+          Object.keys(saved.answers).forEach((k) => { base[k] = saved.answers[k]; });
+          surveyState.answers = base;
+        }
+        if (saved.closedOverrides && typeof saved.closedOverrides === "object") {
+          surveyState.closedOverrides = { ...saved.closedOverrides };
+        }
+      }
+    } catch {}
+  }
+
+  function saveSurveyState() {
+    try {
+      localStorage.setItem(SURVEY_STORE_KEY, JSON.stringify({
+        index: surveyState.index,
+        answers: surveyState.answers,
+        closedOverrides: surveyState.closedOverrides,
+      }));
+    } catch {}
+  }
+
+  function isSurveyClosed(q) {
+    if (Object.prototype.hasOwnProperty.call(surveyState.closedOverrides, q.id)) {
+      return !!surveyState.closedOverrides[q.id];
+    }
+    return !!q.closed;
+  }
+
+  function surveyCounts() {
+    const qs = SURVEY_DATA.questions || [];
+    let closed = 0;
+    let answered = 0;
+    qs.forEach((q) => {
+      if (isSurveyClosed(q)) closed++;
+      if ((surveyState.answers[q.id] || "").trim()) answered++;
+    });
+    return { total: qs.length, closed, open: qs.length - closed, answered };
+  }
+
+  function buildSurveyReport() {
+    const qs = SURVEY_DATA.questions || [];
+    const groups = SURVEY_DATA.groups || [];
+    const counts = surveyCounts();
+    const lines = [`Ответы по вопросам и замерам (${counts.answered} из ${counts.total})`];
+    groups.forEach((grp) => {
+      const block = [];
+      qs.forEach((q, idx) => {
+        if (q.group !== grp) return;
+        const val = (surveyState.answers[q.id] || "").trim();
+        if (val) {
+          const st = isSurveyClosed(q) ? "[закрыто]" : "[открыто]";
+          block.push(`${idx + 1}. ${st} ${q.title}: ${val}`);
+        }
+      });
+      if (block.length) {
+        lines.push("", grp + ":", ...block);
+      }
+    });
+    const missed = [];
+    qs.forEach((q, idx) => {
+      if (!(surveyState.answers[q.id] || "").trim()) {
+        missed.push(`${idx + 1}. ${q.title}`);
+      }
+    });
+    if (missed.length && counts.answered > 0) {
+      lines.push("", `Без ответа (${missed.length}):`, ...missed);
+    }
+    if (counts.answered === 0) {
+      lines.push("", "Пока ни один ответ не заполнен.");
+    }
+    return lines.join("\n");
+  }
+
+  loadSurveyState();
 
   /* ---- Стабильные ключи страниц чертежей ---- */
   function assignPackCommentKeys() {
@@ -1852,25 +2288,30 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  /* ---- БОКОВАЯ ПАНЕЛЬ (sidebar на десктопе, drawer на iPhone 12) ---- */
+  /* ---- БОКОВАЯ ПАНЕЛЬ (ровно 5 основных разделов + служебный блок) ---- */
   function renderSidebar() {
-    const packs = orderedPacks();
-    const downloads = orderedDownloads();
+    const sCounts = surveyCounts();
+    const briefLink = (state.profileId !== "vlad" ? (DATA.links || []) : []).find((lk) => (lk.url || "").includes("brief"));
     const docs = state.profileId !== "vlad"
       ? DATA.docs.filter((d) => d.cat === "Вопросы и правки" || d.cat === "Главное" || d.cat === "Инженерия")
       : DATA.docs.filter((d) => d.cat === "Инженерия");
-    const links = state.profileId !== "vlad" ? (DATA.links || []) : [];
 
     const navHtml = `
       <div class="sb-group">
+        <button type="button" class="sb-item ${state.tab === "interactive" ? "active" : ""}" data-sb-tab="interactive">
+          <span class="sb-item-title">Интерактивный просмотр</span>
+        </button>
+        <button type="button" class="sb-item ${state.tab === "drawings" ? "active" : ""}" data-sb-tab="drawings">
+          <span class="sb-item-title">Чертежи</span>
+          <span class="sb-item-meta">${PACKS.length}</span>
+        </button>
         <button type="button" class="sb-item ${state.tab === "rooms" ? "active" : ""}" data-sb-tab="rooms">
           <span class="sb-item-title">Комнаты</span>
+          <span class="sb-item-meta">${DATA.rooms.length}</span>
         </button>
-        <button type="button" class="sb-item ${state.tab === "plan2d" ? "active" : ""}" data-sb-tab="plan2d">
-          <span class="sb-item-title">2D-план</span>
-        </button>
-        <button type="button" class="sb-item ${state.tab === "model3d" ? "active" : ""}" data-sb-tab="model3d">
-          <span class="sb-item-title">3D-модели</span>
+        <button type="button" class="sb-item ${state.tab === "survey" ? "active" : ""}" data-sb-tab="survey">
+          <span class="sb-item-title">Опросник</span>
+          <span class="sb-item-meta" id="sbSurveyMeta">${sCounts.open}</span>
         </button>
         <button type="button" class="sb-item ${state.tab === "search" ? "active" : ""}" data-sb-tab="search">
           <span class="sb-item-title">Поиск</span>
@@ -1878,101 +2319,41 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
       </div>
     `;
 
-    const packsHtml = `
+    const serviceHtml = `
       <div class="sb-divider"></div>
       <div class="sb-group">
-        <div class="sb-group-title">Чертежи</div>
-        ${packs.map((p) => `
-          <button type="button" class="sb-item ${state.tab === "drawings" && state.packId === p.id ? "active" : ""}" data-sb-pack="${esc(p.id)}">
-            <span class="sb-item-title">${esc(p.label)}</span>
-            <span class="sb-item-meta">${p.pages.length}</span>
-          </button>
-        `).join("")}
-      </div>
-    `;
-
-    const filesHtml = `
-      <div class="sb-divider"></div>
-      <div class="sb-group">
-        <div class="sb-group-title">Файлы</div>
-        ${downloads.map((f) => `
-          <div class="sb-row-wrap">
-            <button type="button" class="sb-item" data-sb-dl="${esc(f.id)}" title="${esc(f.title)}">
-              <span class="sb-item-title">${esc(f.title)}</span>
-              <span class="sb-item-meta">${esc(f.ext || "")}</span>
-            </button>
-            <a class="sb-dl-icon" href="./${esc(f.url)}" download="${esc(f.filename)}" aria-label="Скачать ${esc(f.title)}" title="Скачать">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-            </a>
-          </div>
-        `).join("")}
-        <button type="button" class="sb-item ${state.tab === "files" ? "active" : ""}" data-sb-tab="files">
-          <span class="sb-item-title">Все файлы и отправка</span>
-        </button>
-      </div>
-    `;
-
-    const refHtml = `
-      <div class="sb-divider"></div>
-      <div class="sb-group">
-        <div class="sb-group-title">Справочник</div>
-        <button type="button" class="sb-item" data-sb-sheet="facts">
+        <div class="sb-group-title">Служебное</div>
+        ${briefLink ? `
+          <a class="sb-item sb-service-link" href="${esc(briefLink.url)}" target="_blank" rel="noopener">
+            <span class="sb-item-title">${esc(briefLink.label)}</span>
+            <span class="sb-item-meta">↗</span>
+          </a>
+        ` : ""}
+        <button type="button" class="sb-item sb-service-link" data-sb-sheet="facts">
           <span class="sb-item-title">Цифры дома</span>
           <span class="sb-item-meta">${DATA.facts.length}</span>
         </button>
-        <button type="button" class="sb-item" data-sb-sheet="points">
+        <button type="button" class="sb-item sb-service-link" data-sb-sheet="points">
           <span class="sb-item-title">Точки электрики</span>
           <span class="sb-item-meta">${DATA.points.length}</span>
         </button>
-        <button type="button" class="sb-item" data-sb-sheet="tables">
+        <button type="button" class="sb-item sb-service-link" data-sb-sheet="tables">
           <span class="sb-item-title">Расчёты и таблицы</span>
         </button>
         ${docs.map((d) => `
-          <button type="button" class="sb-item" data-sb-doc="${esc(d.id)}" title="${esc(d.title)}">
+          <button type="button" class="sb-item sb-service-link" data-sb-doc="${esc(d.id)}" title="${esc(d.title)}">
             <span class="sb-item-title">${esc(d.title)}</span>
           </button>
         `).join("")}
       </div>
     `;
 
-    const linksHtml = links.length ? `
-      <div class="sb-divider"></div>
-      <div class="sb-group">
-        <div class="sb-group-title">Ссылки</div>
-        ${links.map((lk) => `
-          <a class="sb-item" href="${esc(lk.url)}" target="_blank" rel="noopener">
-            <span class="sb-item-title">${esc(lk.label === "Опросник и замеры" ? "Опросник" : lk.label)}</span>
-            <span class="sb-item-meta">↗</span>
-          </a>
-        `).join("")}
-      </div>
-    ` : "";
-
-    sidebarScroll.innerHTML = navHtml + packsHtml + filesHtml + refHtml + linksHtml;
+    sidebarScroll.innerHTML = navHtml + serviceHtml;
 
     sidebarScroll.querySelectorAll("[data-sb-tab]").forEach((b) => {
       b.onclick = () => {
         setDrawerOpen(false);
         setTab(b.dataset.sbTab);
-      };
-    });
-    sidebarScroll.querySelectorAll("[data-sb-pack]").forEach((b) => {
-      b.onclick = () => {
-        setDrawerOpen(false);
-        state.packId = b.dataset.sbPack;
-        state.tab = "drawings";
-        state.filterMenuOpen = false;
-        syncNavButtons();
-        syncUrlHash();
-        renderSidebar();
-        render();
-        window.scrollTo({ top: 0, behavior: "instant" });
-      };
-    });
-    sidebarScroll.querySelectorAll("[data-sb-dl]").forEach((b) => {
-      b.onclick = () => {
-        setDrawerOpen(false);
-        openDownloadEntry(b.dataset.sbDl);
       };
     });
     sidebarScroll.querySelectorAll("[data-sb-sheet]").forEach((b) => {
@@ -2139,8 +2520,8 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
   function setTab(tab) {
     state.tab = tab;
     state.filterMenuOpen = false;
-    if (tab !== "model3d" && tab !== "plan2d") {
-      state.model3dFull = false;
+    if (tab !== "interactive") {
+      state.interactiveFull = false;
       document.body.classList.remove("m3d-fullscreen");
     }
     if (tab !== "rooms") state.activeRoom = null;
@@ -2152,78 +2533,174 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
   }
 
   function render() {
-    if (state.tab === "drawings") renderDrawingsView();
+    if (state.tab === "interactive") renderInteractiveView();
+    else if (state.tab === "drawings") renderDrawingsView();
     else if (state.tab === "rooms") renderRoomsView();
-    else if (state.tab === "files") renderFilesView();
-    else if (state.tab === "plan2d") renderPlan2dView();
-    else if (state.tab === "model3d") renderModel3dView();
+    else if (state.tab === "survey") renderSurveyView();
     else if (state.tab === "search") renderSearchView();
+    else renderInteractiveView();
   }
 
-  /* ---- 2D-ПЛАН И РАЗВЁРТКИ ---- */
-  function renderPlan2dView() {
-    mainEl.innerHTML = `
-      <div class="model3d-wrap">
-        <div class="model3d-fs-bar">
-          <button type="button" class="model3d-fs-exit" id="btnP2dExitFull">Назад в Пульт</button>
-          <span style="font-size:13px;font-weight:600;color:var(--ink);">2D-план</span>
-        </div>
-        <div class="model3d-bar">
-          <span style="font-size:15px;font-weight:600;color:var(--ink);">Интерактивный 2D-план</span>
-          <button type="button" class="text-action-btn" id="btnP2dFullscreen">На весь экран</button>
-        </div>
-        <iframe class="model3d-frame" src="./2d/index.html" title="Интерактивный 2D-план дома" allow="fullscreen"></iframe>
-      </div>
-    `;
-    document.body.classList.toggle("m3d-fullscreen", !!state.model3dFull);
-    const fsBtn = document.getElementById("btnP2dFullscreen");
-    if (fsBtn) fsBtn.addEventListener("click", () => setModel3dFullscreen(true));
-    const exitBtn = document.getElementById("btnP2dExitFull");
-    if (exitBtn) exitBtn.addEventListener("click", () => setModel3dFullscreen(false));
-  }
+  /* ---- ИНТЕРАКТИВНЫЙ ПРОСМОТР (2D + 3D с синхронизацией комнаты и правок) ---- */
+  const INTERACTIVE_MODES = [
+    { id: "2d", label: "2D План", src: "./2d/index.html", title: "Интерактивный 2D план дома" },
+    { id: "3d_electric", label: "3D Электрика", src: "./3d/electric/index.html", title: "3D модель электрики" },
+    { id: "3d_plumbing", label: "3D Сантехника", src: "./3d/plumbing/index.html", title: "3D модель сантехники и отопления" },
+  ];
+  let interactiveSwitching = false;
+  let interactiveReleaseTimer = null;
 
-  /* ---- 3D-МОДЕЛИ ---- */
-  function setModel3dFullscreen(on) {
-    state.model3dFull = !!on;
-    document.body.classList.toggle("m3d-fullscreen", state.model3dFull);
-  }
-
-  function renderModel3dView() {
-    const sub = state.model3dSubtab || "electric";
-    const src = sub === "electric" ? "./3d/electric/index.html" : "./3d/plumbing/index.html";
-    const ttl = sub === "electric" ? "3D-модель электрики" : "3D-модель сантехники и отопления";
-    mainEl.innerHTML = `
-      <div class="model3d-wrap">
-        <div class="model3d-fs-bar">
-          <button type="button" class="model3d-fs-exit" id="btnM3dExitFull">Назад в Пульт</button>
-          <div class="seg">
-            <button type="button" data-m3d="electric" class="${sub === "electric" ? "active" : ""}">Электрика</button>
-            <button type="button" data-m3d="plumbing" class="${sub === "plumbing" ? "active" : ""}">Сантехника</button>
-          </div>
-        </div>
-        <div class="model3d-bar">
-          <div class="seg">
-            <button type="button" data-m3d="electric" class="${sub === "electric" ? "active" : ""}">Электрика</button>
-            <button type="button" data-m3d="plumbing" class="${sub === "plumbing" ? "active" : ""}">Сантехника</button>
-          </div>
-          <button type="button" class="text-action-btn" id="btnM3dFullscreen">На весь экран</button>
-        </div>
-        <iframe class="model3d-frame" src="${src}" title="${ttl}" allow="fullscreen"></iframe>
-      </div>
-    `;
-    document.body.classList.toggle("m3d-fullscreen", !!state.model3dFull);
-    mainEl.querySelectorAll("[data-m3d]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.model3dSubtab = btn.dataset.m3d;
-        syncUrlHash();
-        renderModel3dView();
-      });
+  function updateInteractiveNotesBadges() {
+    const cnt = state.interactiveNotesCount || 0;
+    document.querySelectorAll(".interactive-notes-count").forEach((el) => {
+      el.textContent = String(cnt);
     });
-    const fsBtn = document.getElementById("btnM3dFullscreen");
-    if (fsBtn) fsBtn.addEventListener("click", () => setModel3dFullscreen(true));
-    const exitBtn = document.getElementById("btnM3dExitFull");
-    if (exitBtn) exitBtn.addEventListener("click", () => setModel3dFullscreen(false));
+    document.querySelectorAll(".interactive-notes-btn").forEach((btn) => {
+      btn.classList.toggle("has-notes", cnt > 0);
+    });
   }
+
+  function normalizeContextForMode(mode, ctx) {
+    const src = ctx || {};
+    let floor = src.floor;
+    const roomId = src.roomId || null;
+    if (mode === "2d") {
+      if (floor !== 1 && floor !== 2 && floor !== "1" && floor !== "2") {
+        floor = (roomId && String(roomId).startsWith("2.")) ? 2 : 1;
+      } else {
+        floor = Number(floor);
+      }
+    } else if (floor == null && roomId) {
+      floor = String(roomId).startsWith("2.") ? 2 : 1;
+    }
+    return {
+      type: "fh177:setContext",
+      floor: floor != null ? floor : 1,
+      roomId: roomId,
+      itemId: src.itemId || null,
+      itemKind: src.itemKind || null,
+    };
+  }
+
+  function postToInteractiveFrame(payload) {
+    const frame = document.getElementById("interactiveFrame");
+    if (!frame || !frame.contentWindow) return;
+    try { frame.contentWindow.postMessage(payload, "*"); } catch {}
+  }
+
+  function setInteractiveFullscreen(on) {
+    state.interactiveFull = !!on;
+    document.body.classList.toggle("m3d-fullscreen", state.interactiveFull);
+  }
+
+  function switchInteractiveMode(nextMode) {
+    if (!INTERACTIVE_MODES.some((m) => m.id === nextMode)) return;
+    if (nextMode === state.interactiveMode) return;
+    state.interactiveMode = nextMode;
+    syncUrlHash();
+    renderInteractiveView(true);
+  }
+
+  function renderInteractiveView(pushContext) {
+    const modeObj = INTERACTIVE_MODES.find((m) => m.id === state.interactiveMode) || INTERACTIVE_MODES[0];
+    const pendingCtx = { ...state.interactiveCtx };
+    const shouldPush = !!(pushContext || pendingCtx.roomId || pendingCtx.itemId || (pendingCtx.floor != null && pendingCtx.floor !== 1));
+    const notesCnt = state.interactiveNotesCount || 0;
+    const notesBtnHtml = (id) => `
+      <button type="button" id="${id}" class="interactive-notes-btn ${notesCnt > 0 ? "has-notes" : ""}">
+        <span>Правки (<span class="interactive-notes-count">${notesCnt}</span>)</span>
+      </button>
+    `;
+    const segHtml = `
+      <div class="seg" role="tablist" aria-label="Режим просмотра">
+        ${INTERACTIVE_MODES.map((m) => `
+          <button type="button" role="tab" aria-selected="${m.id === modeObj.id}" data-imode="${m.id}" class="${m.id === modeObj.id ? "active" : ""}">${esc(m.label)}</button>
+        `).join("")}
+      </div>
+    `;
+
+    mainEl.innerHTML = `
+      <div class="model3d-wrap">
+        <div class="model3d-fs-bar">
+          <button type="button" class="model3d-fs-exit" id="btnInteractiveExitFull">Назад в Пульт</button>
+          ${segHtml}
+          ${notesBtnHtml("btnInteractiveNotesFs")}
+        </div>
+        <div class="interactive-bar">
+          ${segHtml}
+          <div class="interactive-actions">
+            ${notesBtnHtml("btnInteractiveNotes")}
+            <button type="button" class="text-action-btn" id="btnInteractiveFullscreen">На весь экран</button>
+          </div>
+        </div>
+        <iframe id="interactiveFrame" class="model3d-frame" src="${modeObj.src}" title="${esc(modeObj.title)}" allow="fullscreen"></iframe>
+      </div>
+    `;
+    document.body.classList.toggle("m3d-fullscreen", !!state.interactiveFull);
+
+    mainEl.querySelectorAll("[data-imode]").forEach((btn) => {
+      btn.addEventListener("click", () => switchInteractiveMode(btn.dataset.imode));
+    });
+    const openNotes = () => postToInteractiveFrame({ type: "fh177:openNotes" });
+    const nBtn = document.getElementById("btnInteractiveNotes");
+    if (nBtn) nBtn.addEventListener("click", openNotes);
+    const nBtnFs = document.getElementById("btnInteractiveNotesFs");
+    if (nBtnFs) nBtnFs.addEventListener("click", openNotes);
+    const fsBtn = document.getElementById("btnInteractiveFullscreen");
+    if (fsBtn) fsBtn.addEventListener("click", () => setInteractiveFullscreen(true));
+    const exitBtn = document.getElementById("btnInteractiveExitFull");
+    if (exitBtn) exitBtn.addEventListener("click", () => setInteractiveFullscreen(false));
+
+    const frame = document.getElementById("interactiveFrame");
+    if (frame) {
+      if (interactiveReleaseTimer) { clearTimeout(interactiveReleaseTimer); interactiveReleaseTimer = null; }
+      interactiveSwitching = shouldPush;
+      frame.addEventListener("load", () => {
+        if (!shouldPush) {
+          interactiveSwitching = false;
+          return;
+        }
+        const msg = normalizeContextForMode(modeObj.id, pendingCtx);
+        setTimeout(() => {
+          postToInteractiveFrame(msg);
+          interactiveReleaseTimer = setTimeout(() => {
+            interactiveSwitching = false;
+            interactiveReleaseTimer = null;
+          }, 150);
+        }, 80);
+      });
+    }
+  }
+
+  window.addEventListener("message", (e) => {
+    const msg = e && e.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "fh177:notesUpdated") {
+      state.interactiveNotesCount = typeof msg.count === "number" ? msg.count : readInteractiveNotesCount();
+      updateInteractiveNotesBadges();
+      return;
+    }
+    if (msg.type === "fh177:contextChanged") {
+      if (interactiveSwitching) return;
+      state.interactiveCtx = {
+        floor: msg.floor != null ? msg.floor : state.interactiveCtx.floor,
+        roomId: msg.roomId || null,
+        itemId: msg.itemId || null,
+        itemKind: msg.itemKind || null,
+      };
+    }
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === INTERACTIVE_NOTES_KEY) {
+      state.interactiveNotesCount = readInteractiveNotesCount();
+      updateInteractiveNotesBadges();
+    } else if (e.key === SURVEY_STORE_KEY) {
+      loadSurveyState();
+      if (state.tab === "survey") renderSurveyView();
+      renderSidebar();
+    }
+  });
 
   /* ---- ЧЕРТЕЖИ ---- */
   function buildPackLightboxItems(pack, pages) {
@@ -2256,6 +2733,30 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
     const filteredPages = sortItems(
       pack.pages.filter((pg) => state.roomFilter === "all" || (pg.rooms && pg.rooms.includes(state.roomFilter)))
     );
+
+    const activeDl = (DATA.downloads || []).find((d) => d.packId === pack.id);
+    const excelDls = (DATA.downloads || []).filter((d) => d.ext === "XLSX");
+    const dlIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>`;
+
+    const dlBarHtml = `
+      <div class="drawings-dl-bar">
+        ${activeDl ? `
+          <a class="dl-chip primary" href="./${esc(activeDl.url)}" download="${esc(activeDl.filename)}">
+            ${dlIcon}
+            <span>Скачать ${esc(pack.label)}</span>
+            <span class="dl-chip-meta">${esc(activeDl.size_label || "")}</span>
+          </a>
+          <button type="button" class="dl-chip" id="shareActivePackBtn">Поделиться PDF</button>
+        ` : ""}
+        ${excelDls.map((ex) => `
+          <a class="dl-chip" href="./${esc(ex.url)}" download="${esc(ex.filename)}">
+            ${dlIcon}
+            <span>${esc(ex.title.replace(" (Excel)", ""))}</span>
+            <span class="dl-chip-meta">XLSX</span>
+          </a>
+        `).join("")}
+      </div>
+    `;
 
     let contentHtml = "";
     if (!filteredPages.length) {
@@ -2295,21 +2796,36 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
     mainEl.innerHTML = `
       <div class="view-head">
         <div class="view-head-left">
-          <h1 class="view-title">${esc(pack.label)}</h1>
+          <h1 class="view-title">Чертежи</h1>
           <span class="view-meta">${filteredPages.length} стр.</span>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <button type="button" id="openDrawerDrawingsBtn" class="text-action-btn mobile-only">Разделы</button>
-          ${filterButtonHtml(true)}
+        ${filterButtonHtml(true)}
+      </div>
+      <div class="drawings-packs-row">
+        <div class="seg-row">
+          <div class="seg" role="tablist" aria-label="Комплекты чертежей">
+            ${packs.map((p) => `
+              <button type="button" role="tab" aria-selected="${p.id === pack.id}" data-pack-tab="${esc(p.id)}" class="${p.id === pack.id ? "active" : ""}">${esc(p.label)} ${p.pages.length}</button>
+            `).join("")}
+          </div>
         </div>
       </div>
+      ${dlBarHtml}
       ${contentHtml}
     `;
 
-    const mobileDrawerBtn = document.getElementById("openDrawerDrawingsBtn");
-    if (mobileDrawerBtn) mobileDrawerBtn.onclick = () => setDrawerOpen(true);
     bindFilterMenu(renderDrawingsView);
-
+    mainEl.querySelectorAll("[data-pack-tab]").forEach((b) => {
+      b.onclick = () => {
+        state.packId = b.dataset.packTab;
+        syncUrlHash();
+        renderDrawingsView();
+      };
+    });
+    const shareBtn = document.getElementById("shareActivePackBtn");
+    if (shareBtn && activeDl) {
+      shareBtn.onclick = () => shareProjectFile(activeDl, shareBtn);
+    }
     mainEl.querySelectorAll("[data-open-page]").forEach((b) => {
       b.onclick = () => openLightbox(buildPackLightboxItems(pack, filteredPages), Number(b.dataset.openPage), false);
     });
@@ -2553,7 +3069,157 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
     });
   }
 
-  /* ---- ФАЙЛЫ (плоский чистый список без карточных обёрток) ---- */
+  /* ---- ВСТРОЕННЫЙ ОПРОСНИК (house_qa_v7) ---- */
+  function renderSurveyView() {
+    const qs = SURVEY_DATA.questions || [];
+    const groups = SURVEY_DATA.groups || [];
+    const counts = surveyCounts();
+    const filt = state.surveyFilter || "open";
+
+    const filtered = qs.filter((q) => {
+      const cls = isSurveyClosed(q);
+      if (filt === "open") return !cls;
+      if (filt === "closed") return cls;
+      return true;
+    });
+
+    const groupedParts = [];
+    groups.forEach((grp) => {
+      const list = filtered.filter((q) => q.group === grp);
+      if (!list.length) return;
+      const cardsHtml = list.map((q) => {
+        const idx = qs.indexOf(q);
+        const closed = isSurveyClosed(q);
+        const val = surveyState.answers[q.id] || "";
+        const filled = Boolean(val.trim());
+        const badgeCls = closed ? "survey-badge done" : (q.urgent ? "survey-badge urgent" : "survey-badge");
+        const badgeText = closed ? (q.badge || "Закрыто") : (q.urgent ? "Срочно" : (q.badge || "Открыт"));
+        const fieldLabel = closed ? "Итог и заметки" : "Ответ";
+        const isHl = state.surveyHighlightId === q.id;
+        return `
+          <article class="survey-card ${isHl ? "is-highlight" : ""}" id="sq-${esc(q.id)}">
+            <div class="survey-card-top">
+              <div class="survey-badges">
+                <span class="survey-badge">${idx + 1}</span>
+                <span class="${badgeCls}">${esc(badgeText)}</span>
+              </div>
+              <button type="button" class="survey-toggle-btn" data-sq-toggle="${esc(q.id)}">${closed ? "Открыть снова" : "Закрыть"}</button>
+            </div>
+            <h2 class="survey-q-title">${esc(q.title)}</h2>
+            <p class="survey-q-desc">${esc(q.desc)}</p>
+            ${q.svg ? `
+              <details class="survey-details" ${closed ? "" : "open"}>
+                <summary>Схема</summary>
+                <div class="survey-sketch">
+                  ${q.svg}
+                  ${q.cap ? `<p class="survey-sketch-cap">${esc(q.cap)}</p>` : ""}
+                </div>
+              </details>
+            ` : ""}
+            <div class="survey-answer-wrap">
+              <div class="survey-answer-head">
+                <label class="survey-answer-label" for="sq-in-${esc(q.id)}">${fieldLabel}</label>
+                <span class="survey-saved-hint" id="sq-hint-${esc(q.id)}">${filled ? "Сохранено" : ""}</span>
+              </div>
+              <textarea class="survey-input" id="sq-in-${esc(q.id)}" data-sq-input="${esc(q.id)}" placeholder="${esc(q.placeholder || "")}">${esc(val)}</textarea>
+            </div>
+          </article>
+        `;
+      }).join("");
+      groupedParts.push(`<div class="survey-group-title">${esc(grp)}</div><div class="survey-list">${cardsHtml}</div>`);
+    });
+
+    mainEl.innerHTML = `
+      <div class="survey-wrap">
+        <div class="view-head">
+          <div class="view-head-left">
+            <h1 class="view-title">Опросник</h1>
+            <span class="view-meta">Открыто ${counts.open}, закрыто ${counts.closed}</span>
+          </div>
+        </div>
+        <div class="survey-toolbar">
+          <div class="seg-row">
+            <div class="seg" role="tablist" aria-label="Фильтр вопросов">
+              <button type="button" role="tab" data-sq-filter="open" class="${filt === "open" ? "active" : ""}">Открытые ${counts.open}</button>
+              <button type="button" role="tab" data-sq-filter="closed" class="${filt === "closed" ? "active" : ""}">Закрытые ${counts.closed}</button>
+              <button type="button" role="tab" data-sq-filter="all" class="${filt === "all" ? "active" : ""}">Все ${counts.total}</button>
+            </div>
+          </div>
+          <div class="survey-actions">
+            <button type="button" id="surveyCopyBtn" class="survey-btn accent">Скопировать отчёт</button>
+            <button type="button" id="surveyResetBtn" class="survey-btn">Сбросить правки</button>
+          </div>
+        </div>
+        ${groupedParts.length ? groupedParts.join("") : `<div class="empty-state">По выбранному фильтру вопросов нет</div>`}
+      </div>
+    `;
+
+    mainEl.querySelectorAll("[data-sq-filter]").forEach((b) => {
+      b.onclick = () => {
+        state.surveyFilter = b.dataset.sqFilter;
+        state.surveyHighlightId = null;
+        renderSurveyView();
+      };
+    });
+    mainEl.querySelectorAll("[data-sq-toggle]").forEach((b) => {
+      b.onclick = () => {
+        const qid = b.dataset.sqToggle;
+        const q = qs.find((x) => x.id === qid);
+        if (!q) return;
+        surveyState.closedOverrides[qid] = !isSurveyClosed(q);
+        saveSurveyState();
+        renderSidebar();
+        renderSurveyView();
+      };
+    });
+    mainEl.querySelectorAll("[data-sq-input]").forEach((ta) => {
+      ta.oninput = () => {
+        const qid = ta.dataset.sqInput;
+        surveyState.answers[qid] = ta.value;
+        saveSurveyState();
+        const hint = document.getElementById("sq-hint-" + qid);
+        if (hint) hint.textContent = ta.value.trim() ? "Сохранено" : "";
+      };
+    });
+    document.getElementById("surveyCopyBtn").onclick = async () => {
+      const text = buildSurveyReport();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Отчёт скопирован");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast("Отчёт скопирован"); }
+        catch { showToast("Не удалось скопировать"); }
+        ta.remove();
+      }
+    };
+    document.getElementById("surveyResetBtn").onclick = () => {
+      if (!window.confirm("Сбросить новые правки опросника к итогам встречи 29.12?")) return;
+      surveyState.answers = surveyDefaultAnswers();
+      surveyState.closedOverrides = {};
+      saveSurveyState();
+      renderSidebar();
+      renderSurveyView();
+      showToast("Правки сброшены");
+    };
+
+    if (state.surveyHighlightId) {
+      const target = document.getElementById("sq-" + state.surveyHighlightId);
+      if (target) {
+        setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+      }
+      setTimeout(() => {
+        state.surveyHighlightId = null;
+        const card = document.querySelector(".survey-card.is-highlight");
+        if (card) card.classList.remove("is-highlight");
+      }, 2200);
+    }
+  }
+
+  /* ---- ФАЙЛЫ (вспомогательная функция отправки) ---- */
   const sharedFileCache = new Map();
 
   async function shareProjectFile(f, btn) {
@@ -2591,105 +3257,6 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
     }
   }
 
-  function renderFilesView() {
-    const downloads = orderedDownloads();
-    const qaDocs = state.profileId !== "vlad" ? DATA.docs.filter((d) => d.cat === "Вопросы и правки") : [];
-    const linksHtml = state.profileId !== "vlad" && DATA.links.length ? `
-      <div class="inline-links">
-        ${DATA.links.map((lk) => `
-          <a class="link-chip" href="${esc(lk.url)}" target="_blank" rel="noopener">
-            <span>${esc(lk.label === "Опросник и замеры" ? "Опросник" : lk.label)}</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
-          </a>
-        `).join("")}
-      </div>
-    ` : "";
-
-    const downloadsHtml = downloads.length ? `
-      <div class="section-label">Комплекты для скачивания и отправки</div>
-      <div class="flat-list">
-        ${downloads.map((f) => {
-          const metaParts = [f.ext || "FILE"];
-          if (f.pages > 0) metaParts.push(`${f.pages} стр.`);
-          if (f.size_label) metaParts.push(f.size_label);
-          if (f.date) metaParts.push(f.date);
-          return `
-            <div class="flat-row">
-              <button type="button" class="flat-row-main" data-dl-open="${esc(f.id)}" style="text-align:left;">
-                <div class="flat-row-title">${esc(f.title)}</div>
-                <div class="flat-row-meta">${esc(metaParts.join(", "))}</div>
-              </button>
-              <div class="flat-row-actions">
-                <a class="row-action-btn" href="./${esc(f.url)}" download="${esc(f.filename)}">Скачать</a>
-                <button type="button" class="row-action-btn" data-dl-share="${esc(f.id)}">Поделиться</button>
-              </div>
-            </div>
-          `;
-        }).join("")}
-      </div>
-    ` : "";
-
-    const qaDocsHtml = qaDocs.length ? `
-      <div class="section-label">Вопросы и правки</div>
-      <div class="flat-list">
-        ${qaDocs.map((d) => `
-          <button type="button" class="flat-row" data-doc-id="${esc(d.id)}">
-            <span class="flat-row-main"><span class="flat-row-title">${esc(d.title)}</span></span>
-            ${cmtInlineBadgeHtml(docCommentKey(d))}
-            <span class="ext-tag">${esc(d.date)}</span>
-          </button>
-        `).join("")}
-      </div>
-    ` : "";
-
-    mainEl.innerHTML = `
-      <div class="files-wrap">
-        <div class="view-head">
-          <div class="view-head-left">
-            <h1 class="view-title">Файлы проекта</h1>
-          </div>
-        </div>
-        ${linksHtml}
-        ${downloadsHtml}
-        ${qaDocsHtml}
-        <div class="section-label">Справочник</div>
-        <div class="flat-list">
-          <button type="button" class="flat-row" id="openFactsBtn">
-            <span class="flat-row-main"><span class="flat-row-title">Цифры дома</span></span>
-            <span class="ext-tag">${DATA.facts.length}</span>
-          </button>
-          <button type="button" class="flat-row" id="openPointsBtn">
-            <span class="flat-row-main"><span class="flat-row-title">Точки электрики</span></span>
-            <span class="ext-tag">${DATA.points.length}</span>
-          </button>
-          <button type="button" class="flat-row" id="openTablesBtn">
-            <span class="flat-row-main"><span class="flat-row-title">Расчёты и таблицы</span></span>
-            <span class="ext-tag">${DATA.tables[0] ? esc(DATA.tables[0].date) : DATA.tables.length}</span>
-          </button>
-        </div>
-      </div>
-    `;
-
-    document.getElementById("openFactsBtn").onclick = openFactsSheet;
-    document.getElementById("openPointsBtn").onclick = openPointsSheet;
-    document.getElementById("openTablesBtn").onclick = openTablesSheet;
-    mainEl.querySelectorAll("[data-doc-id]").forEach((b) => {
-      b.onclick = () => {
-        const doc = DATA.docs.find((d) => d.id === b.dataset.docId);
-        if (doc) openDocWithComments(doc);
-      };
-    });
-    mainEl.querySelectorAll("[data-dl-open]").forEach((b) => {
-      b.onclick = () => openDownloadEntry(b.dataset.dlOpen);
-    });
-    mainEl.querySelectorAll("[data-dl-share]").forEach((b) => {
-      b.onclick = () => {
-        const f = downloads.find((x) => x.id === b.dataset.dlShare);
-        if (f) shareProjectFile(f, b);
-      };
-    });
-  }
-
   /* ---- МОДАЛЬНЫЕ ЛИСТЫ (Документы, Цифры, Точки, Таблицы) ---- */
   function openSheet(title, html) {
     docTitle.textContent = title;
@@ -2702,7 +3269,6 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
   function closeSheet() {
     docSheet.hidden = true;
     document.body.classList.remove("no-scroll");
-    if (state.tab === "files") renderFilesView();
   }
 
   function renderCommentsItemsHtml(list) {
@@ -3082,6 +3648,13 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
       `).join("")}</div>`);
     }
 
+    const matchedSurvey = (SURVEY_DATA.questions || []).filter((sq) => `${sq.title} ${sq.desc} ${sq.group} ${surveyState.answers[sq.id] || ""}`.toLowerCase().includes(q)).slice(0, 8);
+    if (matchedSurvey.length) {
+      parts.push(`<div class="sr-group"><div class="sr-head-row"><div class="sr-title">Опросник</div></div>${matchedSurvey.map((sq) => `
+        <button type="button" class="sr-row" data-sr-survey="${esc(sq.id)}"><div class="sr-text"><div class="sr-main">${esc(sq.title)}</div><div class="sr-sub">${isSurveyClosed(sq) ? "Закрыт" : "Открыт"}, ${esc(sq.group)}</div></div></button>
+      `).join("")}</div>`);
+    }
+
     searchResults.innerHTML = parts.length ? parts.join("") : `<div class="empty-state">Ничего не найдено</div>`;
     bindSearchRows(searchResults, true);
   }
@@ -3102,6 +3675,20 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
         state.tab = "rooms";
         state.activeRoom = b.dataset.srRoom;
         state.roomSubtab = b.dataset.srRoomTab || "all";
+        syncNavButtons();
+        syncUrlHash();
+        renderSidebar();
+        render();
+      };
+    });
+    searchResults.querySelectorAll("[data-sr-survey]").forEach((b) => {
+      b.onclick = () => {
+        commit();
+        const qid = b.dataset.srSurvey;
+        const q = (SURVEY_DATA.questions || []).find((x) => x.id === qid);
+        state.surveyFilter = q && isSurveyClosed(q) ? "closed" : "open";
+        state.surveyHighlightId = qid;
+        state.tab = "survey";
         syncNavButtons();
         syncUrlHash();
         renderSidebar();
@@ -3520,7 +4107,7 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
       if (menu) menu.hidden = true;
       return;
     }
-    if (e.key === "Escape" && state.model3dFull) { setModel3dFullscreen(false); return; }
+    if (e.key === "Escape" && state.interactiveFull) { setInteractiveFullscreen(false); return; }
     if (!lightbox.hidden) {
       if (e.key === "Escape") {
         if (state.lbListOpen) { state.lbListOpen = false; updateLbCommentsUI(); }

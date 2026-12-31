@@ -45,6 +45,7 @@
   <div class="topbar-spacer"></div>
 
   <div class="bar-group topbar-right">
+    <button class="tgl-btn notes-btn" id="btn-notes" data-notes-btn="1" type="button"><span class="lbl-full">Правки (<span class="fh-notes-count">0</span>)</span><span class="lbl-short">Пр.(<span class="fh-notes-count">0</span>)</span></button>
     <button class="tgl-btn mobile-view-btn" id="btn-view-menu" type="button">Вид<i class="vp-dot" id="vp-dot" hidden></i></button>
     <button class="tgl-btn is-primary" id="btn-guide"><span class="lbl-full">Справочник</span><span class="lbl-short">Узлы</span></button>
   </div>
@@ -104,6 +105,7 @@
 </div>
 
 <script src="data.js"></script>
+<script src="../../2d/notes_shared.js"></script>
 <script>
 (function () {
   var primary = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
