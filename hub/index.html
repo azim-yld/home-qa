@@ -1842,12 +1842,12 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
 
   const DATA = window.HUB_DATA || {
     links: [], rooms: [], renders: [], packs: [], points: [], tables: [], docs: [], downloads: [], facts: [],
-    survey: { version: "v8", storeKey: "house_qa_v8", updated: "", groups: [], questions: [] },
+    survey: { version: "v9", storeKey: "house_qa_v9", updated: "", groups: [], questions: [] },
   };
   const SURVEY_DATA = DATA.survey && Array.isArray(DATA.survey.questions)
     ? DATA.survey
-    : { version: "v8", storeKey: "house_qa_v8", updated: "", groups: [], questions: [] };
-  const SURVEY_STORE_KEY = SURVEY_DATA.storeKey || "house_qa_v8";
+    : { version: "v9", storeKey: "house_qa_v9", updated: "", groups: [], questions: [] };
+  const SURVEY_STORE_KEY = SURVEY_DATA.storeKey || "house_qa_v9";
 
   function normalizePacks(rawPacks) {
     const src = Array.isArray(rawPacks) ? rawPacks : [];
@@ -2049,7 +2049,7 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
     return true;
   }
 
-  /* ---- Хранилище Опросника (единый ключ house_qa_v8) ---- */
+  /* ---- Хранилище Опросника (единый ключ house_qa_v9) ---- */
   function surveyDefaultAnswers() {
     const map = {};
     (SURVEY_DATA.questions || []).forEach((q) => {
@@ -3069,7 +3069,7 @@ body.m3d-fullscreen .model3d-frame { border-radius: 0; }
     });
   }
 
-  /* ---- ВСТРОЕННЫЙ ОПРОСНИК (house_qa_v8) ---- */
+  /* ---- ВСТРОЕННЫЙ ОПРОСНИК (house_qa_v9) ---- */
   function renderSurveyView() {
     const qs = SURVEY_DATA.questions || [];
     const groups = SURVEY_DATA.groups || [];
